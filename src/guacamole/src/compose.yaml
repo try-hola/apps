@@ -50,7 +50,7 @@ services:
     # detects an older PGDATA and runs `pg_upgrade` in place before starting — so an
     # existing install's data migrates automatically across the Postgres major. A
     # fresh install just initializes a new PG18 cluster (and runs the schema below).
-    image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a
+    image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:5042fd21bd626636baadcd9e3eaf2e4e06e027cac3d38c8622ae1c52f014c806
     environment:
       POSTGRES_DB: guacamole_db
       POSTGRES_USER: guacamole_user
