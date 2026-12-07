@@ -10,95 +10,95 @@
       "hold": "web builds 0.17.0 and 0.18.0 never finish loading: app/photocraft-web.js imports ./snippets/… but the zip packages snippets/ at the site root (storytold/photocraft#10590). Remove this hold once a release fixes it."
     },
     "vectorcraft": {
-      "version": "0.24.1",
-      "tag": "v0.24.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/vectorcraft/releases/download/v0.24.1/vectorcraft-web-0.24.1.zip",
-      "sha256": "de31befd175476f252e3563b4b1fdc6c887d5842b33fb7d1f5fdf007dc7633aa"
+      "version": "0.25.3",
+      "tag": "v0.25.3",
+      "released": "2026-12-07",
+      "url": "https://github.com/storytold/vectorcraft/releases/download/v0.25.3/vectorcraft-web-0.25.3.zip",
+      "sha256": "5b51e4b63f54f1e624beba2a65ed7570eac5d14998849bddfdf9d2ca398e4e24"
     },
     "filmcraft": {
-      "version": "0.20.1",
-      "tag": "v0.20.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/filmcraft/releases/download/v0.20.1/filmcraft-web-0.20.1.zip",
-      "sha256": "1cf3072e3f3b6535fcd024d6f6ab2a16cf7776345d868037dc630de0ad0dbbb8"
+      "version": "0.21.1",
+      "tag": "v0.21.1",
+      "released": "2026-12-07",
+      "url": "https://github.com/storytold/filmcraft/releases/download/v0.21.1/filmcraft-web-0.21.1.zip",
+      "sha256": "76ac2218397c3a1452dd3b9c7f434be1040820e9d4eff0d6c25f272276200854"
     },
     "lightcraft": {
-      "version": "0.21.1",
-      "tag": "v0.21.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/lightcraft/releases/download/v0.21.1/lightcraft-web-0.21.1.zip",
-      "sha256": "57147383a46eaab3b0cc036acf9443b221450c6a19f5dc303ae165bb9678b8cb"
+      "version": "0.22.0",
+      "tag": "v0.22.0",
+      "released": "2026-11-28",
+      "url": "https://github.com/storytold/lightcraft/releases/download/v0.22.0/lightcraft-web-0.22.0.zip",
+      "sha256": "396e1bc37c89a9066aa11ecc7362aea3842fd9c4cb85c9f8d6e1f2143cd23d28"
     },
     "pdfcraft": {
-      "version": "0.21.1",
-      "tag": "v0.21.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/pdfcraft/releases/download/v0.21.1/pdfcraft-web-0.21.1.zip",
-      "sha256": "fe9708d46af191aebb56f70eb32cf8b112b0b9452d17ae6ba3a8c4a8665fe748"
+      "version": "0.23.2",
+      "tag": "v0.23.2",
+      "released": "2026-12-02",
+      "url": "https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-web-0.23.2.zip",
+      "sha256": "b5e754838b000e4ad1633cfe9f73b268a3a1dc905ffcfbfdbadd530c9358dedb"
     },
     "effectcraft": {
-      "version": "0.24.1",
-      "tag": "v0.24.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/effectcraft/releases/download/v0.24.1/effectcraft-web-0.24.1.zip",
-      "sha256": "8adc985f345d73207abc69a27938905aba1729b63c6c9b332d0244a7567424f1"
+      "version": "0.26.0",
+      "tag": "v0.26.0",
+      "released": "2026-11-29",
+      "url": "https://github.com/storytold/effectcraft/releases/download/v0.26.0/effectcraft-web-0.26.0.zip",
+      "sha256": "90a61a506926a33ea283c4949bbb3eb0856373e91dae989dd5ce2b213e663c9a"
     },
     "designcraft": {
-      "version": "0.20.1",
-      "tag": "v0.20.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/designcraft/releases/download/v0.20.1/designcraft-web-0.20.1.zip",
-      "sha256": "50fb2bebce1f48065318953393626b84b25cd1736c556e523275dadc46ae6906"
+      "version": "0.22.0",
+      "tag": "v0.22.0",
+      "released": "2026-11-28",
+      "url": "https://github.com/storytold/designcraft/releases/download/v0.22.0/designcraft-web-0.22.0.zip",
+      "sha256": "8c7359147ee37299e06c3b3a1bac14bdae28abe1f69f6c0a05522358959ddaa9"
     },
     "figcraft": {
-      "version": "0.18.1",
-      "tag": "v0.18.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/figcraft/releases/download/v0.18.1/figcraft-web-0.18.1.zip",
-      "sha256": "2fbeb93f5022b0a7cc9d8528f1ed7e2b54c94d213ef79e65128aa898c399f02b"
+      "version": "0.20.0",
+      "tag": "v0.20.0",
+      "released": "2026-12-06",
+      "url": "https://github.com/storytold/figcraft/releases/download/v0.20.0/figcraft-web-0.20.0.zip",
+      "sha256": "cc35a8151ceaf5ebd8651069c8d02279d88e1f6d577175eddf48afd4b77577d8"
     },
     "texturecraft": {
-      "version": "0.6.1",
-      "tag": "v0.6.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/texturecraft/releases/download/v0.6.1/texturecraft-web-0.6.1.zip",
-      "sha256": "6dea6a9f77a161cba3258ab4c6db591bdb4dd32b7385d16a7db997ab671a5f3b"
+      "version": "0.7.1",
+      "tag": "v0.7.1",
+      "released": "2026-12-07",
+      "url": "https://github.com/storytold/texturecraft/releases/download/v0.7.1/texturecraft-web-0.7.1.zip",
+      "sha256": "7c6f9daebdae5f5766a01ac0dac4830be22d3b9f02d96b16cea1eaaf78a96c14"
     },
     "wordcraft": {
-      "version": "0.18.1",
-      "tag": "v0.18.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/wordcraft/releases/download/v0.18.1/wordcraft-web-0.18.1.zip",
-      "sha256": "3daa7c2d1f209a7eeb2527fcefa3fe31e875848fb1970d68f54edae55fe0bc9f"
+      "version": "0.20.2",
+      "tag": "v0.20.2",
+      "released": "2026-12-07",
+      "url": "https://github.com/storytold/wordcraft/releases/download/v0.20.2/wordcraft-web-0.20.2.zip",
+      "sha256": "c77ff469f15e4e998dabd7dfacd8f2b9b3cec2fdb88309b9dc3bd96dcfc6ad63"
     },
     "soundcraft": {
-      "version": "0.20.1",
-      "tag": "v0.20.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/soundcraft/releases/download/v0.20.1/soundcraft-web-0.20.1.zip",
-      "sha256": "ca7c03c53cf4b7ec9ae26ef2cbde5d86566d006127040fe694fb95f9773a34e4"
+      "version": "0.21.0",
+      "tag": "v0.21.0",
+      "released": "2026-11-29",
+      "url": "https://github.com/storytold/soundcraft/releases/download/v0.21.0/soundcraft-web-0.21.0.zip",
+      "sha256": "ab702786b24d2fcfde729825b606500f7ff602bd5c41552599e052a82eadd4e7"
     },
     "deckcraft": {
-      "version": "0.18.1",
-      "tag": "v0.18.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/deckcraft/releases/download/v0.18.1/deckcraft-web-0.18.1.zip",
-      "sha256": "3196e537fcfab538aaa2e88584bc74e29bb584459b916ab584ac22fbafe32db5"
+      "version": "0.20.0",
+      "tag": "v0.20.0",
+      "released": "2026-11-28",
+      "url": "https://github.com/storytold/deckcraft/releases/download/v0.20.0/deckcraft-web-0.20.0.zip",
+      "sha256": "43df09982a8472b7abf3519b9018c049f3b5024e77f7983ed7fd9644860e0551"
     },
     "cadcraft": {
-      "version": "0.20.1",
-      "tag": "v0.20.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/cadcraft/releases/download/v0.20.1/cadcraft-web-0.20.1.zip",
-      "sha256": "300e870c50b66d371055915ba95e3ddbfd4c45431466d5214743b5dcab95a0e1"
+      "version": "0.21.0",
+      "tag": "v0.21.0",
+      "released": "2026-11-28",
+      "url": "https://github.com/storytold/cadcraft/releases/download/v0.21.0/cadcraft-web-0.21.0.zip",
+      "sha256": "196dcb94489b088079790378ee331765d7abf4738da262563ceb08019b408ee3"
     },
     "gridcraft": {
-      "version": "0.19.1",
-      "tag": "v0.19.1",
-      "released": "2026-11-12",
-      "url": "https://github.com/storytold/gridcraft/releases/download/v0.19.1/gridcraft-web-0.19.1.zip",
-      "sha256": "48c5d1b101befebb3c5ba3b7a14914f01c3207934813ed07dc4251b7ae116a78"
+      "version": "0.20.0",
+      "tag": "v0.20.0",
+      "released": "2026-11-29",
+      "url": "https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-web-0.20.0.zip",
+      "sha256": "0ae1cc078775c692fcdb1f034367024d56f41cd143d9e47086f1b63796f07e4e"
     },
     "craft-anything": {
       "version": "0.6.1",
