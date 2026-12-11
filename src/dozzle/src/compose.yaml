@@ -24,7 +24,7 @@
 # it. See `Container logs` in README.md.
 services:
   dozzle:
-    image: ghcr.io/amir20/dozzle:v11.4.3@sha256:244f218c876d6ed766277e71a537f34bfb2c01829e1927737e3673a8327deeb8
+    image: ghcr.io/amir20/dozzle:v11.6.2@sha256:eb26b30adc2284e7b1a0ba2aeda78b1665c5271942c4b00c9d68e5a313ea4ac9
     environment:
       # Identity, from Hola's Authentik gate. Dozzle's `forward-proxy` provider
       # trusts identity headers set by the proxy in front of it, which is exactly
