@@ -331,7 +331,9 @@ for pkg_dir in src/*/; do
       # Latest by date; on a tie the later entry (runs are append-only).
       def latest: to_entries | sort_by(.value.date, .key) | last | .value;
       def qualifying: . as $r
-        | ($r.environment.kind == "vm") and ($r.bundleDigest != null) and ($r.platform.release != null)
+        # A named Hola release, as bin/validate-qualification.mjs HOLA_RELEASE_RE.
+        | ($r.environment.kind == "vm") and ($r.bundleDigest != null)
+          and (($r.platform.release // "") | test("^(?:[a-z]+-)?v?[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"))
           and ($r.os != null) and ($r.arch != null)
           and all(cases[]; ($r.cases[.].status // "") as $s | $s == "pass" or $s == "not-applicable");
       (.runs | map(select(qualifying))) as $qualifying

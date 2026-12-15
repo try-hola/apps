@@ -115,4 +115,12 @@ build || fail "build after a bump failed"
   = '["community","verified","Verified at 1.3.0; bundle 1.4.0 has not been qualified"]' ] \
   || fail "invalidation: $(q '.apps[0].qualification')"
 
+# 11. A VM run that names no Hola release (a branch, `local`) cannot carry Verified.
+write_app 1.3.0
+write_record verified
+jq '.runs[0].platform.release = "local"' "$WORK/qualification/demo.json" > "$WORK/q.json" && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with an unnamed platform release failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel]')" = '["community","verified"]' ] \
+  || fail "a run on an unnamed release published Verified: $(q '.apps[0].qualification')"
+
 echo "build-catalog selftest: OK"

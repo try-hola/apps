@@ -83,7 +83,9 @@
         "reason": { "type": "string" },
         "dependsOn": { "type": "string", "pattern": "^\\d{2}$" },
         "dependencyEvidence": { "type": "string", "pattern": "^https://" },
-        "evidence": { "type": "array", "items": { "type": "string" } }
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "limitation": { "type": "string" },
+        "issues": { "type": "array", "items": { "$ref": "#/$defs/issueUrl" } }
       }
     },
     "caseResult": {

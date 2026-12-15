@@ -21,11 +21,12 @@ Criteria version: **1** (`criteriaVersion` in every record). Changing a rule bel
 | --- | --- | --- |
 | **Verified** | Installed, used, upgraded, backed up and restored on a real Hola host, at this bundle version, with nothing failing. | A *qualifying run* (below) at the current bundle version, every flagship scenario `pass`, the latest run has no `fail`, no `blocking` limitation. |
 | **Community** | Packaged to the catalog's standards and checked mechanically, but not yet proved end to end on a host. The level every bundle starts at. | A valid record. |
-| **Experimental** | Known to break in a way an operator will hit. | A `blocking` limitation, or a `fail` in the latest run. A blocking limitation always forces Experimental. |
+| **Experimental** | Known to break in a way an operator will hit. | A `blocking` limitation, or a `fail` in the latest run. Either one forces Experimental. |
 
 **A qualifying run** is one with `environment.kind` `vm` (a disposable host running a real
-Hola release), a recorded `bundleDigest`, `platform.release`, `os` and `arch`, and every one
-of the 15 cases `pass` or `not-applicable`. Nothing else can carry Verified: not manifest CI,
+Hola release), a recorded `bundleDigest`, a `platform.release` that names a Hola release
+(`0.12.0`, `v0.12.0`, `cli-v0.12.0-rc.1` — not `local` or a branch), `os` and `arch`, and
+every one of the 15 cases `pass` or `not-applicable`. Nothing else can carry Verified: not manifest CI,
 not a registry check, not a local Docker run, not a dry run, not a desk review.
 
 ### What lowers a level without anyone editing the record
@@ -48,8 +49,8 @@ Each case in a run has one status. Anything other than `pass` needs a `reason`.
 
 | Status | Means |
 | --- | --- |
-| `pass` | Exercised and worked. Never in a `dry-run`. |
-| `fail` | Exercised and did not work. Must name a `limitation` (by id) or an issue. |
+| `pass` | Exercised and worked. Never in a `dry-run`; in a `registry-api` or `desk-review` run, only for `anonymous-pull`, `image-pins`, `architecture` and `documentation` (the other cases need a running host). |
+| `fail` | Exercised and did not work. Must name a `limitation` (by id) or an issue — for a case and for a flagship scenario alike. |
 | `skipped` | Started but not exercised to the end (the harness restarted the app but did not check the data). |
 | `not-applicable` | Cannot apply to this app (no auth block, nothing elevated). Counts as passing. |
 | `not-run` | Applies, but this run did not exercise it. |
@@ -183,7 +184,7 @@ Gitea, Immich, Paperless-ngx, Mealie, Backrest, Homepage, Dozzle and Omnigraph c
 launch story. Their records also list `scenarios` — named end-to-end checks beyond the
 matrix — and must cover at least `persistence`, `backup-restore`, `auth` and `upgrade`. A
 scenario that needs another readiness task names it in `dependsOn` and cannot `pass`
-without `dependencyEvidence`.
+without `dependencyEvidence`. A `fail`ed scenario names a `limitation` (by id) or `issues`, as a failed case does.
 
 ### Lockstep pins
 

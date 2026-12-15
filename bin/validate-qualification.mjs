@@ -77,12 +77,31 @@ export function latestRun(runs) {
 }
 
 /**
+ * Cases only a running Hola host can establish. A run made without one
+ * (`registry-api`, `desk-review`) may record them, but never as `pass`: a
+ * registry lookup or a reading of the files proves nothing about installing,
+ * signing in, keeping data or restoring it (spec 017 clarifications).
+ */
+export const HOST_CASES = [
+  'install', 'ingress', 'auth', 'initialization', 'persistence-restart', 'upgrade',
+  'uninstall-reinstall', 'backup', 'restore', 'privileges', 'resources',
+];
+const HOSTLESS_ENVIRONMENTS = ['registry-api', 'desk-review'];
+
+/**
+ * A named Hola release (`0.12.0`, `v0.12.0`, `cli-v0.12.0-rc.1`): the spellings a
+ * Hola server can compare with its own (packages/shared holaMajorMinor). A run on
+ * `local`, a branch or an unnamed build cannot carry Verified.
+ */
+export const HOLA_RELEASE_RE = /^(?:[a-z]+-)?v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+
+/**
  * A run that can carry Verified: on a real disposable host, against a recorded
- * digest and platform release, with every case pass or not-applicable.
+ * digest and a named platform release, with every case pass or not-applicable.
  */
 export function isQualifyingRun(run) {
   if (!run || run.environment?.kind !== 'vm') return false;
-  if (!run.bundleDigest || !run.platform?.release || !run.os || !run.arch) return false;
+  if (!run.bundleDigest || !HOLA_RELEASE_RE.test(run.platform?.release ?? '') || !run.os || !run.arch) return false;
   return CASES.every((c) => ['pass', 'not-applicable'].includes(run.cases?.[c]?.status));
 }
 
@@ -139,6 +158,9 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
       }
       if (res.limitation && !limitationIds.has(res.limitation)) err(`${where}/${c}: names unknown limitation "${res.limitation}"`);
       if (res.status === 'pass' && run.environment?.kind === 'dry-run') err(`${where}/${c}: a dry run cannot pass a case`);
+      if (res.status === 'pass' && HOSTLESS_ENVIRONMENTS.includes(run.environment?.kind) && HOST_CASES.includes(c)) {
+        err(`${where}/${c}: a ${run.environment.kind} run cannot pass a case that needs a running Hola host`);
+      }
     }
   }
 
@@ -147,6 +169,8 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
     const where = `scenario ${s.id}`;
     checkDate(where, s.date);
     if (s.status !== 'pass' && !(s.reason ?? '').trim()) err(`${where}: status "${s.status}" needs a reason`);
+    if (s.status === 'fail' && !s.limitation && !(s.issues ?? []).length) err(`${where}: a failed scenario must name a limitation or an issue`);
+    if (s.limitation && !limitationIds.has(s.limitation)) err(`${where}: names unknown limitation "${s.limitation}"`);
     if (s.status === 'pass' && s.dependsOn && !s.dependencyEvidence) {
       err(`${where}: depends on readiness task ${s.dependsOn} and cannot pass without dependencyEvidence`);
     }
@@ -170,6 +194,10 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
     if (qualifying.length === 0) err('level "verified" needs a qualifying run: environment vm, digest, platform release, os, arch, and every case pass or not-applicable');
     if ((record.scenarios ?? []).some((s) => s.status !== 'pass')) err('level "verified" needs every scenario to pass');
     if (latestFailed) err(`level "verified" but the latest run (${latest.id}) has a failed case`);
+  }
+  // The level is the weakest that applies: a fail in the latest run is Experimental.
+  if (latestFailed && record.level === 'community') {
+    err(`the latest run (${latest.id}) has a failed case, so the level must be "experimental", not "community"`);
   }
   if (blocking.length > 0 && record.level !== 'experimental') {
     err(`a blocking limitation (${blocking.map((l) => l.id).join(', ')}) means the level must be "experimental", not "${record.level}"`);

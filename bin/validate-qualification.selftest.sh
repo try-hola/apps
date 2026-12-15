@@ -52,12 +52,21 @@ rejects uptime-kuma ".runs += [$VM_RUN, ($VM_RUN | .id = \"later\" | .cases.rest
 rejects immich ".runs += [$VM_RUN] | .level = \"verified\"" 'needs every scenario to pass' 'verified with scenarios not run'
 rejects postiz '.level = "community"' 'must be "experimental"' 'a blocking limitation outside experimental'
 rejects uptime-kuma '.level = "experimental" | .limitations = []' 'needs a limitation or a failed case' 'experimental without a reason'
+rejects uptime-kuma ".runs += [$VM_RUN | .platform.release = \"local\"] | .level = \"verified\"" \
+  'needs a qualifying run' 'verified on a run that names no Hola release'
+rejects uptime-kuma '.runs[0].cases.install = {status: "fail", reason: "x", issues: ["https://github.com/try-hola/apps/issues/1"]}' \
+  'so the level must be "experimental"' 'community whose latest run failed'
+record_ok uptime-kuma '.runs[0].cases.install = {status: "fail", reason: "x", issues: ["https://github.com/try-hola/apps/issues/1"]} | .level = "experimental"' \
+  || { cat "$WORK/out" >&2; fail "experimental with a failed case in the latest run was rejected"; }
 
 # --- cases ------------------------------------------------------------------
 rejects uptime-kuma '.runs[0].cases.install = {status: "not-run"}' 'needs a reason' 'a not-run case without a reason'
 rejects uptime-kuma '.runs[0].cases.install = {status: "fail", reason: "x"}' 'must name a limitation or an issue' 'a failure with no limitation or issue'
 rejects uptime-kuma '.runs[0].cases.install = {status: "fail", reason: "x", limitation: "nope"}' 'unknown limitation' 'a failure naming an unknown limitation'
 rejects uptime-kuma '.runs[0].environment.kind = "dry-run"' 'a dry run cannot pass' 'a dry run that passes a case'
+rejects uptime-kuma '.runs[0].cases.install = {status: "pass"}' 'cannot pass a case that needs a running Hola host' 'a registry run passing install'
+rejects uptime-kuma '.runs[0].environment.kind = "desk-review" | .runs[0].cases.restore = {status: "pass"}' \
+  'cannot pass a case that needs a running Hola host' 'a desk review passing restore'
 rejects uptime-kuma 'del(.runs[0].cases.restore)' 'schema' 'a run missing a case'
 rejects uptime-kuma '.runs[0].bundleDigest = null | del(.runs[0].bundleDigestReason)' 'without bundleDigestReason' 'a null digest without a reason'
 rejects uptime-kuma '.runs[0].platform = {release: null}' 'without platform.reason' 'a null platform release without a reason'
@@ -74,6 +83,10 @@ rejects gitea '.scenarios |= map(select(.area != "auth"))' 'no "auth" scenario' 
 rejects omnigraph '(.scenarios[] | select(.id == "private-ingress")) |= (.status = "pass" | del(.reason))' \
   'cannot pass without dependencyEvidence' 'a dependent scenario passing without evidence'
 rejects gitea '.scenarios[0].reason = ""' 'needs a reason' 'a scenario not run without a reason'
+rejects gitea '.scenarios[0].status = "fail"' 'a failed scenario must name a limitation or an issue' 'a failed scenario with no limitation or issue'
+rejects gitea '.scenarios[0] += {status: "fail", limitation: "nope"}' 'names unknown limitation' 'a failed scenario naming an unknown limitation'
+record_ok gitea '.scenarios[0] += {status: "fail", issues: ["https://github.com/try-hola/apps/issues/1"]}' \
+  || { cat "$WORK/out" >&2; fail "a failed scenario naming an issue was rejected"; }
 
 # --- the record agrees with its bundle --------------------------------------
 rejects immich '.backupCoverage.hookedServices = []' 'disagrees with the manifest' 'hooked services that disagree with the manifest'

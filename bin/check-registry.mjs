@@ -195,10 +195,13 @@ export async function checkApp({ app, version, org = 'try-hola', compose }, opts
   let architecture;
   if (noAmd64.length) {
     architecture = { status: 'fail', reason: `no linux/amd64: ${noAmd64.map((i) => i.image.split('@')[0]).join(', ')}` };
-  } else if (unique.some((i) => i.status === 'blocked') || unknownArch.length) {
+  } else if (unique.some((i) => i.status !== 'pass') || unknownArch.length) {
     // Architecture is a property of the images only; the bundle is an artifact.
+    // An image that did not resolve (blocked, or refused: anonymous-pull fails it)
+    // has no platforms to read, so "every image publishes linux/amd64" is unproven.
     const why = [
       ...unique.filter((i) => i.status === 'blocked').map((r) => r.reason),
+      ...unique.filter((i) => i.status === 'fail').map((i) => `platform of ${i.image.split('@')[0]} not readable: ${i.reason}`),
       ...unknownArch.map((i) => `platform of ${i.image.split('@')[0]} not readable`),
     ];
     architecture = { status: 'blocked', reason: why.join('; ') };

@@ -119,6 +119,26 @@ test('checkApp: everything resolvable is a pass with the bundle digest', async (
   assert.equal(r.bundle.digest, D('b'));
 });
 
+test('checkApp: an image that does not resolve leaves architecture unproven, never a pass', async () => {
+  const compose = [
+    'services:',
+    '  web:',
+    `    image: ghcr.io/a/one:1@${D('1')}`,
+    '  db:',
+    `    image: ghcr.io/a/private:2@${D('2')}`,
+    '',
+  ].join('\n');
+  const { fetchImpl } = fakeRegistry({
+    [`ghcr.io/a/one@${D('1')}`]: multiArch,
+    [`ghcr.io/a/private@${D('2')}`]: 403,
+    ['ghcr.io/try-hola/demo@1.0.0']: bundleManifest,
+  });
+  const r = await checkApp({ app: 'demo', version: '1.0.0', compose }, { fetchImpl, sleep: noSleep });
+  assert.equal(r.cases['anonymous-pull'].status, 'fail');
+  assert.equal(r.cases.architecture.status, 'blocked');
+  assert.match(r.cases.architecture.reason, /ghcr\.io\/a\/private:2 not readable/);
+});
+
 test('registryRun: only the measured cases can pass; host cases are not-run; static N/A has a reason', async () => {
   const result = {
     version: '1.0.0',
