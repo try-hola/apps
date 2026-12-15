@@ -968,10 +968,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.0",
+          "version": "0.1.1",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/open-webui:0.1.0"
+            "oci": "ghcr.io/try-hola/open-webui:0.1.1"
           }
         }
       ],
@@ -984,9 +984,11 @@
         "platform": null,
         "limitations": [
           {
-            "summary": "The bundled Ollama is an opt-in Compose profile (off by default) chosen at install. Hola cannot enable or disable a profile on an existing deployment, so switching Ollama on later means reinstalling; a Hola without profile support never starts it.",
+            "summary": "The bundled Ollama is an opt-in Compose profile (off by default). ENABLE_OLLAMA_API follows it through HOLA_PROFILE_OLLAMA, but Open WebUI v0.14 reads that only on first start and keeps its database value afterwards. Hola with try-hola/hola#702 can change the profile after install, yet Open WebUI's Ollama switch does not follow. Older Hola fixes the profile at install (changing it means reinstalling) and leaves the connection off even with the profile on.",
             "severity": "informational",
-            "issues": []
+            "issues": [
+              "https://github.com/try-hola/hola/issues/702"
+            ]
           },
           {
             "summary": "With the Ollama profile enabled, downloaded models (often several GB each) live under the data root, and the manifest cannot exclude a directory from backup@1, so every backup carries every model.",
