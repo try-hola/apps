@@ -40,15 +40,22 @@ on:
         type: string
         default: 'rc'
 
+# Least privilege (try-hola/hola spec 013): nothing by default; the job pushes the bump
+# branch and opens its pull request, and needs no more than that.
+permissions: {}
+
 jobs:
   bump-version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0  # full history for PR creation
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -60,6 +67,8 @@ jobs:
           IDENTIFIER: ${{ inputs.identifier }}
         run: |
           set -euo pipefail
+          # The input reaches the shell through env only, and must be a package name.
+          [[ "$PACKAGE" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "Error: '$PACKAGE' is not a package name"; exit 1; }
           PKG_DIR="src/$PACKAGE"
           PKG_JSON="$PKG_DIR/package.json"
           MANIFEST="$PKG_DIR/src/manifest.json"
@@ -94,10 +103,12 @@ jobs:
           echo "Bumped $PACKAGE from $CURRENT_VERSION to $NEW_VERSION (package.json + manifest.json)"
 
       - name: Validate the bumped manifest
-        run: node bin/validate-manifest.mjs "src/${{ inputs.package }}/src/manifest.json"
+        env:
+          PACKAGE: ${{ inputs.package }}
+        run: node bin/validate-manifest.mjs "src/$PACKAGE/src/manifest.json"
 
       - name: Create version bump PR
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           commit-message: "chore: bump ${{ inputs.package }} version to ${{ steps.bump.outputs.new_version }}"
           title: "Version Bump: ${{ inputs.package }} to ${{ steps.bump.outputs.new_version }}"

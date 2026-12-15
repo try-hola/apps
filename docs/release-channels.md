@@ -5,6 +5,8 @@ of an app that operators can install deliberately without it becoming everyone's
 
 The platform side is [try-hola/hola ADR 0005](https://github.com/try-hola/hola/blob/main/docs/adr/0005-release-channels.md);
 this document is the publishing side of the same contract.
+How each published version is signed and kept immutable (and which identity a pre-release
+carries): [`publishing-trust.md`](./publishing-trust.md).
 
 ## The contract the Hola server reads
 

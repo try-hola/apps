@@ -395,6 +395,8 @@ request, `:latest` untouched, listed on its own channel. See
 
 The fourth argument is the **moving tag**: `latest` (the default) also moves `:latest`; `none`
 publishes only the immutable `:<version>`. A pre-release version never moves `:latest` either way.
+An already-published version is never overwritten: identical content is a no-op, different content
+is refused (`IMMUTABLE_VERSION`) — bump the version instead.
 
 ## catalog.json
 
@@ -435,6 +437,8 @@ The short version of how that gets published:
   what an unpinned pull resolves to.
 
 Full flow, retention rules and the `CATALOG_PRERELEASES` modes: [`docs/release-channels.md`](./docs/release-channels.md).
+
+Signing, immutable versions, who may publish and the signing backfill: [`docs/publishing-trust.md`](./docs/publishing-trust.md).
 
 ## Keeping upstream images current (Renovate)
 

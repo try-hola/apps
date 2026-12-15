@@ -40,6 +40,19 @@ set -euo pipefail
 #
 #   Pass `none` to publish only `:<version>` (CI uses it for pull-request
 #   publishes, so a PR can never move a moving tag even by accident).
+#
+# Immutability (try-hola/hola spec 013, docs/publishing-trust.md):
+#   A published `:<version>` NEVER changes bytes. The bundle is first built into a
+#   local OCI layout, then compared with what the registry already holds:
+#     - not published yet        -> copied up as built (exit 0)
+#     - same manifest digest     -> nothing pushed, nothing retagged (exit 0)
+#     - same files, other digest -> nothing pushed (an older oras encoded the same
+#                                   layers differently); the PUBLISHED digest is the
+#                                   one reported, so it is what gets signed (exit 0)
+#     - different files          -> IMMUTABLE_VERSION refusal: bump the version (exit 3)
+#     - registry error           -> cannot tell, refuse (exit 4)
+#   On success it prints `DIGEST=<digest>` and, under GitHub Actions, writes
+#   `digest=<digest>` to $GITHUB_OUTPUT so the workflow can sign exactly that digest.
 
 if [ $# -lt 2 ]; then
   echo "Usage: $0 <package-name> <registry-path> [repository] [moving-tag]" >&2
@@ -148,21 +161,67 @@ echo "Publishing $PACKAGE_NAME v$VERSION to $REGISTRY_PATH/$PACKAGE_NAME"
 echo "  layers:  ${LAYERS[*]}"
 echo "  created: $CREATED (pinned — identical content republishes to the same digest)"
 
-push() { # push <tag>
-  oras push "$REGISTRY_PATH/$PACKAGE_NAME:$1" "${LAYERS[@]}" "${ANNOTATIONS[@]}" --disable-path-validation
+REF="$REGISTRY_PATH/$PACKAGE_NAME:$VERSION"
+LAYOUT="$(mktemp -d)"
+trap 'rm -rf "$LAYOUT"' EXIT
+
+# 1) Build the bundle locally (no network): the exact bytes a push would publish.
+oras push --oci-layout "$LAYOUT:$VERSION" "${LAYERS[@]}" "${ANNOTATIONS[@]}" --disable-path-validation >/dev/null
+LOCAL_DIGEST="$(oras resolve --oci-layout "$LAYOUT:$VERSION")"
+[[ "$LOCAL_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || die "could not resolve the locally built bundle ($LOCAL_DIGEST)"
+
+# The published files, as "<title> <layer digest>" lines (encoding-independent).
+layer_set() { # layer_set <oras manifest fetch args...>
+  oras manifest fetch "$@" | jq -r '[.layers[] | "\(.annotations["org.opencontainers.image.title"]) \(.digest)"] | sort | .[]'
 }
 
-push "$VERSION"
+# 2) What does the registry hold under this version?
+set +e
+REMOTE_OUT="$(oras resolve "$REF" 2>&1)"
+REMOTE_RC=$?
+set -e
+PUBLISHED=""
+if [ "$REMOTE_RC" -eq 0 ] && [[ "$REMOTE_OUT" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+  PUBLISHED="$REMOTE_OUT"
+elif printf '%s' "$REMOTE_OUT" | grep -qiE 'not ?found|name unknown|manifest unknown|404'; then
+  PUBLISHED=""
+else
+  echo "Error: cannot determine whether $REF exists: $REMOTE_OUT" >&2
+  exit 4
+fi
 
-# The immutable version tag is always pushed; `:latest` moves only for a release
+report() { # report <digest>
+  echo "DIGEST=$1"
+  if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "digest=$1" >> "$GITHUB_OUTPUT"; fi
+}
+
+if [ -z "$PUBLISHED" ]; then
+  oras cp --from-oci-layout "$LAYOUT:$VERSION" "$REF" >/dev/null
+  DIGEST="$LOCAL_DIGEST"
+  echo "Published $REF at $DIGEST"
+elif [ "$PUBLISHED" = "$LOCAL_DIGEST" ]; then
+  echo "identical bytes already published: $REF at $PUBLISHED (nothing pushed)"
+  report "$PUBLISHED"
+  exit 0
+elif [ "$(layer_set "$REF")" = "$(layer_set --oci-layout "$LAYOUT:$VERSION")" ]; then
+  echo "identical files already published: $REF at $PUBLISHED (manifest encoded differently; nothing pushed)"
+  report "$PUBLISHED"
+  exit 0
+else
+  echo "IMMUTABLE_VERSION: $REF is already published at $PUBLISHED; this content is $LOCAL_DIGEST. Bump the version." >&2
+  exit 3
+fi
+
+# The immutable version tag was just published; `:latest` moves only for a release
 # version. A pre-release (`0.11.0-rc.1`) is offered through a catalog.json
 # `versions[]` entry with a `channel` marker, never by becoming the default
 # bundle every unpinned pull resolves to.
 if [[ "$VERSION" == *-* ]]; then
-  echo "Done: $REGISTRY_PATH/$PACKAGE_NAME:$VERSION (pre-release — :latest left untouched)"
+  echo "Done: $REF (pre-release — :latest left untouched)"
 elif [ "$MOVING_TAG" = "latest" ]; then
-  push latest
-  echo "Done: $REGISTRY_PATH/$PACKAGE_NAME:$VERSION (+ :latest)"
+  oras tag "$REF" latest >/dev/null
+  echo "Done: $REF (+ :latest)"
 else
-  echo "Done: $REGISTRY_PATH/$PACKAGE_NAME:$VERSION (moving-tag=none — :latest left untouched)"
+  echo "Done: $REF (moving-tag=none — :latest left untouched)"
 fi
+report "$DIGEST"

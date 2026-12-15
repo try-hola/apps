@@ -1,7 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "description": "Notify-only (try-hola/hola plan-of-record task 29, spec 013): every update is listed on the Dependency Dashboard issue and a pull request opens only when a maintainer approves it there; nothing merges itself. GitHub Actions are pinned to commit digests, matching the workflow hardening check.",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "dependencyDashboard": true,
+  "dependencyDashboardApproval": true,
   "enabledManagers": ["docker-compose", "dockerfile", "github-actions"],
   "packageRules": [
     {
