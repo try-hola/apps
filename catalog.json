@@ -15,7 +15,32 @@
             "oci": "ghcr.io/try-hola/actual-budget:1.3.3"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "1.3.3",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The server URL default is a placeholder URL. Set it to the app's real address at install; prefilling it from the platform host waits on a Hola release that resolves ${HOLA_APP_HOST} in defaults (apps#84).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/apps/issues/84"
+            ]
+          },
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/actual-budget.json"
+      }
     },
     {
       "id": "backrest",
@@ -32,7 +57,25 @@
             "oci": "ghcr.io/try-hola/backrest:2.2.3"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "2.2.3",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/backrest.json"
+      }
     },
     {
       "id": "calibre-web",
@@ -55,7 +98,25 @@
             "oci": "ghcr.io/try-hola/calibre-web:1.4.0"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "1.4.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/calibre-web.json"
+      }
     },
     {
       "id": "craft-apps",
@@ -80,7 +141,25 @@
             "oci": "ghcr.io/try-hola/craft-apps:0.1.2"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.2",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/craft-apps.json"
+      }
     },
     {
       "id": "dozzle",
@@ -102,7 +181,33 @@
             "oci": "ghcr.io/try-hola/dozzle:0.1.2"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.2",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "CPU and memory graphs are blank: container-logs@1 does not allow /containers/{id}/stats, and Dozzle logs a warning per container every 30 seconds. Logs, grouping and streaming work.",
+            "severity": "degraded",
+            "issues": [
+              "https://github.com/try-hola/apps/issues/161",
+              "https://github.com/try-hola/hola/issues/547"
+            ]
+          },
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/dozzle.json"
+      }
     },
     {
       "id": "gitea",
@@ -113,13 +218,36 @@
       "tags": [],
       "versions": [
         {
-          "version": "3.0.0",
+          "version": "3.0.1",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/gitea:3.0.0"
+            "oci": "ghcr.io/try-hola/gitea:3.0.1"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "3.0.1",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The bundled Gitea Actions runner runs in a privileged Docker-in-Docker sidecar. Install asks you to approve the privilege; anything that runs in that engine is not isolated from the host the way an ordinary app container is.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/gitea.json"
+      }
     },
     {
       "id": "guacamole",
@@ -136,7 +264,25 @@
             "oci": "ghcr.io/try-hola/guacamole:2.0.4"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "2.0.4",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/guacamole.json"
+      }
     },
     {
       "id": "hangar",
@@ -153,7 +299,25 @@
             "oci": "ghcr.io/try-hola/hangar:1.4.10"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "1.4.10",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/hangar.json"
+      }
     },
     {
       "id": "hindsight",
@@ -176,7 +340,25 @@
             "oci": "ghcr.io/try-hola/hindsight:0.2.0"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.2.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/hindsight.json"
+      }
     },
     {
       "id": "homepage",
@@ -193,7 +375,25 @@
             "oci": "ghcr.io/try-hola/homepage:1.4.3"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "1.4.3",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/homepage.json"
+      }
     },
     {
       "id": "immich",
@@ -204,13 +404,31 @@
       "tags": [],
       "versions": [
         {
-          "version": "2.1.3",
+          "version": "2.1.4",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/immich:2.1.3"
+            "oci": "ghcr.io/try-hola/immich:2.1.4"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "2.1.4",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/immich.json"
+      }
     },
     {
       "id": "mealie",
@@ -227,7 +445,25 @@
             "oci": "ghcr.io/try-hola/mealie:2.0.5"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "2.0.5",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/mealie.json"
+      }
     },
     {
       "id": "n8n",
@@ -244,7 +480,17 @@
             "oci": "ghcr.io/try-hola/n8n:1.4.5"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "1.4.5",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/n8n.json"
+      }
     },
     {
       "id": "omnigraph",
@@ -267,7 +513,28 @@
             "oci": "ghcr.io/try-hola/omnigraph:0.1.0"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The upstream image is published for linux/amd64 only; it does not run on arm64 hosts.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The private-ingress (tailnet) demo depends on readiness task 14, real-tailnet validation, which has not happened; until it does, only the public ingress path is claimed.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/omnigraph.json"
+      }
     },
     {
       "id": "paperless-ngx",
@@ -278,13 +545,31 @@
       "tags": [],
       "versions": [
         {
-          "version": "3.0.3",
+          "version": "3.0.4",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/paperless-ngx:3.0.3"
+            "oci": "ghcr.io/try-hola/paperless-ngx:3.0.4"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "3.0.4",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/paperless-ngx.json"
+      }
     },
     {
       "id": "postiz",
@@ -301,7 +586,32 @@
             "oci": "ghcr.io/try-hola/postiz:2.2.2"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "experimental",
+        "criteriaVersion": 1,
+        "assessedVersion": "2.2.2",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "After a host reboot the Postiz backend can stay dead (it starts before Redis resolves) and every /api call returns 502 until the container is restarted.",
+            "severity": "blocking",
+            "issues": [
+              "https://github.com/try-hola/apps/issues/134"
+            ]
+          },
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/postiz.json"
+      }
     },
     {
       "id": "remo",
@@ -332,7 +642,25 @@
             "oci": "ghcr.io/try-hola/remo:0.11.0-beta.1"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.10.2",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/remo.json"
+      }
     },
     {
       "id": "running-man",
@@ -348,13 +676,41 @@
       ],
       "versions": [
         {
-          "version": "0.1.4",
+          "version": "0.1.5",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/running-man:0.1.4"
+            "oci": "ghcr.io/try-hola/running-man:0.1.5"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.5",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "running-man runs in a privileged Docker-in-Docker sidecar. Install asks you to approve the privilege; anything that runs in that engine is not isolated from the host the way an ordinary app container is.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "ghcr.io/get2knowio/running-man is published for linux/amd64 only; the app does not run on arm64 hosts.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/running-man.json"
+      }
     },
     {
       "id": "tuxee",
@@ -377,7 +733,25 @@
             "oci": "ghcr.io/try-hola/tuxee:0.1.2"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.2",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/tuxee.json"
+      }
     },
     {
       "id": "uptime-kuma",
@@ -394,7 +768,25 @@
             "oci": "ghcr.io/try-hola/uptime-kuma:2.0.3"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "2.0.3",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/uptime-kuma.json"
+      }
     },
     {
       "id": "vaultwarden",
@@ -411,7 +803,25 @@
             "oci": "ghcr.io/try-hola/vaultwarden:1.4.5"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "1.4.5",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The DOMAIN default is a placeholder URL. Set it to the app's real address at install; prefilling it from the platform host waits on a Hola release that resolves ${HOLA_APP_HOST} in defaults (apps#84).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/apps/issues/84"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/vaultwarden.json"
+      }
     },
     {
       "id": "webtop",
@@ -422,13 +832,36 @@
       "tags": [],
       "versions": [
         {
-          "version": "1.1.4",
+          "version": "1.1.5",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/webtop:1.1.4"
+            "oci": "ghcr.io/try-hola/webtop:1.1.5"
           }
         }
-      ]
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "1.1.5",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The desktop user can sudo (allow-privilege-escalation) so packages can be installed with apt. Install asks you to approve it.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466).",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/hola/issues/466"
+            ]
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/webtop.json"
+      }
     }
   ]
 }
