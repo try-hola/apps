@@ -23,7 +23,7 @@
       "H1"
     ],
     "metadata": "partial",
-    "notes": "SQLite at /data/hangar.db; pre-1.0 upstream, expect breaking minors (H1). The upgrade block recommends a backup and links release notes. 1.5.0 is marked breaking: it restricts sign-in to hola-admins through the hangar_role claim and adds a generated HANGAR_SESSION_SECRET, which Hangar requires in OIDC mode. The apps#45 audit item for this app is still open.",
+    "notes": "SQLite at /data/hangar.db; pre-1.0 upstream, expect breaking minors (H1). The upgrade block recommends a backup and links release notes. 2.0.0 is marked breaking: it restricts sign-in to hola-admins through the hangar_role claim and adds a generated HANGAR_SESSION_SECRET, which Hangar requires in OIDC mode. The apps#45 audit item for this app is still open.",
     "issues": [
       "https://github.com/try-hola/apps/issues/45",
       "https://github.com/try-hola/hola/issues/284"
