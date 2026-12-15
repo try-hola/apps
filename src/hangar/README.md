@@ -25,6 +25,13 @@ OIDC client and Hangar runs the OIDC Authorization-Code + PKCE flow against it d
 (as a confidential client), serving its own `/auth/*` login endpoints. The authenticated
 Authentik username is recorded as the operator in Hangar's audit log.
 
+**Only Hola admins can sign in.** Hangar holds a GitHub App private key and opens pull
+requests, so this package admits members of `hola-admins` only, as `code-server` does. Hola
+adds a `hangar_role` claim to the ID token (`admin` for members of `hola-admins`, `user` for
+everyone else) and Hangar admits `admin`, re-checking it on every request. Other Authentik
+users are turned away. If Hola cannot create the claim, nobody is admitted rather than
+everybody.
+
 > **Why not forward-auth?** Hangar's dashboard is a React SPA whose data layer is XHR
 > (`fetch`). Behind a forward-auth proxy, an unauthenticated XHR is answered with a
 > cross-origin `302` to the IdP, which the browser refuses to follow inside a CORS fetch —
@@ -36,14 +43,18 @@ Authentik username is recorded as the operator in Hangar's audit log.
 
 The install wizard collects:
 
-- **`HANGAR_SECRET_KEY`** (required, secret) — a [Fernet](https://cryptography.io/en/latest/fernet/)
-  key that **signs your OIDC login session** and encrypts provider credentials (GitHub App
-  private key, webhook secrets, tokens) at rest. In SSO (OIDC) mode Hangar is fail-closed
-  and refuses to start without it, so it must be set at install. Generate one with:
+- **`HANGAR_SECRET_KEY`** (required, secret, generated) — a [Fernet](https://cryptography.io/en/latest/fernet/)
+  key that encrypts provider credentials (GitHub App private key, webhook secrets, tokens)
+  at rest. Keep it: without it Hangar cannot read the credentials it stored. To make one by
+  hand:
 
   ```bash
   python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'
   ```
+
+- **`HANGAR_SESSION_SECRET`** (required, secret, generated) — signs the login session.
+  Hangar requires it in SSO mode, separate from the encryption key. Existing installs get one
+  generated on upgrade; changing it signs everyone out.
 
 Everything else uses safe defaults (SQLite persistence, a 5-minute poll interval). After
 install, connect a provider from Hangar's *Providers* screen to start watching real
