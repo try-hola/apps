@@ -81,6 +81,17 @@ whose `ingress.service` is missing or doesn't name a real compose service.
 > value). A typo'd field name is a no-op, not an error — so check the rendered
 > behavior, not just that CI passed.
 
+**Adding or changing a field the server reads (both repos).** The schema here and the
+server's coercers must agree, and because the server drops what it cannot read, a
+mismatch is silent. try-hola/hola checks it: its `manifest-agreement` CI job fetches
+`schemas/manifest.schema.json` from this repository's `main` and runs probe values through
+both this schema and the server's real coercer (today: `minHolaVersion`, `multiInstance`,
+`ingress.service`, `ingress.largeUploads`). To add a field: declare it in the schema (and any
+cross-check in `bin/validate-manifest.mjs`) here, and in the same change window add the
+server coercer plus its entry in hola's `packages/server/src/services/core/manifest-contract.ts`
+(procedure: hola `docs/MANIFEST_AGREEMENT.md`). Changing a pattern or a type here without
+the server side turns that job red.
+
 ### Upgrade safety (`upgrade`)
 
 Hola's semver describes impact **on the Hola user**, not upstream's numbers. The
