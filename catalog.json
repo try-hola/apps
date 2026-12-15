@@ -968,10 +968,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.1",
+          "version": "0.1.2",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/open-webui:0.1.1"
+            "oci": "ghcr.io/try-hola/open-webui:0.1.2"
           }
         }
       ],
@@ -988,6 +988,13 @@
             "severity": "informational",
             "issues": [
               "https://github.com/try-hola/hola/issues/702"
+            ]
+          },
+          {
+            "summary": "Open WebUI v0.14 copies ENABLE_SIGNUP and WEBUI_URL into its database on first start only (ui.enable_signup, webui.url), so enabling Hola SSO on an existing install would leave local sign-up open. The manifest's auth.oidc.setup step fixes this: while SSO is configured, Hola runs it in the open-webui container after every deploy and restart, and it sets sign-up off and webui.url to the Hola URL. Not yet exercised on a Hola host.",
+            "severity": "informational",
+            "issues": [
+              "https://github.com/try-hola/apps/issues/265"
             ]
           },
           {
