@@ -43,6 +43,54 @@
       }
     },
     {
+      "id": "audiobookshelf",
+      "name": "Audiobookshelf",
+      "description": "Self-hosted audiobook and podcast server",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/audiobookshelf.svg",
+      "category": "apps",
+      "tags": [
+        "audiobooks",
+        "podcasts",
+        "media",
+        "ebooks"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/audiobookshelf:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "Everyone who signs in with SSO becomes an ordinary Audiobookshelf user, except the installer, who is linked to the root account. Audiobookshelf maps roles only from an array claim holding admin/user/guest, which Hola's role claim (a single string) cannot provide, so no group claim is configured.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "On a Hola without SSO the setup command never runs, so Audiobookshelf's own first-run page lets whoever opens the app first create the root account.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The audiobooks/ and podcasts/ media folders live under the app data root, so every Hola snapshot of this app includes the whole media library.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/audiobookshelf.json"
+      }
+    },
+    {
       "id": "backrest",
       "name": "Backrest",
       "description": "Backup orchestrator (restic) with a web UI",
@@ -75,6 +123,53 @@
           }
         ],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/backrest.json"
+      }
+    },
+    {
+      "id": "bookstack",
+      "name": "BookStack",
+      "description": "Self-hosted wiki and documentation platform organised as shelves, books, chapters and pages",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/bookstack.svg",
+      "category": "apps",
+      "tags": [
+        "wiki",
+        "documentation",
+        "knowledge-base"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/bookstack:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "desk-review",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "Without Hola SSO, BookStack keeps its own login and creates the upstream default admin admin@admin.com / password on first start. The bookstack-admin-init one-shot replaces that password with the generated BOOKSTACK_ADMIN_PASSWORD once the account exists, so the upstream password works only in the first-start window (not measured on a host). With SSO, password login is disabled and that account cannot sign in.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "SSO users who are not in hola-admins get no BookStack role until an admin sets Settings > Registration > Default user role after registration, so they can sign in but see nothing.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "OIDC_REMOVE_FROM_GROUPS is off, so removing someone from hola-admins does not take BookStack's Admin role away; it has to be removed in BookStack by hand.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/bookstack.json"
       }
     },
     {
@@ -116,6 +211,55 @@
           }
         ],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/calibre-web.json"
+      }
+    },
+    {
+      "id": "code-server",
+      "name": "code-server",
+      "description": "VS Code in the browser: a full editor, terminal and extensions on your server, behind Hola sign-in",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/code-server.svg",
+      "category": "developer-tools",
+      "tags": [
+        "vscode",
+        "ide",
+        "editor",
+        "development",
+        "terminal"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/code-server:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "desk-review",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The editor runs without its own password, behind a gate that admits only requests carrying Hola's per-install identity secret (auth.forwardAuth.identitySecretEnv). Hola sends that header from 0.11.0-rc.11 on; on an older Hola the app installs but every request is refused (403).",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "sudo and apt do not work: Hola's default no-new-privileges hardening blocks the image's passwordless sudo. Only the home directory persists, so system packages would be lost on recreate anyway.",
+            "severity": "degraded",
+            "issues": []
+          },
+          {
+            "summary": "The SSO gate admits only members of hola-admins (auth.forwardAuth.allowedGroups), because the app is a remote shell. There is no install-time option to widen it.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/code-server.json"
       }
     },
     {
@@ -207,6 +351,54 @@
           }
         ],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/dozzle.json"
+      }
+    },
+    {
+      "id": "freshrss",
+      "name": "FreshRSS",
+      "description": "Self-hosted RSS and Atom feed aggregator",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/freshrss.svg",
+      "category": "apps",
+      "tags": [
+        "rss",
+        "feeds",
+        "news",
+        "reader"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/freshrss:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "FreshRSS's authentication method is set once, at first start. If the app was installed before Hola SSO was available it stays on the web form, so once SSO is added a user signs in twice (identity provider, then FreshRSS).",
+            "severity": "degraded",
+            "issues": []
+          },
+          {
+            "summary": "The admin account is created under the installer's Hola username. A username FreshRSS rejects (anything but letters, digits, _ . @ -, or longer than 39 characters) makes first-start user creation fail and the container exit; an SSO user with such a name cannot sign in.",
+            "severity": "degraded",
+            "issues": []
+          },
+          {
+            "summary": "Upstream's OIDC docs describe OIDC as available in the Debian image for x86_64. The image installs mod_auth_openidc on every architecture, but SSO has not been tried on arm64.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/freshrss.json"
       }
     },
     {
@@ -431,6 +623,129 @@
       }
     },
     {
+      "id": "jellyfin",
+      "name": "Jellyfin",
+      "description": "Free media server for your movies, shows, music and photos",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/jellyfin.svg",
+      "category": "media",
+      "tags": [
+        "media",
+        "streaming",
+        "movies",
+        "tv",
+        "music"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/jellyfin:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "No Hola SSO: Jellyfin keeps its own accounts. Jellyfin has no built-in OIDC, and a forward-auth gate would lock out every native client (mobile, TV, desktop, Kodi/Infuse), which call the same API as the web UI.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Hardware-accelerated transcoding is unavailable: the catalog's compose policy refuses `devices:`, so /dev/dri cannot reach the container. ffmpeg transcodes in software, and 4K/HEVC transcodes may not keep up on small hosts.",
+            "severity": "degraded",
+            "issues": []
+          },
+          {
+            "summary": "Hola backups and pre-upgrade snapshots copy the whole data root, so the media folder is included and a large library makes every snapshot as large. backup@1 has no way to exclude a folder.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Client auto-discovery (UDP 7359) and DLNA are unavailable; only the HTTPS route is published. Clients must be given the server URL.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Jellyfin sees every request as coming from Traefik's private address, so all clients count as local (remote bitrate limits do not apply) until Traefik is added to Known Proxies, and Traefik's address is not fixed.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "jellyfin-setup claims the administrator a few seconds after the server starts. Someone reaching the URL in that window could complete the wizard first; jellyfin-setup then exits non-zero on every start (it checks the generated administrator can sign in and that its own completion marker exists), and the install must be redone. Detection was exercised against the pinned image in a local Docker run, not on a Hola host.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/jellyfin.json"
+      }
+    },
+    {
+      "id": "karakeep",
+      "name": "Karakeep",
+      "description": "Bookmark everything: links, notes, images and PDFs, with full-text search and optional AI tagging (formerly Hoarder)",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/karakeep.svg",
+      "category": "apps",
+      "tags": [
+        "bookmarks",
+        "read-later",
+        "archive",
+        "notes",
+        "search"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/karakeep:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "desk-review",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The crawler (headless Chrome, full-page archiver, video downloader) fetches whatever users bookmark from the host's network. Karakeep blocks private addresses in its own requests, but upstream documents gaps (Chrome DNS rebinding, monolith, yt-dlp). Give access only to trusted people.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "karakeep-chrome runs with Chrome's own renderer sandbox off, as upstream ships it: enabling it needs user namespaces (seccomp=unconfined), which the bundle does not request. Chrome still runs as nobody with no_new_privs.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The first account created becomes Karakeep's admin. With Hola SSO that is the first Hola user to sign in; without SSO it is whoever reaches the sign-up page first.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "On a Hola without SSO, Karakeep's email/password sign-up page is open to anyone who reaches the address until DISABLE_SIGNUPS is turned on, and every account can make the crawler fetch arbitrary URLs from the host's network. With SSO, Hola forces DISABLE_PASSWORD_AUTH=true so only Hola users can get an account.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "With SSO, password login is off (DISABLE_PASSWORD_AUTH=true), so the browser extensions and mobile apps cannot exchange a password for a key; each user creates an API key in Settings and pastes it into the client.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/karakeep.json"
+      }
+    },
+    {
       "id": "mealie",
       "name": "Mealie",
       "description": "Self-hosted recipe manager and meal planner",
@@ -493,6 +808,109 @@
       }
     },
     {
+      "id": "navidrome",
+      "name": "Navidrome",
+      "description": "Music server and streamer, compatible with Subsonic clients",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/navidrome.svg",
+      "category": "media",
+      "tags": [
+        "music",
+        "streaming",
+        "subsonic",
+        "audio"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/navidrome:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "registry-api",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "Forward-auth gates the web UI, but users then sign in to Navidrome again. Navidrome's header login (ExtAuth) trusts a header by source IP only and cannot check Hola's identity secret, so on the shared ingress network any container could impersonate any user; it is left off.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Navidrome makes the first account created its administrator. Behind the gate, whichever Hola user opens the app first creates it.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Hola backups and pre-upgrade snapshots copy the whole data root, so the music folder is included and a large collection makes every snapshot as large. backup@1 has no way to exclude a folder.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/navidrome.json"
+      }
+    },
+    {
+      "id": "nextcloud",
+      "name": "Nextcloud",
+      "description": "File sync and sharing with calendars, contacts and collaboration: your own cloud, with desktop and mobile sync clients",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/nextcloud.svg",
+      "category": "apps",
+      "tags": [
+        "files",
+        "sync",
+        "webdav",
+        "caldav",
+        "carddav",
+        "collaboration"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/nextcloud:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "desk-review",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "SSO depends on the user_oidc app, which the post-deploy setup downloads from the Nextcloud app store (occ app:install / app:update) on every deploy. A host without internet access gets a failed auth setup (Nextcloud still runs, the local admin can sign in), and the user_oidc version is whatever the app store offers, not pinned by the bundle.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The image copies its own config/*.config.php files into the data root only at install. After an image update that changes them, the log warns that they differ, and some environment-driven settings may be ignored until they are copied again (upstream behaviour).",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "trusted_domains is written once, after the automated install. If the app's host changes later, Nextcloud refuses the new host until it is added with occ config:system:set trusted_domains.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "No Collabora/OnlyOffice server and no Talk high-performance backend are bundled; documents open for download, not online editing.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/nextcloud.json"
+      }
+    },
+    {
       "id": "omnigraph",
       "name": "Omnigraph",
       "description": "A typed graph database for AI agents, with git-style branches and merges, graph, vector and full-text search in one query, and Cedar access policies. Agents connect over MCP; people use the omnigraph CLI, the TypeScript SDK or the Omnigraph Studio desktop app. Starts empty: you add graphs with `omnigraph cluster apply`.",
@@ -534,6 +952,64 @@
           }
         ],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/omnigraph.json"
+      }
+    },
+    {
+      "id": "open-webui",
+      "name": "Open WebUI",
+      "description": "Self-hosted AI chat UI for any OpenAI-compatible API, with an optional bundled CPU-only Ollama for local models",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/open-webui.svg",
+      "category": "apps",
+      "tags": [
+        "ai",
+        "llm",
+        "chat",
+        "ollama"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/open-webui:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "desk-review",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "The bundled Ollama is an opt-in Compose profile (off by default) chosen at install. Hola cannot enable or disable a profile on an existing deployment, so switching Ollama on later means reinstalling; a Hola without profile support never starts it.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "With the Ollama profile enabled, downloaded models (often several GB each) live under the data root, and the manifest cannot exclude a directory from backup@1, so every backup carries every model.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The bind-mounted data directory hides the embedding and speech models baked into the image, so the first start downloads them again from Hugging Face (a few hundred MB) and needs outbound access to it.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Local models run on the CPU only (no GPU passthrough on Hola). Small (1-3B) models are practical on a typical home server; larger ones are slow.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "On a Hola without SSO, Open WebUI keeps its own sign-up page and the first account created there becomes the admin; anyone who reaches the URL first can claim it. Later sign-ups wait as pending until an admin approves them.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/open-webui.json"
       }
     },
     {
@@ -710,6 +1186,54 @@
           }
         ],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/running-man.json"
+      }
+    },
+    {
+      "id": "stirling-pdf",
+      "name": "Stirling-PDF",
+      "description": "Self-hosted web PDF toolkit: merge, split, convert, OCR, sign, redact and compress PDFs",
+      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/stirling-pdf.svg",
+      "category": "tools",
+      "tags": [
+        "pdf",
+        "ocr",
+        "documents",
+        "productivity"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/stirling-pdf:0.1.0"
+          }
+        }
+      ],
+      "qualification": {
+        "level": "community",
+        "criteriaVersion": 1,
+        "assessedVersion": "0.1.0",
+        "assessedAt": "2026-12-15",
+        "assessedBy": "desk-review",
+        "platform": null,
+        "limitations": [
+          {
+            "summary": "Stirling-PDF's own login is off and Hola's forward-auth gates the app, so everyone who can sign in to Hola shares one instance with no per-user accounts or history, and can change server settings.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "The REST API (/api/v1/...) sits behind the forward-auth gate, so scripts and tools outside a signed-in browser cannot call it.",
+            "severity": "degraded",
+            "issues": []
+          },
+          {
+            "summary": "Stirling-PDF is open-core: login, user management and OAuth2/OIDC are in app/proprietary under the Stirling PDF User License (paid for production use; 5 users without a licence). The bundle leaves that login off, but the standard image still contains the module. Operators using it for a business should read upstream's LICENSE.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
+        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/stirling-pdf.json"
       }
     },
     {
