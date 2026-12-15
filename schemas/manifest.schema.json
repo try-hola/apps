@@ -534,15 +534,32 @@
               "type": {
                 "type": "string",
                 "enum": [
-                  "allow-privilege-escalation"
+                  "allow-privilege-escalation",
+                  "privileged"
                 ],
-                "description": "allow-privilege-escalation: drop no-new-privileges on the ingress service so setuid escalation (sudo) works. Needed by browser-desktop apps."
+                "description": "allow-privilege-escalation: drop no-new-privileges so setuid escalation (sudo) works -- on the ingress service unless `services` names others. Needed by browser-desktop apps. privileged: run the named `services` with `privileged: true` (e.g. a Docker-in-Docker sidecar). Hola (spec 012) refuses to start any privileged service that is not declared here AND consented to by an administrator, per service."
               },
               "reason": {
                 "type": "string",
                 "minLength": 1,
                 "description": "Why the app needs this grant. Shown next to the consent checkbox so the operator can make an informed decision."
+              },
+              "services": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
+                },
+                "description": "The compose services this grant applies to. Required for `privileged`; for `allow-privilege-escalation` it defaults to the ingress service. The operator consents to each `<type>:<service>` separately."
               }
+            },
+            "if": {
+              "properties": { "type": { "const": "privileged" } }
+            },
+            "then": {
+              "required": ["services"]
             }
           }
         }
