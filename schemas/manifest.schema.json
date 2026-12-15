@@ -55,7 +55,8 @@
         "service": {
           "type": "string",
           "minLength": 1,
-          "description": "Compose service Traefik routes to and that receives injected SSO/auth env. Must name a real service in compose.yaml."
+          "pattern": "\\S",
+          "description": "Compose service Traefik routes to and that receives injected SSO/auth env. Must name a real service in compose.yaml. Never blank: the Hola server ignores a whitespace-only value (try-hola/hola#642)."
         },
         "port": {
           "type": "integer",

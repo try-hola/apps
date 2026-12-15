@@ -64,20 +64,25 @@ set -euo pipefail
 #
 # Where floors come from:
 #   - the repo version (package.json) takes the floor in src/manifest.json;
-#   - a registry pre-release NEWER than the repo version inherits that floor
-#     too (floors only rise: a newer bundle never needs less of the host);
+#   - a listed registry pre-release takes the floor its OWN published bundle
+#     manifest declares (read from the registry: the `manifest.json` layer of
+#     ghcr.io/<org>/<name>:<version>). That is the floor enforcing hosts check
+#     at install, and the repo manifest cannot know it: an rc is published from
+#     a pull request whose manifest never reaches main (try-hola/apps#247);
+#   - a registry pre-release whose own manifest declares no floor but is NEWER
+#     than the repo version inherits the repo floor (floors only rise: a newer
+#     bundle never needs less of the host);
 #   - any other version keeps the floor the previous catalog.json recorded for
 #     it under gatedVersions (an older stable's manifest is not in the tree).
+#   A listed pre-release's manifest that cannot be fetched or read, or that
+#   declares a malformed floor, fails the build: listing it as floor-free would
+#   expose it to hosts that cannot run it.
 #
 # Old-host carry-forward: when the newest stable is gated, versions[] keeps the
 # newest floor-free stable entry from the previous catalog.json, so older hosts
 # keep installing the last version they can run instead of losing the app.
 # An app with no floors emits no `gatedVersions` key at all (byte-identical to
 # a pre-floor build).
-#
-# Known limit: a registry pre-release whose OWN manifest declares a floor while
-# the repo version's does not is not detected (its manifest is not read here).
-# Merge the floor to main before publishing such a pre-release.
 #
 # --- Qualification (try-hola/hola spec 017) ----------------------------------
 #
@@ -175,6 +180,34 @@ list_registry_tags() { # list_registry_tags <repo-ref>
   printf '%s\n' "$out"
 }
 
+# Print the platform floor a published bundle's OWN manifest declares (empty when
+# it declares none). Reads the `manifest.json` layer of <repo-ref>:<version>, the
+# file bin/push-oci-package.sh publishes titled by its bare name. Every failure is
+# fatal: a listed version whose floor cannot be read must not reach versions[],
+# where hosts that predate floor enforcement would install it.
+bundle_floor() { # bundle_floor <repo-ref> <version>
+  local repo=$1 version=$2 manifest digest bundle_manifest floor_type floor
+  manifest="$(oras manifest fetch "$repo:$version")" \
+    || die "cannot read the published manifest of $repo:$version — refusing to list it without knowing its platform floor"
+  digest="$(jq -r '[.layers[]? | select(.annotations["org.opencontainers.image.title"] == "manifest.json") | .digest] | if length == 1 then .[0] else "" end' <<<"$manifest" 2>/dev/null)" \
+    || die "$repo:$version: its OCI manifest is not valid JSON"
+  [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
+    || die "$repo:$version: the bundle has no single manifest.json layer, so its platform floor cannot be read"
+  bundle_manifest="$(oras blob fetch --output - "$repo@$digest")" \
+    || die "cannot fetch manifest.json ($digest) of $repo:$version — refusing to list it without knowing its platform floor"
+  floor_type="$(jq -r 'if type == "object" then (.minHolaVersion | type) else "not-an-object" end' <<<"$bundle_manifest" 2>/dev/null)" \
+    || die "$repo:$version: its bundle manifest.json is not valid JSON"
+  [ "$floor_type" != "not-an-object" ] || die "$repo:$version: its bundle manifest.json is not a JSON object"
+  [ "$floor_type" = "null" ] || [ "$floor_type" = "string" ] \
+    || die "$repo:$version: minHolaVersion in its bundle manifest.json is a $floor_type, not a version string"
+  floor="$(jq -r '.minHolaVersion // empty' <<<"$bundle_manifest")"
+  if [ -n "$floor" ]; then
+    [[ "$floor" =~ $FLOOR_RE ]] \
+      || die "$repo:$version: minHolaVersion '$floor' in its bundle manifest.json is not a version (expected [v]major.minor.patch[-prerelease])"
+  fi
+  printf '%s' "$floor"
+}
+
 cd "$REPO_ROOT"
 
 # The previous index, for carry-forward (see "Platform floors" above). Read
@@ -227,12 +260,15 @@ for pkg_dir in src/*/; do
   fi
 
   # Resolve versions[]: the repo's stable, plus every registry pre-release newer
-  # than it, newest first, each tagged with its channel.
-  versions_result="$(jq -n \
+  # than it, newest first, each tagged with its channel. $1 maps a registry
+  # pre-release to the floor its own bundle manifest declares (see below).
+  resolve_versions() { # resolve_versions <bundle-floors-json>
+  jq -n \
     --arg repo_version "$version" \
     --argjson tags "$tags_json" \
     --arg oci_repo "$oci_repo" \
     --arg floor "$floor" \
+    --argjson bundle_floors "$1" \
     --argjson previous "$previous_app" '
     def parse:
       capture("^(?<maj>[0-9]+)\\.(?<min>[0-9]+)\\.(?<pat>[0-9]+)(?:-(?<pre>[0-9A-Za-z.-]+))?$");
@@ -291,8 +327,9 @@ for pkg_dir in src/*/; do
         | from_entries) as $previous_floors
     | .versions
       |= map(. as $e
-        | (if $floor != "" and (($e.version | key) >= ($repo_version | key)) then $floor
-           else $previous_floors[$e.version] end) as $f
+        | ($bundle_floors[$e.version]
+           // (if $floor != "" and (($e.version | key) >= ($repo_version | key)) then $floor
+               else $previous_floors[$e.version] end)) as $f
         | if $f == null then $e else $e + { minHolaVersion: $f } end)
     | (.versions | map(select(has("minHolaVersion") | not))) as $listed
     | (.versions | map(select(has("minHolaVersion")))) as $gated
@@ -308,7 +345,25 @@ for pkg_dir in src/*/; do
           and ($gated | map(select(.channel == "stable")) | length) > 0
           and $carried != null
        then [$carried] + $listed else $listed end) as $listed
-    | { versions: $listed, gatedVersions: $gated }')"
+    | { versions: $listed, gatedVersions: $gated }'
+  }
+
+  # A registry pre-release is published from a pull request, so its own bundle
+  # manifest may declare a floor the repo manifest does not (try-hola/apps#247).
+  # Read it for every pre-release this build lists, then resolve again with those
+  # floors: retention does not depend on floors, so the listed set is unchanged
+  # and only the versions[] / gatedVersions[] split moves. The repo version is
+  # skipped — src/manifest.json IS its manifest.
+  versions_result="$(resolve_versions '{}')"
+  if [ "$DISCOVER" = true ]; then
+    bundle_floors='{}'
+    while IFS= read -r pre; do
+      pre_floor="$(bundle_floor "$oci_repo" "$pre")"
+      [ -z "$pre_floor" ] && continue
+      bundle_floors="$(jq -c --arg v "$pre" --arg f "$pre_floor" '. + {($v): $f}' <<<"$bundle_floors")"
+    done < <(jq -r --arg rv "$version" '(.versions + .gatedVersions)[].version | select(contains("-") and . != $rv)' <<<"$versions_result")
+    versions_result="$(resolve_versions "$bundle_floors")"
+  fi
 
   # The server drops a malformed channel (it never defaults it to stable), so a
   # bad marker would silently make the version invisible on every host. Assert
