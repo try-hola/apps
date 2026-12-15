@@ -12,7 +12,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = dirname(SCRIPT_DIR);
@@ -523,6 +523,76 @@ function checkPush(app, manifest, manifestPath, issues) {
   }
 }
 
+// --- Platform floor: minHolaVersion (try-hola/hola spec 015) ----------------
+//
+// Mirrors HOLA_VERSION_PATTERN / isValidHolaVersion in try-hola/hola
+// packages/shared/src/index.ts: the server refuses (fails closed on) a floor it
+// cannot read, so the validator rejects the same strings.
+const HOLA_VERSION_RE = /^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
+
+// Required-class manifest features introduced AFTER floor enforcement shipped,
+// with the first Hola release that honours each. A host older than that would
+// run the app wrongly or broken, so a manifest that uses one needs a floor at
+// least that high. Optional/degradable features (push, profiles, multiInstance,
+// ingress.largeUploads, upgrade) never belong here — an older host simply goes
+// without them. Empty today: every required-class feature predates enforcement.
+// Add a row in the same change that adds such a feature to the schema, e.g.
+//   { path: ['auth', 'someNewMode'], since: '0.13.0' },
+const REQUIRED_FEATURES_SINCE = [];
+
+/** Semver precedence (prerelease below its release), like compareVersions in hola. */
+function compareHolaVersions(a, b) {
+  const parse = (v) => {
+    const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/.exec(v);
+    return m ? { nums: [Number(m[1]), Number(m[2]), Number(m[3])], pre: m[4] ? m[4].split('.') : [] } : null;
+  };
+  const x = parse(a);
+  const y = parse(b);
+  if (!x || !y) return 0;
+  for (let i = 0; i < 3; i++) if (x.nums[i] !== y.nums[i]) return x.nums[i] < y.nums[i] ? -1 : 1;
+  if (x.pre.length === 0 || y.pre.length === 0) return x.pre.length === y.pre.length ? 0 : x.pre.length === 0 ? 1 : -1;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const p = x.pre[i];
+    const q = y.pre[i];
+    if (p === undefined) return -1;
+    if (q === undefined) return 1;
+    if (p === q) continue;
+    const pn = /^\d+$/.test(p);
+    const qn = /^\d+$/.test(q);
+    if (pn && qn) return Number(p) < Number(q) ? -1 : 1;
+    if (pn !== qn) return pn ? -1 : 1;
+    return p < q ? -1 : 1;
+  }
+  return 0;
+}
+
+function hasPath(obj, path) {
+  let cur = obj;
+  for (const key of path) {
+    if (cur === null || typeof cur !== 'object' || !(key in cur)) return false;
+    cur = cur[key];
+  }
+  return cur !== undefined;
+}
+
+function checkMinHolaVersion(app, manifest, issues, warnings, sinceTable = REQUIRED_FEATURES_SINCE) {
+  const floor = manifest?.minHolaVersion;
+  if (floor !== undefined && (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor))) {
+    issues.push(
+      `${app}/minHolaVersion: "${floor}" is not a version ([v]major.minor.patch[-prerelease]) — Hola refuses to install a bundle whose floor it cannot read`
+    );
+    return;
+  }
+  for (const { path, since } of sinceTable) {
+    if (!hasPath(manifest, path)) continue;
+    if (floor === undefined || compareHolaVersions(floor, since) < 0) {
+      warnings.push(
+        `${app}/minHolaVersion: uses ${path.join('.')} (honoured from Hola ${since}) but declares ${floor === undefined ? 'no floor' : `floor ${floor}`} — older hosts would run it without that feature. Set minHolaVersion to at least ${since}.`
+      );
+    }
+  }
+}
+
 function validateManifest(manifestPath) {
   const app = appLabel(manifestPath);
   const issues = [];
@@ -554,6 +624,7 @@ function validateManifest(manifestPath) {
   checkBackupHooks(app, manifest, manifestPath, issues);
   checkPush(app, manifest, manifestPath, issues);
   checkContracts(app, manifest, manifestPath, issues, warnings);
+  checkMinHolaVersion(app, manifest, issues, warnings);
 
   return { issues, warnings };
 }
@@ -604,4 +675,8 @@ function main() {
   process.exitCode = hadFailure ? 1 : 0;
 }
 
-main();
+// Run only as a script: bin/validate-qualification.mjs imports the compose
+// helpers below so the two validators judge "database service" identically.
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+
+export { backupParticipations, composeServiceImages, databaseServices, isDatabaseImage };

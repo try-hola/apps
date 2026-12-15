@@ -85,6 +85,24 @@ isn't named after the app id or isn't listed first) and `ingress.port` are
 required. See `schemas/manifest.schema.json` for the exact, enforced shape —
 CI rejects anything it doesn't recognize (see §5).
 
+**`minHolaVersion` (platform floor).** Optional semver string: the oldest Hola
+that can run *this version* of the bundle. Declare it ONLY when this version
+uses a required-class feature (`auth` modes, `consumes`, `provides`/`accepts`,
+`security`, `restore`, a platform token in `defaultEnv`) introduced after floors
+became enforceable. Never declare it for an optional/degradable feature
+(`push`, `profiles`, `multiInstance`, `ingress.largeUploads`): an older Hola
+that ignores those still runs the app correctly. A floor-declaring version is
+published to the catalog's `gatedVersions[]`, which older Hola never reads, so
+old hosts keep the last version they can run. See README "Platform floors".
+
+**`ingress.largeUploads`.** Optional boolean. Set it only for apps whose users
+upload large files over the web (photo/document libraries); it moves the app's
+host onto Hola's upload lane with a one-hour request window instead of 60 s.
+
+**`multiInstance`.** Set `true` only when copies share nothing host-wide (one
+desktop per person, one library per copy). Each copy still gets its own name and
+subdomain, and `${HOLA_APP_HOST}` resolves to that copy's host.
+
 ### 4.2 `defaultEnv[]` — typed parameters
 
 Each entry is one env var surfaced in the install wizard. `key`, `value`,

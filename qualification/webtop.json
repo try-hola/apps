@@ -1,0 +1,123 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "webtop",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "sudo-desktop",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The desktop user can sudo (allow-privilege-escalation) so packages can be installed with apt. Install asks you to approve it."
+    },
+    {
+      "id": "contract-rollup",
+      "severity": "informational",
+      "issues": [
+        "https://github.com/try-hola/hola/issues/466"
+      ],
+      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [],
+    "hazards": [],
+    "metadata": "none-needed",
+    "notes": "Persisted desktop home under /config; no schema migrations known. The apps#45 audit item for this app is still open.",
+    "issues": []
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": []
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "1.1.5",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle manifest not resolved: bundle 1.1.5 is not published yet (catalog.json publishes 1.1.4); CI publishes it on merge",
+      "platform": {
+        "release": null,
+        "reason": "registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon"
+      },
+      "command": "node bin/check-registry.mjs --record 2026-12-15",
+      "harnessRef": "try-hola/apps (working tree)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "bundle 1.1.5 is not published yet (catalog.json publishes 1.1.4); CI publishes it on merge; lscr.io unreachable from this machine: ENOTFOUND"
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "1 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "blocked",
+          "reason": "lscr.io unreachable from this machine: ENOTFOUND"
+        },
+        "documentation": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        }
+      }
+    }
+  ]
+}

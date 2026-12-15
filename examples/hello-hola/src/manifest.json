@@ -1,0 +1,25 @@
+{
+  "name": "hello-hola",
+  "version": "0.1.0",
+  "title": "Hello Hola",
+  "description": "A tiny web service that echoes the request back. The sample bundle for contributors.",
+  "icon": "📦",
+  "category": "developer-tools",
+  "tags": ["sample"],
+  "ingress": {
+    "service": "whoami",
+    "port": 80
+  },
+  "defaultEnv": [],
+  "defaults": {
+    "ports": [
+      {
+        "container": 80,
+        "protocol": "tcp"
+      }
+    ]
+  },
+  "auth": {
+    "mode": "forward-auth"
+  }
+}

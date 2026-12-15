@@ -53,7 +53,48 @@ set -euo pipefail
 # malformed entry rather than defaulting it to stable, so a bad marker must
 # never reach catalog.json.
 #
+# --- Platform floors (try-hola/hola spec 015) --------------------------------
+#
+# A bundle version whose manifest declares `minHolaVersion` must never reach a
+# Hola host that predates floor enforcement: such a host ignores the unknown
+# key and would install a version that silently loses a capability it needs.
+# Those hosts read only `versions[]`, so a floored version is emitted under a
+# separate per-app `gatedVersions[]` (each entry carrying its `minHolaVersion`),
+# which only enforcing servers read. `versions[]` never carries a floor.
+#
+# Where floors come from:
+#   - the repo version (package.json) takes the floor in src/manifest.json;
+#   - a registry pre-release NEWER than the repo version inherits that floor
+#     too (floors only rise: a newer bundle never needs less of the host);
+#   - any other version keeps the floor the previous catalog.json recorded for
+#     it under gatedVersions (an older stable's manifest is not in the tree).
+#
+# Old-host carry-forward: when the newest stable is gated, versions[] keeps the
+# newest floor-free stable entry from the previous catalog.json, so older hosts
+# keep installing the last version they can run instead of losing the app.
+# An app with no floors emits no `gatedVersions` key at all (byte-identical to
+# a pre-floor build).
+#
+# Known limit: a registry pre-release whose OWN manifest declares a floor while
+# the repo version's does not is not detected (its manifest is not read here).
+# Merge the floor to main before publishing such a pre-release.
+#
+# --- Qualification (try-hola/hola spec 017) ----------------------------------
+#
+# When qualification/<name>.json exists, the app gets a `qualification` summary
+# (display-only: no Hola lifecycle decision reads it; criteria in
+# docs/qualification.md). The level published is never higher than the record's
+# evidence supports AT THE CURRENT package.json VERSION: a record declared
+# `verified` whose qualifying VM run is for an older bundle is published as
+# `community`, with `declaredLevel` and an `invalidated` reason, so the badge
+# drops the moment a new bundle merges, before anyone re-runs the matrix.
+# `assessed*`/`platform` come from that qualifying run when the level stands,
+# else from the latest run. No record → no key (CI's
+# bin/validate-qualification.mjs fails first; the generator stays tolerant).
+#
 # Env:
+#   CATALOG_EVIDENCE_BASE   where `evidenceUrl` points (default:
+#                           https://github.com/try-hola/apps/blob/main/qualification)
 #   CATALOG_PRERELEASES=auto|require|skip   (default: auto)
 #     auto     Discover pre-releases when the ORAS CLI is installed; warn loudly
 #              and emit a stable-only catalog when it isn't (local runs).
@@ -71,10 +112,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 OUTPUT=${2:-"$REPO_ROOT/catalog.json"}
 PRERELEASES=${CATALOG_PRERELEASES:-auto}
+EVIDENCE_BASE=${CATALOG_EVIDENCE_BASE:-https://github.com/try-hola/apps/blob/main/qualification}
 
 # Mirrors isValidChannelName() in try-hola/hola packages/shared/src/index.ts.
 CHANNEL_NAME_RE='^[a-z][a-z0-9-]{0,31}$'
 SEMVER_RE='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+# Mirrors HOLA_VERSION_PATTERN in try-hola/hola packages/shared/src/index.ts.
+FLOOR_RE='^v?[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
 
 die() {
   echo "Error: $1" >&2
@@ -133,6 +177,13 @@ list_registry_tags() { # list_registry_tags <repo-ref>
 
 cd "$REPO_ROOT"
 
+# The previous index, for carry-forward (see "Platform floors" above). Read
+# before anything is written; absent or unreadable means "no history".
+PREVIOUS='{"apps":[]}'
+if [ -f "$OUTPUT" ] && jq -e '.apps | type == "array"' "$OUTPUT" >/dev/null 2>&1; then
+  PREVIOUS="$(jq -c '{ apps: [ .apps[] | { id, versions: (.versions // []), gatedVersions: (.gatedVersions // []) } ] }' "$OUTPUT")"
+fi
+
 apps=()
 for pkg_dir in src/*/; do
   name_dir="$(basename "$pkg_dir")"
@@ -153,6 +204,19 @@ for pkg_dir in src/*/; do
 
   oci_repo="ghcr.io/$ORG/$name"
 
+  # A present but non-string floor (e.g. a bare number) is a declared
+  # requirement this builder cannot read: fail, never list it as floor-free
+  # (enforcing hosts would refuse it, older hosts would install it).
+  floor_type="$(jq -r '.minHolaVersion | type' "$manifest")"
+  [ "$floor_type" = "null" ] || [ "$floor_type" = "string" ] \
+    || die "$name_dir: minHolaVersion in src/manifest.json is a $floor_type, not a version string (expected [v]major.minor.patch[-prerelease])"
+  floor="$(jq -r 'if (.minHolaVersion | type) == "string" then .minHolaVersion else "" end' "$manifest")"
+  if [ -n "$floor" ]; then
+    [[ "$floor" =~ $FLOOR_RE ]] \
+      || die "$name_dir: minHolaVersion '$floor' in src/manifest.json is not a version (expected [v]major.minor.patch[-prerelease]); enforcing hosts would refuse every install"
+  fi
+  previous_app="$(jq -c --arg id "$name" '[.apps[] | select(.id == $id)][0] // null' <<<"$PREVIOUS")"
+
   # Pre-release tags live only in the registry (published from a PR, never
   # merged into package.json), so listing them is the only way to see them.
   tags_json='[]'
@@ -167,7 +231,9 @@ for pkg_dir in src/*/; do
   versions_result="$(jq -n \
     --arg repo_version "$version" \
     --argjson tags "$tags_json" \
-    --arg oci_repo "$oci_repo" '
+    --arg oci_repo "$oci_repo" \
+    --arg floor "$floor" \
+    --argjson previous "$previous_app" '
     def parse:
       capture("^(?<maj>[0-9]+)\\.(?<min>[0-9]+)\\.(?<pat>[0-9]+)(?:-(?<pre>[0-9A-Za-z.-]+))?$");
     # Semver precedence as a comparable jq array. A release outranks any
@@ -218,7 +284,31 @@ for pkg_dir in src/*/; do
             | map({ version: .,
                     channel: (if is_pre then channel_of else "stable" end),
                     refs: { oci: ($oci_repo + ":" + .) } })) }
-      end')"
+      end
+    # Platform floors: attach the floor of each entry, then split listed vs gated.
+    | (($previous // {}).gatedVersions // []
+        | map(select((.minHolaVersion | type) == "string") | { key: .version, value: .minHolaVersion })
+        | from_entries) as $previous_floors
+    | .versions
+      |= map(. as $e
+        | (if $floor != "" and (($e.version | key) >= ($repo_version | key)) then $floor
+           else $previous_floors[$e.version] end) as $f
+        | if $f == null then $e else $e + { minHolaVersion: $f } end)
+    | (.versions | map(select(has("minHolaVersion") | not))) as $listed
+    | (.versions | map(select(has("minHolaVersion")))) as $gated
+    # Old-host carry-forward: keep the newest floor-free stable the previous
+    # index listed when this build has none, so older hosts keep an installable
+    # version. Never one that is now gated, never a duplicate.
+    | ((($previous // {}).versions // [])
+        | map(select(((.channel // "stable") == "stable") and (has("minHolaVersion") | not)
+                     and (.version | test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))))
+        | map(. as $p | select(($gated | map(.version) | index($p.version)) == null))
+        | sort_by(.version | key) | last) as $carried
+    | (if ($listed | map(select(.channel == "stable")) | length) == 0
+          and ($gated | map(select(.channel == "stable")) | length) > 0
+          and $carried != null
+       then [$carried] + $listed else $listed end) as $listed
+    | { versions: $listed, gatedVersions: $gated }')"
 
   # The server drops a malformed channel (it never defaults it to stable), so a
   # bad marker would silently make the version invisible on every host. Assert
@@ -226,7 +316,50 @@ for pkg_dir in src/*/; do
   while IFS= read -r channel; do
     [[ "$channel" =~ $CHANNEL_NAME_RE ]] \
       || die "$name: derived channel '$channel' does not match the channel grammar $CHANNEL_NAME_RE (a prerelease identifier with no alphabetic prefix?)"
-  done < <(jq -r '.versions[].channel' <<<"$versions_result")
+  done < <(jq -r '(.versions + .gatedVersions)[].channel' <<<"$versions_result")
+
+  # Qualification summary (see "Qualification" above).
+  qualification='null'
+  qual_file="qualification/$name_dir.json"
+  if [ -f "$qual_file" ]; then
+    qualification="$(jq -c \
+      --arg version "$version" \
+      --arg evidence "$EVIDENCE_BASE/$name_dir.json" '
+      def cases: ["anonymous-pull","image-pins","install","ingress","auth","initialization",
+        "persistence-restart","upgrade","uninstall-reinstall","backup","restore","privileges",
+        "resources","architecture","documentation"];
+      # Latest by date; on a tie the later entry (runs are append-only).
+      def latest: to_entries | sort_by(.value.date, .key) | last | .value;
+      def qualifying: . as $r
+        # A named Hola release, as bin/validate-qualification.mjs HOLA_RELEASE_RE.
+        | ($r.environment.kind == "vm") and ($r.bundleDigest != null)
+          and (($r.platform.release // "") | test("^(?:[a-z]+-)?v?[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"))
+          and ($r.os != null) and ($r.arch != null)
+          and all(cases[]; ($r.cases[.].status // "") as $s | $s == "pass" or $s == "not-applicable");
+      (.runs | map(select(qualifying))) as $qualifying
+      | ($qualifying | map(select(.bundleVersion == $version))) as $current
+      | (if .level == "verified" and ($current | length) > 0 then
+           { level: "verified", run: ($current | latest) }
+         elif .level == "verified" then
+           { level: "community", declaredLevel: "verified", run: (.runs | latest),
+             invalidated: (if ($qualifying | length) > 0
+               then "Verified at \($qualifying | latest | .bundleVersion); bundle \($version) has not been qualified"
+               else "Declared verified without a qualifying run; bundle \($version) has not been qualified" end) }
+         else { level: .level, run: (.runs | latest) } end) as $pick
+      | { level: $pick.level }
+        + (if $pick.declaredLevel then { declaredLevel: $pick.declaredLevel } else {} end)
+        + { criteriaVersion: .criteriaVersion }
+        + (if $pick.run then {
+             assessedVersion: $pick.run.bundleVersion,
+             assessedAt: $pick.run.date,
+             assessedBy: $pick.run.environment.kind,
+             platform: $pick.run.platform.release
+           } else {} end)
+        + { limitations: [ .limitations[] | { summary, severity, issues } ],
+            evidenceUrl: $evidence }
+        + (if $pick.invalidated then { invalidated: $pick.invalidated } else {} end)
+      ' "$qual_file")" || die "$name_dir: could not read $qual_file"
+  fi
 
   # Prefer manifest metadata; fall back to package.json / sensible defaults.
   # mapApp() on the server defaults missing fields, but we emit them explicitly.
@@ -239,6 +372,8 @@ for pkg_dir in src/*/; do
     --arg category "$(jq -r '.category // empty' "$manifest")" \
     --argjson tags "$(jq -c '(.tags // [])' "$manifest")" \
     --argjson versions "$(jq -c '.versions' <<<"$versions_result")" \
+    --argjson gated "$(jq -c '.gatedVersions' <<<"$versions_result")" \
+    --argjson qualification "$qualification" \
     '{
       id: $id,
       name: (if $name != "" then $name else $id end),
@@ -247,7 +382,8 @@ for pkg_dir in src/*/; do
       category: (if $category != "" then $category else "apps" end),
       tags: $tags,
       versions: $versions
-    }')"
+    } + (if $qualification != null then { qualification: $qualification } else {} end)
+      + (if ($gated | length) > 0 then { gatedVersions: $gated } else {} end)')"
   apps+=("$app_json")
 done
 

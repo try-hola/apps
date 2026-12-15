@@ -87,6 +87,12 @@ happens at the SSO layer; only authenticated Hola users get through.
   the real security boundary regardless. (A working optional second factor would
   require Hola to support omit-when-blank env vars; tracked upstream.)
 
+## More than one desktop
+
+The manifest declares `multiInstance: true`: each copy has its own data root,
+address and forward-auth gate, so you can install a second desktop (for
+example one per person) without an override. Give each copy its own name.
+
 ## Deploy
 
 ```bash

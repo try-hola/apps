@@ -1,0 +1,178 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "paperless-ngx",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": true,
+  "limitations": [
+    {
+      "id": "contract-rollup",
+      "severity": "informational",
+      "issues": [
+        "https://github.com/try-hola/hola/issues/466"
+      ],
+      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "postgres:db"
+    ],
+    "hazards": [
+      "H1",
+      "H2",
+      "H3",
+      "H5",
+      "H7",
+      "H8"
+    ],
+    "metadata": "partial",
+    "notes": "Bundled Postgres runs pgautoupgrade (H3 mitigated). minFromVersion is set (H2) and backup is required (H7). The Whoosh→tantivy reindex at 3.0.0 (H5) and the incomplete 2.0.0/2.0.1 exports (H8) predate this bundle but have no field. The apps#45 audit item for this app is still open.",
+    "issues": [
+      "https://github.com/try-hola/apps/issues/45",
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [
+      "db"
+    ],
+    "hookedServices": [
+      "db"
+    ],
+    "gaps": []
+  },
+  "scenarios": [
+    {
+      "id": "consume-ocr",
+      "title": "A document dropped in consume/ is OCR'd and found by full-text search",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "document-persists",
+      "title": "Documents survive a container restart and a host reboot",
+      "area": "persistence",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "backup-restore",
+      "title": "The Postgres pre-backup hook writes a dump, and restoring it returns the documents",
+      "area": "backup-restore",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "sso-login",
+      "title": "Forward-auth through Hola SSO lands in Paperless as the mapped user",
+      "area": "auth",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record, and a configured Hola SSO provider"
+    },
+    {
+      "id": "upgrade",
+      "title": "Promote from the previous published bundle with documents in place",
+      "area": "upgrade",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    }
+  ],
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "3.0.4",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle manifest not resolved: bundle 3.0.4 is not published yet (catalog.json publishes 3.0.3); CI publishes it on merge",
+      "platform": {
+        "release": null,
+        "reason": "registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon"
+      },
+      "command": "node bin/check-registry.mjs --record 2026-12-15",
+      "harnessRef": "try-hola/apps (working tree)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "bundle 3.0.4 is not published yet (catalog.json publishes 3.0.3); CI publishes it on merge"
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "3 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all images publish linux/amd64 and linux/arm64",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        }
+      }
+    }
+  ]
+}

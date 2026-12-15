@@ -22,6 +22,8 @@ const SCHEMA_PATH = join(REPO_ROOT, 'schemas', 'catalog.schema.json');
 // Mirrors isValidChannelName() in try-hola/hola packages/shared/src/index.ts.
 const CHANNEL_NAME_RE = /^[a-z][a-z0-9-]{0,31}$/;
 const STABLE_CHANNEL = 'stable';
+// Mirrors HOLA_VERSION_PATTERN in try-hola/hola packages/shared/src/index.ts.
+const HOLA_VERSION_RE = /^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
 function runAjv(catalogPath) {
   const result = spawnSync(
@@ -85,6 +87,33 @@ function checkApp(app, index, issues) {
       issues.push(`${path('channel')}: '${channel}' does not match ${CHANNEL_NAME_RE} — the server drops the entry`);
     }
 
+    const oci = entry?.refs?.oci;
+    if (typeof oci === 'string' && typeof version === 'string') {
+      const tag = ociTag(oci);
+      if (tag && tag !== version) {
+        issues.push(`${path('refs.oci')}: reference is tagged '${tag}' but the entry declares version '${version}'`);
+      }
+    }
+  }
+
+  // Platform floors (try-hola/hola spec 015). The schema already keeps floors
+  // out of versions[] and requires one on every gatedVersions[] entry; what it
+  // cannot see is a version listed in BOTH arrays. An enforcing server merges
+  // them and keeps the first, which would be the unfloored copy — and an older
+  // host would install it.
+  const gated = Array.isArray(app?.gatedVersions) ? app.gatedVersions : [];
+  const gatedSeen = new Set();
+  for (const entry of gated) {
+    const version = entry?.version ?? '(missing version)';
+    const path = (field) => `${label}/gatedVersions[${version}].${field}`;
+    if (seen.has(version)) {
+      issues.push(`${path('version')}: also listed in versions[] — a floored version must appear only under gatedVersions, or hosts without floor enforcement will install it`);
+    }
+    if (gatedSeen.has(version)) issues.push(`${path('version')}: listed more than once`);
+    gatedSeen.add(version);
+    if (typeof entry?.minHolaVersion !== 'string' || !HOLA_VERSION_RE.test(entry.minHolaVersion)) {
+      issues.push(`${path('minHolaVersion')}: '${entry?.minHolaVersion}' is not a version — enforcing hosts refuse a malformed floor`);
+    }
     const oci = entry?.refs?.oci;
     if (typeof oci === 'string' && typeof version === 'string') {
       const tag = ociTag(oci);

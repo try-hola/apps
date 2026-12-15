@@ -11,6 +11,15 @@ name: Build and Publish Changed Packages
 # version (0.11.0-rc.1) publishes straight from its pull request, moves nothing,
 # and reaches the catalog as a `versions[]` entry with a `channel` marker on the
 # next regeneration from main.
+#
+# Trust (try-hola/hola spec 013, docs/publishing-trust.md): every published bundle digest
+# is keyless-signed (Sigstore, GitHub OIDC) by THIS workflow, so its identity is
+#   https://github.com/try-hola/apps/.github/workflows/build-and-publish.yml@refs/heads/main
+# for a release version (and the backfill), or @refs/pull/<n>/merge for a pre-release
+# published from a same-repository pull request. A published `:<version>` never changes
+# bytes (bin/push-oci-package.sh refuses), fork pull requests never publish, and a manual
+# run publishes only from main. Actions are pinned to commit SHAs; the workflow token has
+# no permissions by default and each job is granted only what it uses.
 on:
   push:
     branches: [main]
@@ -19,6 +28,11 @@ on:
       - 'bin/**'
       - 'schemas/**'
       - 'catalog.json'
+      - 'qualification/**'
+      - 'examples/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'renovate.json'
       - '.github/workflows/build-and-publish.yml'
   pull_request:
     branches: [main]
@@ -27,42 +41,72 @@ on:
       - 'bin/**'
       - 'schemas/**'
       - 'catalog.json'
+      - 'qualification/**'
+      - 'examples/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'renovate.json'
       - '.github/workflows/build-and-publish.yml'
   workflow_dispatch:
     inputs:
       package:
-        description: 'Specific package to build (leave empty for auto-detection)'
+        description: 'Package to publish/sign (directory under src/). Empty = every package (the signing backfill).'
         required: false
         type: string
+
+permissions: {}
 
 jobs:
   # Detect which src/<name> packages changed in this push/PR.
   detect-changes:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       changed_packages: ${{ steps.filter.outputs.changes }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
+      # Every value that can come from outside (the dispatch input, a directory name in
+      # a pull request) reaches the shell through env and is checked against the package
+      # name grammar before it is used, so it can never be executed as script.
       - name: Detect changed packages
         id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_PACKAGE: ${{ github.event.inputs.package }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_SHA: ${{ github.sha }}
         run: |
-          # Manual trigger with an explicit package name.
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ github.event.inputs.package }}" != "" ]]; then
-            CHANGED="[\"${{ github.event.inputs.package }}\"]"
-            echo "changes=${CHANGED}" >> $GITHUB_OUTPUT
-            echo "Manually selected package: ${CHANGED}"
+          set -euo pipefail
+          NAME_RE='^[a-z0-9][a-z0-9-]*$'
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ -n "$INPUT_PACKAGE" ]]; then
+              [[ "$INPUT_PACKAGE" =~ $NAME_RE ]] || { echo "::error::'$INPUT_PACKAGE' is not a package name"; exit 1; }
+              [[ -f "src/$INPUT_PACKAGE/package.json" ]] || { echo "::error::src/$INPUT_PACKAGE does not exist"; exit 1; }
+              CHANGED=$(printf '%s\n' "$INPUT_PACKAGE" | jq -R . | jq -s -c .)
+            else
+              # Every package: identical bytes are a no-op that still signs the
+              # published digest (the backfill; docs/publishing-trust.md).
+              CHANGED=$(find src -mindepth 2 -maxdepth 2 -name package.json | cut -d/ -f2 \
+                | grep -E "$NAME_RE" | sort -u | jq -R . | jq -s -c .)
+            fi
+            echo "changes=${CHANGED}" >> "$GITHUB_OUTPUT"
+            echo "Manually selected packages: ${CHANGED}"
             exit 0
           fi
 
-          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            BASE_SHA=${{ github.event.pull_request.base.sha }}
-            HEAD_SHA=${{ github.event.pull_request.head.sha }}
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            BASE_SHA="$PR_BASE_SHA"
+            HEAD_SHA="$PR_HEAD_SHA"
           else
-            BASE_SHA=${{ github.event.before }}
-            HEAD_SHA=${{ github.sha }}
+            BASE_SHA="$PUSH_BEFORE"
+            HEAD_SHA="$PUSH_SHA"
           fi
 
           # Unique src/<name> dirs with changes, as a JSON array — but only for
@@ -70,10 +114,11 @@ jobs:
           # loose layers from src/<name>/src/ plus the version and annotations
           # read from src/<name>/package.json; a README edit changes neither, so
           # counting it republished a byte-identical bundle under a new digest.
+          # Only names matching the package grammar can enter the matrix.
           CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" \
-            | grep -E '^src/[^/]+/(src/.+|package\.json)$' \
+            | { grep -E '^src/[a-z0-9][a-z0-9-]*/(src/.+|package\.json)$' || true; } \
             | cut -d/ -f2 | sort -u | jq -R . | jq -s -c .)
-          echo "changes=${CHANGED}" >> $GITHUB_OUTPUT
+          echo "changes=${CHANGED}" >> "$GITHUB_OUTPUT"
           echo "Changed packages: ${CHANGED}"
 
   # Publish changed packages as loose OCI layers.
@@ -89,18 +134,28 @@ jobs:
   #
   # A PR publish can never move a moving tag: it passes moving-tag `none`, and
   # push-oci-package.sh refuses to move `:latest` for a pre-release anyway.
-  # Fork PRs are skipped — GITHUB_TOKEN is read-only there, so the push would
-  # fail rather than be denied.
+  # Fork PRs NEVER publish: they are excluded by repository AND by the fork flag
+  # (an untrusted fork must not reach a job holding packages:write or an OIDC
+  # token). A manual run publishes only from main, so every signature this job
+  # makes carries the main identity or a same-repo pull request's.
+  #
+  # Each published (or already-published, identical) digest is then signed with
+  # cosign keyless and given a build-provenance attestation; id-token:write
+  # exists on this job only.
   build-and-publish:
     needs: detect-changes
     if: >-
       ${{ needs.detect-changes.outputs.changed_packages != '[]'
+          && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
           && (github.event_name != 'pull_request'
-              || github.event.pull_request.head.repo.full_name == github.repository) }}
+              || (github.event.pull_request.head.repo.full_name == github.repository
+                  && github.event.pull_request.head.repo.fork == false)) }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+      id-token: write
+      attestations: write
     strategy:
       matrix:
         package: ${{ fromJson(needs.detect-changes.outputs.changed_packages) }}
@@ -108,23 +163,34 @@ jobs:
       # Full history: push-oci-package.sh pins the artifact's `created`
       # annotation to the commit that last touched the package's bundle files,
       # which a depth-1 clone can't resolve.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Pinned: the immutability check compares manifests this oras builds with
+      # what earlier runs published.
       - name: Install ORAS
-        uses: oras-project/setup-oras@v2
+        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        with:
+          version: 1.2.3
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
 
       # The matrix is built from the diff, which includes deletions — skip a
       # package that was removed in this push.
       - name: Publish loose-layer package
+        id: publish
         env:
           PACKAGE: ${{ matrix.package }}
           IS_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
@@ -156,6 +222,41 @@ jobs:
           if [ "$IS_PULL_REQUEST" = "true" ]; then
             echo "::notice title=Pre-release published::$REGISTRY_PATH/$PACKAGE:$VERSION is published. It joins catalog.json (with its channel marker) on the next regeneration from main; see docs/release-channels.md."
           fi
+
+      # Sign exactly the digest the script reported (published now, or already
+      # published with identical content). Never a tag.
+      - name: Sign the bundle digest (keyless)
+        if: steps.publish.outputs.digest != ''
+        env:
+          PACKAGE: ${{ matrix.package }}
+          REGISTRY_PATH: ghcr.io/${{ github.repository_owner }}
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::bad digest '$DIGEST'"; exit 1; }
+          cosign sign --yes "$REGISTRY_PATH/$PACKAGE@$DIGEST"
+          # Self-check with the identity the Hola server accepts for this version
+          # (try-hola/hola packages/server/src/config/official-trust.ts; this repository's
+          # name in place of try-hola/apps, so a disposable fork can test the flow).
+          VERSION=$(jq -r .version "src/$PACKAGE/package.json")
+          WF="https://github.com/${GITHUB_REPOSITORY}/.github/workflows/build-and-publish.yml"
+          WF_RE="^${WF//./\\.}@refs/(heads/main|pull/[1-9][0-9]*/merge)\$"
+          if [[ "$VERSION" == *-* ]]; then
+            cosign verify "$REGISTRY_PATH/$PACKAGE@$DIGEST" --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+              --certificate-identity-regexp "$WF_RE" >/dev/null
+          else
+            cosign verify "$REGISTRY_PATH/$PACKAGE@$DIGEST" --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+              --certificate-identity "$WF@refs/heads/main" >/dev/null
+          fi
+          echo "::notice title=Signed::$REGISTRY_PATH/$PACKAGE@$DIGEST"
+
+      - name: Attest build provenance
+        if: steps.publish.outputs.digest != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/${{ github.repository_owner }}/${{ matrix.package }}
+          subject-digest: ${{ steps.publish.outputs.digest }}
+          push-to-registry: true
 
   # Regenerate + commit catalog.json on merge to main so the hosted index
   # (raw.githubusercontent.com/<owner>/<repo>/main/catalog.json) stays in sync.
@@ -195,7 +296,7 @@ jobs:
       # queues behind a later one), and an index built from the older commit would
       # overwrite the newer one and stay stale until the next merge. Building from
       # the branch head means whichever run goes last writes the newest state.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}
 
@@ -203,19 +304,22 @@ jobs:
       # ~/.docker/config.json (public packages list anonymously, but a package
       # left private after publish would otherwise fail the job).
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install ORAS
-        uses: oras-project/setup-oras@v2
+        uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        with:
+          version: 1.2.3
 
       - name: Generate catalog.json
         env:
           CATALOG_PRERELEASES: require
-        run: ./bin/build-catalog.sh "${{ github.repository_owner }}"
+          OWNER: ${{ github.repository_owner }}
+        run: ./bin/build-catalog.sh "$OWNER"
 
       # The generator asserts the channel grammar as it emits; this re-checks the
       # finished file against schemas/catalog.schema.json before it is committed,
@@ -271,10 +375,14 @@ jobs:
   validate-catalog:
     if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -290,20 +398,63 @@ jobs:
       - name: Validate catalog.json
         run: node bin/validate-catalog.mjs
 
+      # Platform-floor gating in the generator (try-hola/hola spec 015): a
+      # floored version must reach only gatedVersions[], and the last floor-free
+      # stable must be carried forward for older hosts. Hermetic (no registry).
+      - name: Self-test the catalog generator
+        run: bash bin/build-catalog.selftest.sh
+
+      - name: Self-test the floor rules in the validators
+        run: bash bin/validators.selftest.sh
+
+      # Qualification records (try-hola/hola spec 017, docs/qualification.md): one
+      # per advertised app, no level above its evidence, and every claim about the
+      # bundle (backup hooks, database services, the Immich lockstep pin) matching
+      # the bundle. Also holds Renovate to notify-only.
+      - name: Validate qualification records
+        run: node bin/validate-qualification.mjs
+
+      - name: Self-test the qualification rules
+        run: bash bin/validate-qualification.selftest.sh
+
+      # Hermetic: every registry call is stubbed. The live check is run by hand
+      # (node bin/check-registry.mjs --record <date>) and its result committed.
+      - name: Unit-test the registry check
+        run: node --test bin/check-registry.test.mjs
+
+      # The sample bundle contributors copy must itself pass every check.
+      - name: Validate the sample bundle
+        run: |
+          node bin/validate-manifest.mjs examples/hello-hola/src/manifest.json
+          node bin/validate-qualification.mjs --record examples/hello-hola/qualification.json --bundle examples/hello-hola
+
+      # Contributor docs: the README app table lists exactly the catalog, and the
+      # required sections exist.
+      - name: Check contributor docs
+        run: |
+          node bin/check-docs.mjs
+          node --test bin/check-docs.test.mjs
+
   # Verify package structure on PRs (loose-layer contract).
   verify-packages:
     needs: detect-changes
     if: ${{ needs.detect-changes.outputs.changed_packages != '[]' && github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       matrix:
         package: ${{ fromJson(needs.detect-changes.outputs.changed_packages) }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Validate package layout
+        env:
+          PACKAGE: ${{ matrix.package }}
         run: |
-          PKG="src/${{ matrix.package }}"
+          PKG="src/$PACKAGE"
           # A package may be deleted in a PR (e.g. retiring one) — that's valid.
           if [ ! -d "$PKG" ]; then
             echo "$PKG not present (deleted) — nothing to validate"
@@ -330,11 +481,11 @@ jobs:
           grep -qE "^  ${SERVICE}:" "$PKG/src/compose.yaml" \
             || { echo "Error: ingress.service '$SERVICE' is not a service in $PKG/src/compose.yaml"; exit 1; }
 
-          echo "Package ${{ matrix.package }} validated (version: $VERSION, ingress.service: $SERVICE)"
+          echo "Package $PACKAGE validated (version: $VERSION, ingress.service: $SERVICE)"
 
       - name: Set up Node.js
         if: ${{ hashFiles(format('src/{0}/src/manifest.json', matrix.package)) != '' }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -345,4 +496,20 @@ jobs:
       # above don't cover. See schemas/manifest.schema.json and bin/validate-manifest.mjs.
       - name: Validate manifest.json schema
         if: ${{ hashFiles(format('src/{0}/src/manifest.json', matrix.package)) != '' }}
-        run: node bin/validate-manifest.mjs "src/${{ matrix.package }}/src/manifest.json"
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: node bin/validate-manifest.mjs "src/$PACKAGE/src/manifest.json"
+
+  # The publish script's immutability rules, against a stub registry (hermetic).
+  publish-script-selftest:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: push-oci-package.sh selftest
+        run: bash bin/push-oci-package.selftest.sh

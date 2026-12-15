@@ -1,0 +1,54 @@
+{
+  "$schema": "../../schemas/qualification.schema.json",
+  "app": "hello-hola",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "A desk review of the files plus one registry lookup. Nothing has run on a Hola host, so nothing beyond pins, architecture and documentation is claimed. Community is the level every new bundle starts at (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [],
+  "upgradeAudit": {
+    "datastores": [],
+    "hazards": [],
+    "metadata": "none-needed",
+    "notes": "Stateless: no volume, no database, nothing to migrate.",
+    "issues": []
+  },
+  "backupCoverage": {
+    "accepts": false,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": []
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-desk",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "the sample bundle is never published, so it has no digest",
+      "platform": { "release": null, "reason": "desk review: no Hola host involved" },
+      "os": null,
+      "arch": null,
+      "environment": { "kind": "desk-review", "description": "files read by hand, plus an anonymous Docker Registry v2 lookup of the one image" },
+      "command": "node bin/validate-manifest.mjs examples/hello-hola/src/manifest.json && node bin/validate-qualification.mjs --record examples/hello-hola/qualification.json --bundle examples/hello-hola",
+      "harnessRef": "try-hola/apps examples/hello-hola",
+      "cases": {
+        "anonymous-pull": { "status": "not-applicable", "reason": "the sample bundle is never published; its one image, traefik/whoami:v1.11.0, resolved anonymously from Docker Hub on 2026-12-15" },
+        "image-pins": { "status": "pass", "evidence": ["src/compose.yaml: traefik/whoami:v1.11.0@sha256:2006897…"] },
+        "install": { "status": "not-run", "reason": "needs a Hola host (bin/vm-catalog-test); this is a desk review" },
+        "ingress": { "status": "not-run", "reason": "needs a Hola host (bin/vm-catalog-test); this is a desk review" },
+        "auth": { "status": "not-run", "reason": "needs a Hola host with SSO configured; this is a desk review" },
+        "initialization": { "status": "not-applicable", "reason": "no first-run setup: the service answers on its first request" },
+        "persistence-restart": { "status": "not-applicable", "reason": "stateless: there is no data to persist" },
+        "upgrade": { "status": "not-run", "reason": "there is no earlier version to upgrade from" },
+        "uninstall-reinstall": { "status": "not-run", "reason": "needs a Hola host (bin/vm-catalog-test); this is a desk review" },
+        "backup": { "status": "not-applicable", "reason": "stateless: the manifest does not accept backup@1" },
+        "restore": { "status": "not-applicable", "reason": "stateless: the manifest does not accept backup@1" },
+        "privileges": { "status": "not-applicable", "reason": "declares no elevated permission and provides no contract, so there is nothing to consent to" },
+        "resources": { "status": "not-run", "reason": "needs a Hola host to measure memory and CPU at idle" },
+        "architecture": { "status": "pass", "evidence": ["registry API 2026-12-15: linux/amd64, linux/arm64, linux/arm/v7"] },
+        "documentation": { "status": "pass", "evidence": ["examples/hello-hola/README.md"] }
+      }
+    }
+  ]
+}

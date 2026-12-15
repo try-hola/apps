@@ -1,0 +1,7 @@
+{
+  "name": "hello-hola",
+  "version": "0.1.0",
+  "description": "Hello Hola — the sample bundle from docs/contributing/quickstart.md (never published)",
+  "license": "MIT",
+  "private": true
+}

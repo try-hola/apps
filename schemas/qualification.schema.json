@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/try-hola/apps/main/schemas/qualification.schema.json",
+  "title": "Hola catalog app qualification record",
+  "description": "One file per official catalog app, qualification/<app>.json. The shape is checked here; the rules a schema cannot express (level criteria, cross-checks against the bundle, dates) are checked by bin/validate-qualification.mjs. Criteria: docs/qualification.md. try-hola/hola spec 017.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["app", "criteriaVersion", "level", "levelReason", "flagship", "limitations", "upgradeAudit", "backupCoverage", "runs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "app": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "criteriaVersion": { "const": 1 },
+    "level": { "$ref": "#/$defs/level" },
+    "levelReason": { "type": "string", "minLength": 1 },
+    "flagship": { "type": "boolean" },
+    "limitations": { "type": "array", "items": { "$ref": "#/$defs/limitation" } },
+    "upgradeAudit": { "$ref": "#/$defs/upgradeAudit" },
+    "backupCoverage": { "$ref": "#/$defs/backupCoverage" },
+    "lockstep": { "type": "array", "items": { "$ref": "#/$defs/lockstepPin" } },
+    "scenarios": { "type": "array", "items": { "$ref": "#/$defs/scenario" } },
+    "runs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/run" } }
+  },
+  "$defs": {
+    "level": { "enum": ["verified", "community", "experimental"] },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "issueUrl": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(issues|pull)/\\d+$" },
+    "status": { "enum": ["pass", "fail", "skipped", "not-applicable", "not-run", "blocked"] },
+    "limitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "summary", "severity", "issues"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "severity": { "enum": ["blocking", "degraded", "informational"] },
+        "issues": { "type": "array", "items": { "$ref": "#/$defs/issueUrl" } },
+        "mitigation": { "type": "string" }
+      }
+    },
+    "upgradeAudit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["datastores", "hazards", "metadata", "notes", "issues"],
+      "properties": {
+        "datastores": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+:[A-Za-z0-9_.-]+$" } },
+        "hazards": { "type": "array", "uniqueItems": true, "items": { "enum": ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"] } },
+        "metadata": { "enum": ["complete", "partial", "none-needed", "missing"] },
+        "notes": { "type": "string" },
+        "issues": { "type": "array", "items": { "$ref": "#/$defs/issueUrl" } }
+      }
+    },
+    "backupCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["accepts", "databaseServices", "hookedServices", "gaps"],
+      "properties": {
+        "accepts": { "type": "boolean" },
+        "databaseServices": { "type": "array", "items": { "type": "string" } },
+        "hookedServices": { "type": "array", "items": { "type": "string" } },
+        "gaps": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "lockstepPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "companion", "source"],
+      "properties": {
+        "primary": { "type": "string", "pattern": "^[^@\\s]+:[^@\\s]+$" },
+        "companion": { "type": "string", "pattern": "^[^@\\s]+:[^@\\s]+@sha256:[0-9a-f]{64}$" },
+        "source": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "area", "status", "date"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "area": { "enum": ["persistence", "backup-restore", "auth", "upgrade", "provider", "ingress", "other"] },
+        "status": { "$ref": "#/$defs/status" },
+        "date": { "$ref": "#/$defs/date" },
+        "reason": { "type": "string" },
+        "dependsOn": { "type": "string", "pattern": "^\\d{2}$" },
+        "dependencyEvidence": { "type": "string", "pattern": "^https://" },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "limitation": { "type": "string" },
+        "issues": { "type": "array", "items": { "$ref": "#/$defs/issueUrl" } }
+      }
+    },
+    "caseResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "$ref": "#/$defs/status" },
+        "reason": { "type": "string" },
+        "evidence": { "type": "array", "items": { "type": "string" } },
+        "limitation": { "type": "string" },
+        "issues": { "type": "array", "items": { "$ref": "#/$defs/issueUrl" } }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "date", "bundleVersion", "bundleDigest", "platform", "os", "arch", "environment", "command", "harnessRef", "cases"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "date": { "$ref": "#/$defs/date" },
+        "bundleVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+        "bundleDigest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-f]{64}$" },
+        "bundleDigestReason": { "type": "string" },
+        "platform": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["release"],
+          "properties": { "release": { "type": ["string", "null"], "minLength": 1 }, "reason": { "type": "string" } }
+        },
+        "os": { "type": ["string", "null"] },
+        "arch": { "type": ["string", "null"], "enum": ["amd64", "arm64", null] },
+        "environment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "description"],
+          "properties": {
+            "kind": { "enum": ["vm", "local-docker", "registry-api", "dry-run", "desk-review"] },
+            "description": { "type": "string", "minLength": 1 }
+          }
+        },
+        "command": { "type": "string", "minLength": 1 },
+        "harnessRef": { "type": "string", "minLength": 1 },
+        "notes": { "type": "string" },
+        "cases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["anonymous-pull", "image-pins", "install", "ingress", "auth", "initialization", "persistence-restart", "upgrade", "uninstall-reinstall", "backup", "restore", "privileges", "resources", "architecture", "documentation"],
+          "properties": {
+            "anonymous-pull": { "$ref": "#/$defs/caseResult" },
+            "image-pins": { "$ref": "#/$defs/caseResult" },
+            "install": { "$ref": "#/$defs/caseResult" },
+            "ingress": { "$ref": "#/$defs/caseResult" },
+            "auth": { "$ref": "#/$defs/caseResult" },
+            "initialization": { "$ref": "#/$defs/caseResult" },
+            "persistence-restart": { "$ref": "#/$defs/caseResult" },
+            "upgrade": { "$ref": "#/$defs/caseResult" },
+            "uninstall-reinstall": { "$ref": "#/$defs/caseResult" },
+            "backup": { "$ref": "#/$defs/caseResult" },
+            "restore": { "$ref": "#/$defs/caseResult" },
+            "privileges": { "$ref": "#/$defs/caseResult" },
+            "resources": { "$ref": "#/$defs/caseResult" },
+            "architecture": { "$ref": "#/$defs/caseResult" },
+            "documentation": { "$ref": "#/$defs/caseResult" }
+          }
+        }
+      }
+    }
+  }
+}
