@@ -1,6 +1,6 @@
 name: App request
 description: Suggest an app for the official catalog.
-labels: ["app-request"]
+labels: ["new-app"]
 body:
   - type: input
     id: name
