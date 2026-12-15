@@ -11,9 +11,10 @@
 #               ${HOLA_APP_DATA}/ollama and can be many GB (see README).
 #
 # Ollama is opt-in: the install wizard shows a "Bundled Ollama" checkbox (off by
-# default; `hola install open-webui --profile ollama` on the CLI). The choice
-# is made at install and kept for the life of the deployment. Without it only
-# open-webui runs, for operators who bring an OpenAI-compatible API. open-webui
+# default; `hola install open-webui --profile ollama` on the CLI). A Hola server
+# with try-hola/hola#702 can change the choice after install; older ones fix it
+# at install. Without it only open-webui runs, for operators who bring an
+# OpenAI-compatible API. open-webui
 # deliberately has no depends_on on ollama: Compose refuses a project whose
 # always-on service depends on a service whose profile is off, and Open WebUI
 # connects to Ollama lazily, so it does not need Ollama up first.
@@ -33,9 +34,17 @@ services:
       WEBUI_SECRET_KEY: "${WEBUI_SECRET_KEY}"
       # --- Model backends ---------------------------------------------------
       # Bundled Ollama on the app's private network (only there when the
-      # `ollama` profile is enabled; ENABLE_OLLAMA_API turns the connection off).
+      # `ollama` profile is enabled). The URL is always set, so it is already
+      # in place if the connection is switched on later.
       OLLAMA_BASE_URL: "http://ollama:11434"
-      ENABLE_OLLAMA_API: "${ENABLE_OLLAMA_API:-true}"
+      # Follows the `ollama` profile: Hola (try-hola/hola#702) sets
+      # HOLA_PROFILE_OLLAMA to "true"/"false" for every compose run. A Hola
+      # without it leaves the variable unset, so the connection starts off.
+      # Open WebUI v0.14 reads this ONLY on its first start: it seeds the value
+      # into its database (`ollama.enable`) and the database wins from then on.
+      # After changing the profile on an existing install, flip Admin Panel >
+      # Settings > Connections > Ollama to match (see README).
+      ENABLE_OLLAMA_API: "${HOLA_PROFILE_OLLAMA:-false}"
       # Optional OpenAI-compatible API (OpenAI, OpenRouter, LiteLLM, vLLM, ...).
       OPENAI_API_BASE_URL: "${OPENAI_API_BASE_URL:-https://api.openai.com/v1}"
       OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
@@ -78,7 +87,7 @@ services:
       start_period: 300s
 
   ollama:
-    # Started only when the operator enables the `ollama` profile at install.
+    # Started only while the operator has the `ollama` profile enabled.
     profiles: ["ollama"]
     image: ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
     environment:
