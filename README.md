@@ -458,6 +458,10 @@ Older Hola releases cannot be taught a new key, though: they silently ignore `mi
   host keeps seeing (and installing) the last version it can run.
 - `gatedVersions[]` lists the floor-declaring versions, each with its `minHolaVersion`. Only Hola
   releases that enforce floors read this array.
+- A registry pre-release (published from a pull request, so its manifest never reaches `main`) is
+  gated by the floor its **own published bundle** declares: the builder reads the `manifest.json`
+  layer of every pre-release it lists. A listed pre-release whose manifest cannot be read, or
+  whose floor is malformed, fails the catalog build rather than being listed as floor-free.
 
 **Which features need a floor.** Declare `minHolaVersion` only when this version uses a
 *required-class* feature that was introduced after floors became enforceable, because a host
