@@ -1,0 +1,146 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "bookstack",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "New bundle, checked by desk review and against the registries only. Nothing has been installed on a Hola host yet, so only image pins, architecture and documentation are measured. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "default-admin-without-sso",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Without Hola SSO, BookStack keeps its own login and creates the upstream default admin admin@admin.com / password on first start. The bookstack-admin-init one-shot replaces that password with the generated BOOKSTACK_ADMIN_PASSWORD once the account exists, so the upstream password works only in the first-start window (not measured on a host). With SSO, password login is disabled and that account cannot sign in.",
+      "mitigation": "Sign in with the generated BOOKSTACK_ADMIN_PASSWORD and change the account's email, or create your own admin and delete it."
+    },
+    {
+      "id": "sso-users-no-default-role",
+      "severity": "informational",
+      "issues": [],
+      "summary": "SSO users who are not in hola-admins get no BookStack role until an admin sets Settings > Registration > Default user role after registration, so they can sign in but see nothing."
+    },
+    {
+      "id": "admin-not-revoked",
+      "severity": "informational",
+      "issues": [],
+      "summary": "OIDC_REMOVE_FROM_GROUPS is off, so removing someone from hola-admins does not take BookStack's Admin role away; it has to be removed in BookStack by hand."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "mariadb:bookstack-db"
+    ],
+    "hazards": [
+      "H1",
+      "H3",
+      "H7"
+    ],
+    "metadata": "partial",
+    "notes": "The image runs php artisan migrate on every start, so a newer BookStack moves the schema forward (H1); the manifest requires a pre-upgrade backup (H7) with a mariadb-dump pre-hook. MariaDB is pinned to the 11.8 LTS line with MARIADB_AUTO_UPGRADE=1, which runs mariadb-upgrade on a newer image but is untested here across a major (H3). Not yet exercised on a host.",
+    "issues": [
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [
+      "bookstack-db"
+    ],
+    "hookedServices": [
+      "bookstack-db"
+    ],
+    "gaps": []
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-desk-review",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle ghcr.io/try-hola/bookstack:0.1.0 is not published yet; CI publishes it when the package merges",
+      "platform": {
+        "release": null,
+        "reason": "desk review and registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "desk-review",
+        "description": "devcontainer (Linux): bundle written against upstream source at the pinned release, compose images resolved anonymously over the Docker Registry v2 API; no Docker daemon, nothing was run"
+      },
+      "command": "node bin/validate-manifest.mjs src/bookstack/src/manifest.json && node bin/check-registry.mjs --apps bookstack",
+      "harnessRef": "try-hola/apps 020-catalog-expansion (working tree, off main 2c055b9)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "the bundle ghcr.io/try-hola/bookstack:0.1.0 is not published yet (CI publishes on merge); both compose images resolved anonymously"
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "2 image(s) pinned tag@sha256 (OCI index digests)",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "both images publish linux/amd64 and linux/arm64 (ghcr.io/linuxserver/bookstack:v26.12-ls305, mariadb:11.8.10)",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "README says what is installed and why the LinuxServer.io image, the data paths, where the generated secrets are, how SSO and the first admin work (including the upstream default admin without SSO), backup/restore, how to upgrade, and the known limitations",
+          "evidence": [
+            "src/bookstack/README.md (desk review 2026-12-15)"
+          ]
+        }
+      }
+    }
+  ]
+}

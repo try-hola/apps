@@ -1,0 +1,157 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "nextcloud",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "A new bundle checked on paper only: files reviewed, manifest and compose validated, the post-deploy OIDC setup command dry-run against a stubbed occ, and every image resolved anonymously with its pins and architectures. Nothing has run on a Hola host yet, so the automated install, the user_oidc setup and backup/restore are unproven. Community is the level every new bundle starts at (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "user-oidc-from-app-store",
+      "severity": "informational",
+      "issues": [],
+      "summary": "SSO depends on the user_oidc app, which the post-deploy setup downloads from the Nextcloud app store (occ app:install / app:update) on every deploy. A host without internet access gets a failed auth setup (Nextcloud still runs, the local admin can sign in), and the user_oidc version is whatever the app store offers, not pinned by the bundle.",
+      "mitigation": "Allow outbound HTTPS from the host; sign in with the break-glass local admin otherwise."
+    },
+    {
+      "id": "config-files-not-refreshed",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The image copies its own config/*.config.php files into the data root only at install. After an image update that changes them, the log warns that they differ, and some environment-driven settings may be ignored until they are copied again (upstream behaviour).",
+      "mitigation": "cp /usr/src/nextcloud/config/*.php /var/www/html/config inside the nextcloud container, as upstream documents."
+    },
+    {
+      "id": "trusted-domain-fixed-at-install",
+      "severity": "informational",
+      "issues": [],
+      "summary": "trusted_domains is written once, after the automated install. If the app's host changes later, Nextcloud refuses the new host until it is added with occ config:system:set trusted_domains.",
+      "mitigation": "occ config:system:set trusted_domains 2 --value=<new host>"
+    },
+    {
+      "id": "no-office-suite",
+      "severity": "informational",
+      "issues": [],
+      "summary": "No Collabora/OnlyOffice server and no Talk high-performance backend are bundled; documents open for download, not online editing."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "postgres:db",
+      "files:html"
+    ],
+    "hazards": [
+      "H1",
+      "H2",
+      "H3",
+      "H6",
+      "H7"
+    ],
+    "metadata": "partial",
+    "notes": "The image runs occ upgrade on start whenever it is newer than the data, and an older image refuses to start on upgraded data (H1); every Nextcloud image bump is therefore a one-way migration and, by the release policy, a bundle major. Upstream allows one major at a time (the entrypoint refuses 34 -> 36), so a bundle crossing majors must declare upgrade.waypoints (H2); this first version declares none. PostgreSQL is the official postgres:18 image pinned by major, not pgautoupgrade, so a PG major change needs a dump and restore (H3). Apps in custom_apps can be disabled by an upgrade and the image's config/*.config.php copies are not refreshed (H6); the OIDC setup re-runs occ app:update user_oidc on each deploy. preUpgradeBackup is required (H7). First bundle version, so no upgrade has been exercised. Not yet in apps#45.",
+    "issues": [
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [
+      "db"
+    ],
+    "hookedServices": [
+      "db"
+    ],
+    "gaps": []
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-desk",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle 0.1.0 is not published yet: nextcloud is a new app, absent from catalog.json; CI publishes ghcr.io/try-hola/nextcloud:0.1.0 on merge",
+      "platform": {
+        "release": null,
+        "reason": "desk review plus registry lookup: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "desk-review",
+        "description": "devcontainer (Linux) without a Docker daemon: bundle files read by hand, manifest/compose validated (bin/validate-manifest.mjs; try-hola/hola packages/shared compose-validate.ts at 8cdfa7e), and an anonymous Docker Registry v2 lookup of every compose image (bin/check-registry.mjs)"
+      },
+      "command": "node bin/validate-manifest.mjs src/nextcloud/src/manifest.json && NODE_USE_ENV_PROXY=1 node bin/check-registry.mjs --apps nextcloud --json",
+      "harnessRef": "try-hola/apps working tree, branch 020-catalog-expansion (off 2c055b9)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "the bundle ghcr.io/try-hola/nextcloud:0.1.0 is not published yet (new app; CI publishes it on merge), so ghcr.io answers 401; all 4 compose image references (3 distinct images) resolved anonymously from registry-1.docker.io on 2026-12-15"
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "3 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15: node bin/check-registry.mjs --apps nextcloud"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "native-oidc through user_oidc, configured by the auth.oidc.setup command: needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run, with Hola SSO configured and internet access to the Nextcloud app store"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "the automated install (NEXTCLOUD_ADMIN_* + POSTGRES_*) and the post-deploy user_oidc setup: needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "first bundle version: there is no earlier published version to upgrade from"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all images publish linux/amd64 and linux/arm64",
+          "evidence": [
+            "registry-api 2026-12-15: node bin/check-registry.mjs --apps nextcloud"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "README covers what is installed, data paths, where the secrets are, how to upgrade and the known limitations",
+          "evidence": [
+            "src/nextcloud/README.md: What you get at install, Data, Sign-in, Break-glass admin and secrets, Backup and restore, Upgrading, Known limitations"
+          ]
+        }
+      }
+    }
+  ]
+}

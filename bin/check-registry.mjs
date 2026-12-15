@@ -10,6 +10,8 @@
 //   architecture    every image publishes linux/amd64; linux/arm64 is reported.
 //
 // A registry this machine cannot reach is `blocked` (named), never pass or fail.
+// So is a bundle that is not published yet (a version bump CI publishes on merge,
+// or an app catalog.json has never listed); a published one that won't pull is a fail.
 //
 // Usage:
 //   node bin/check-registry.mjs [--apps a,b] [--json]
@@ -167,6 +169,14 @@ export async function checkApp({ app, version, org = 'try-hola', compose }, opts
   if (bundle.status === 'fail' && /HTTP 404/.test(bundle.reason) && opts.publishedVersion && opts.publishedVersion !== version) {
     bundle = { ...bundle, status: 'blocked', reason: `bundle ${version} is not published yet (catalog.json publishes ${opts.publishedVersion}); CI publishes it on merge` };
   }
+  // An app catalog.json has never listed has never been published, so its GHCR
+  // package does not exist yet and GHCR answers 401 (or 404) to an anonymous
+  // pull. That is the same "not published yet" — blocked, not a failure — and
+  // ONLY then: an app catalog.json lists IS published, so a 401/403/404 for it
+  // means the package cannot be pulled anonymously, which stays a `fail`.
+  if (bundle.status === 'fail' && /HTTP 40[14] /.test(bundle.reason) && opts.neverPublished) {
+    bundle = { ...bundle, status: 'blocked', reason: `bundle ${bundleRef} is not published yet: ${app} is not in catalog.json, so CI has never published it (it does on merge); ${bundle.reason}` };
+  }
   const images = [];
   for (const { service, image } of composeImages(compose)) {
     const pinned = PIN_RE.test(image);
@@ -277,16 +287,18 @@ async function main() {
   const tokens = new Map();
   const results = [];
   const catalogPath = join(REPO_ROOT, 'catalog.json');
+  const catalogApps = existsSync(catalogPath) ? JSON.parse(readFileSync(catalogPath, 'utf8')).apps : undefined;
   const published = new Map(
-    existsSync(catalogPath)
-      ? JSON.parse(readFileSync(catalogPath, 'utf8')).apps.map((a) => [a.id, (a.versions ?? []).find((v) => (v.channel ?? 'stable') === 'stable')?.version])
-      : []
+    (catalogApps ?? []).map((a) => [a.id, (a.versions ?? []).find((v) => (v.channel ?? 'stable') === 'stable')?.version])
   );
   for (const app of appsIn(REPO_ROOT, only)) {
     const version = JSON.parse(readFileSync(join(REPO_ROOT, 'src', app, 'package.json'), 'utf8')).version;
     const compose = readFileSync(join(REPO_ROOT, 'src', app, 'src', 'compose.yaml'), 'utf8');
     const publishedVersion = published.get(app);
-    const result = await checkApp({ app, version, compose }, { tokens, publishedVersion });
+    // Without a catalog.json there is no telling a new app from a published one,
+    // so nothing is assumed unpublished.
+    const neverPublished = catalogApps !== undefined && !published.has(app);
+    const result = await checkApp({ app, version, compose }, { tokens, publishedVersion, neverPublished });
     results.push(result);
     if (!argv.includes('--json')) {
       const c = result.cases;

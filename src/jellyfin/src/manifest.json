@@ -1,0 +1,92 @@
+{
+  "name": "jellyfin",
+  "version": "0.1.0",
+  "title": "Jellyfin",
+  "description": "Free media server for your movies, shows, music and photos",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/jellyfin.svg",
+  "category": "media",
+  "tags": ["media", "streaming", "movies", "tv", "music"],
+  "ingress": {
+    "service": "jellyfin",
+    "port": 8096
+  },
+  "defaultEnv": [
+    {
+      "key": "JELLYFIN_ADMIN_USERNAME",
+      "value": "admin",
+      "isSecret": false,
+      "type": "string",
+      "required": true,
+      "pattern": "^[A-Za-z0-9._@-]+$",
+      "maxLength": 64,
+      "label": "Administrator username",
+      "description": "The Jellyfin administrator account created at install. Letters, digits and . _ @ - only. Used once, on first install: changing it later does not rename the account."
+    },
+    {
+      "key": "JELLYFIN_ADMIN_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "generate": { "kind": "hex", "length": 16 },
+      "label": "Administrator password",
+      "description": "Generated at install and set on the administrator account when the first-run wizard is completed for you. Reveal it in the app's Configuration tab. Used once: changing it later does not change the account's password; do that in Jellyfin (Dashboard → Users)."
+    },
+    {
+      "key": "TZ",
+      "value": "UTC",
+      "isSecret": false,
+      "type": "timezone",
+      "label": "Timezone",
+      "placeholder": "America/New_York",
+      "description": "Timezone for logs and scheduled tasks (library scans run on a schedule)."
+    },
+    {
+      "key": "PUID",
+      "value": "1000",
+      "isSecret": false,
+      "type": "integer",
+      "min": 0,
+      "max": 65535,
+      "advanced": true,
+      "label": "User ID (PUID)",
+      "description": "User ID Jellyfin runs as. Its config, cache and the top of the media folder are handed to this UID at every deploy."
+    },
+    {
+      "key": "PGID",
+      "value": "1000",
+      "isSecret": false,
+      "type": "integer",
+      "min": 0,
+      "max": 65535,
+      "advanced": true,
+      "label": "Group ID (PGID)",
+      "description": "Group ID Jellyfin runs as."
+    }
+  ],
+  "defaults": {
+    "ports": [
+      { "container": 8096, "protocol": "tcp" }
+    ],
+    "volumes": [
+      { "containerPath": "/config" },
+      { "containerPath": "/cache" },
+      { "containerPath": "/media" }
+    ]
+  },
+  "push": [
+    {
+      "id": "media",
+      "label": "Media library",
+      "description": "A folder of movies, shows, music or photos. It lands under /media; point a Jellyfin library at the subfolder. Additive: files you delete locally are not deleted on the server.",
+      "path": "media",
+      "mode": "additive",
+      "quiesce": "none"
+    }
+  ],
+  "accepts": ["backup@1", "push@1"],
+  "upgrade": {
+    "breaking": false,
+    "preUpgradeBackup": "recommended",
+    "upgradeNotesUrl": "https://github.com/jellyfin/jellyfin/releases"
+  }
+}

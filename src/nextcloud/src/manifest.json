@@ -1,0 +1,132 @@
+{
+  "name": "nextcloud",
+  "version": "0.1.0",
+  "title": "Nextcloud",
+  "description": "File sync and sharing with calendars, contacts and collaboration: your own cloud, with desktop and mobile sync clients",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/nextcloud.svg",
+  "category": "apps",
+  "tags": ["files", "sync", "webdav", "caldav", "carddav", "collaboration"],
+  "ingress": {
+    "service": "nextcloud",
+    "port": 80,
+    "largeUploads": true
+  },
+  "defaultEnv": [
+    {
+      "key": "NEXTCLOUD_ADMIN_USER",
+      "value": "admin",
+      "isSecret": false,
+      "type": "string",
+      "required": true,
+      "pattern": "^[A-Za-z0-9_.@-]+$",
+      "advanced": true,
+      "label": "Local admin username",
+      "description": "Break-glass local administrator, created by the automated install on first start. Sign-in normally goes through Hola SSO; use this account if SSO is unavailable. Only read on first start."
+    },
+    {
+      "key": "NEXTCLOUD_ADMIN_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "minLength": 16,
+      "generate": { "kind": "hex", "length": 16 },
+      "label": "Local admin password",
+      "description": "Password of the break-glass local administrator. Generated at install; read only on first start (change it later in Nextcloud or with `occ user:resetpassword`)."
+    },
+    {
+      "key": "NEXTCLOUD_DB_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "minLength": 32,
+      "generate": { "kind": "hex", "length": 32 },
+      "advanced": true,
+      "label": "Database password",
+      "description": "Password of the bundled PostgreSQL database, internal to the app. Generated at install and fixed from then on: Postgres and Nextcloud's config.php both keep the first value, so changing it here breaks the connection."
+    },
+    {
+      "key": "NEXTCLOUD_UPLOAD_LIMIT",
+      "value": "16G",
+      "isSecret": false,
+      "type": "string",
+      "pattern": "^[0-9]+[KMG]?$",
+      "advanced": true,
+      "label": "Maximum single upload",
+      "description": "PHP upload_max_filesize/post_max_size (e.g. 16G). The web interface and the sync clients upload large files in chunks, so this mainly limits single, unchunked uploads from plain WebDAV clients."
+    }
+  ],
+  "defaults": {
+    "ports": [
+      { "container": 80, "protocol": "tcp" }
+    ],
+    "volumes": [
+      { "containerPath": "/var/www/html" }
+    ]
+  },
+  "auth": {
+    "mode": "native-oidc",
+    "oidc": {
+      "redirectPath": "/apps/user_oidc/code",
+      "extraRedirectUris": ["https://${HOLA_APP_HOST}/index.php/apps/user_oidc/code"],
+      "scopes": ["openid", "profile", "email"],
+      "roleClaim": {
+        "claim": "nextcloud_groups",
+        "adminGroup": "hola-admins",
+        "adminValue": "admin",
+        "memberValue": "user"
+      },
+      "setup": {
+        "service": "nextcloud",
+        "user": "www-data",
+        "command": [
+          "sh",
+          "-c",
+          "set -eu; occ() { php /var/www/html/occ \"$@\"; }; occ status --exit-code; if occ app:list --output=json | grep -q '\"user_oidc\"'; then occ app:update user_oidc || true; else occ app:install user_oidc; fi; occ app:enable user_oidc; occ user_oidc:provider Authentik --clientid=\"$1\" --clientsecret=\"$2\" --discoveryuri=\"${3%/}/.well-known/openid-configuration\" --group-provisioning=1 --mapping-groups=nextcloud_groups --group-whitelist-regex='/^admin$/'",
+          "hola-oidc-setup",
+          "{{clientId}}",
+          "{{clientSecret}}",
+          "{{issuer}}"
+        ]
+      }
+    }
+  },
+  "backup": {
+    "preHook": {
+      "service": "db",
+      "command": [
+        "sh",
+        "-c",
+        "pg_dump -U nextcloud -d nextcloud -f /backups/nextcloud.sql"
+      ]
+    },
+    "postHook": {
+      "service": "db",
+      "command": [
+        "sh",
+        "-c",
+        "rm -f /backups/nextcloud.sql"
+      ]
+    }
+  },
+  "restore": [
+    {
+      "id": "default",
+      "discard": ["postgres"],
+      "requiresEnv": true,
+      "hook": {
+        "service": "db",
+        "command": [
+          "sh",
+          "-c",
+          "psql -v ON_ERROR_STOP=1 -U nextcloud -d nextcloud -f /backups/nextcloud.sql"
+        ]
+      }
+    }
+  ],
+  "upgrade": {
+    "breaking": false,
+    "preUpgradeBackup": "required",
+    "upgradeNotesUrl": "https://github.com/nextcloud/docker#update-to-a-newer-version"
+  },
+  "accepts": ["auth@1", "backup@1", "restore@1"]
+}

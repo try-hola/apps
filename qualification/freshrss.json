@@ -1,0 +1,146 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "freshrss",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "New bundle, checked by registry lookups and a desk review only. Nothing has run on a Hola host yet, so it stays Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "sso-added-after-install",
+      "severity": "degraded",
+      "issues": [],
+      "summary": "FreshRSS's authentication method is set once, at first start. If the app was installed before Hola SSO was available it stays on the web form, so once SSO is added a user signs in twice (identity provider, then FreshRSS).",
+      "mitigation": "Set Administration → Authentication → HTTP in FreshRSS."
+    },
+    {
+      "id": "username-rules",
+      "severity": "degraded",
+      "issues": [],
+      "summary": "The admin account is created under the installer's Hola username. A username FreshRSS rejects (anything but letters, digits, _ . @ -, or longer than 39 characters) makes first-start user creation fail and the container exit; an SSO user with such a name cannot sign in."
+    },
+    {
+      "id": "oidc-arm64-untried",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Upstream's OIDC docs describe OIDC as available in the Debian image for x86_64. The image installs mod_auth_openidc on every architecture, but SSO has not been tried on arm64."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "sqlite:freshrss"
+    ],
+    "hazards": [
+      "H1"
+    ],
+    "metadata": "partial",
+    "notes": "Per-user SQLite databases; FreshRSS applies its migrations and schema updates when a newer version first runs, with no down-migration path (H1). The backup pre-hook writes consistent copies with cli/db-backup.php. The manifest recommends, but does not require, a pre-upgrade backup.",
+    "issues": [
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [
+      "freshrss"
+    ],
+    "gaps": []
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle not published yet: version 0.1.0 is new in this change and CI publishes it on merge",
+      "platform": {
+        "release": null,
+        "reason": "registry check and desk review: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS plus a reading of the bundle against upstream source at the pinned tag; no Docker daemon"
+      },
+      "command": "node bin/check-registry.mjs --apps freshrss --json",
+      "harnessRef": "try-hola/apps (working tree, branch 020-catalog-expansion)",
+      "notes": "Registry lookups and a reading of the bundle against upstream's Docker/entrypoint.sh, Docker/FreshRSS.Apache.conf and cli/ at tag 1.31.0.",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "bundle ghcr.io/try-hola/freshrss:0.1.0 is not published yet (ghcr.io answers 401 for an unknown package; CI publishes on merge). The upstream image(s) freshrss/freshrss:1.31.0 resolved anonymously.",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "1 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); the session that packaged this app had no VM, Docker daemon or tailnet"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "the image publishes linux/amd64 and linux/arm64 (and linux/arm/v7)",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "README states what is installed, where data and generated secrets live, first-run and SSO behavior, upgrade/backup behavior and known limitations",
+          "evidence": [
+            "desk review of src/freshrss/README.md 2026-12-15"
+          ]
+        }
+      }
+    }
+  ]
+}

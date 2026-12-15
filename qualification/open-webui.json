@@ -1,0 +1,158 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "open-webui",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "New bundle, checked by desk review and against the registries only. Nothing has been installed on a Hola host yet, so only image pins, architecture and documentation are measured. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "ollama-install-time-choice",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The bundled Ollama is an opt-in Compose profile (off by default) chosen at install. Hola cannot enable or disable a profile on an existing deployment, so switching Ollama on later means reinstalling; a Hola without profile support never starts it.",
+      "mitigation": "Tick Bundled Ollama in the install wizard (hola install open-webui --profile ollama) if you want local models; otherwise set ENABLE_OLLAMA_API=false."
+    },
+    {
+      "id": "models-in-backups",
+      "severity": "informational",
+      "issues": [],
+      "summary": "With the Ollama profile enabled, downloaded models (often several GB each) live under the data root, and the manifest cannot exclude a directory from backup@1, so every backup carries every model.",
+      "mitigation": "Delete unused models from the Admin Panel."
+    },
+    {
+      "id": "first-boot-downloads",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The bind-mounted data directory hides the embedding and speech models baked into the image, so the first start downloads them again from Hugging Face (a few hundred MB) and needs outbound access to it."
+    },
+    {
+      "id": "cpu-only-inference",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Local models run on the CPU only (no GPU passthrough on Hola). Small (1-3B) models are practical on a typical home server; larger ones are slow."
+    },
+    {
+      "id": "first-account-admin-without-sso",
+      "severity": "informational",
+      "issues": [],
+      "summary": "On a Hola without SSO, Open WebUI keeps its own sign-up page and the first account created there becomes the admin; anyone who reaches the URL first can claim it. Later sign-ups wait as pending until an admin approves them.",
+      "mitigation": "Create the admin account straight after installing, before sharing the address."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "sqlite:open-webui",
+      "files:ollama"
+    ],
+    "hazards": [
+      "H1",
+      "H7"
+    ],
+    "metadata": "partial",
+    "notes": "Open WebUI migrates its SQLite schema forward on start and cannot run an older version on it (H1); the manifest requires a pre-upgrade backup (H7). Connection settings are persistent config, so env changes after an admin saves them in the UI are ignored. Ollama's model store is plain files and is not migrated. Not yet exercised on a host.",
+    "issues": [
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": [
+      "open-webui: the SQLite database (data/webui.db) has no pre-backup hook; it is captured as a file-level copy of the app data, which is crash-consistent, not transaction-consistent."
+    ]
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-desk-review",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle ghcr.io/try-hola/open-webui:0.1.0 is not published yet; CI publishes it when the package merges",
+      "platform": {
+        "release": null,
+        "reason": "desk review and registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "desk-review",
+        "description": "devcontainer (Linux): bundle written against upstream source at the pinned release, compose images resolved anonymously over the Docker Registry v2 API; no Docker daemon, nothing was run"
+      },
+      "command": "node bin/validate-manifest.mjs src/open-webui/src/manifest.json && node bin/check-registry.mjs --apps open-webui",
+      "harnessRef": "try-hola/apps 020-catalog-expansion (working tree, off main 2c055b9)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "the bundle ghcr.io/try-hola/open-webui:0.1.0 is not published yet (CI publishes on merge); both compose images resolved anonymously"
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "2 image(s) pinned tag@sha256 (OCI index digests)",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); this run was a desk review plus registry API checks from a devcontainer with no VM, Docker daemon or tailnet"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "both images publish linux/amd64 and linux/arm64 (ghcr.io/open-webui/open-webui:v0.14.0, ollama/ollama:0.40.22)",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "README says what is installed, the data paths and model storage sizes, where the generated secret is, how SSO and the first admin work, how to upgrade, and the known limitations",
+          "evidence": [
+            "src/open-webui/README.md (desk review 2026-12-15)"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "stirling-pdf",
+  "version": "0.1.0",
+  "description": "Stirling-PDF — self-hosted web PDF toolkit (Hola app package)",
+  "license": "MIT",
+  "oci": {
+    "annotations": {
+      "org.opencontainers.image.title": "stirling-pdf",
+      "org.opencontainers.image.description": "Self-hosted web PDF toolkit: merge, split, convert, OCR, sign, redact and compress PDFs",
+      "org.opencontainers.image.version": "${npm_package_version}"
+    }
+  }
+}

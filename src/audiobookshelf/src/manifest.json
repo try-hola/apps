@@ -1,0 +1,104 @@
+{
+  "name": "audiobookshelf",
+  "version": "0.1.0",
+  "title": "Audiobookshelf",
+  "description": "Self-hosted audiobook and podcast server",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/audiobookshelf.svg",
+  "category": "apps",
+  "tags": [
+    "audiobooks",
+    "podcasts",
+    "media",
+    "ebooks"
+  ],
+  "ingress": {
+    "service": "audiobookshelf",
+    "port": 80,
+    "largeUploads": true
+  },
+  "defaultEnv": [
+    {
+      "key": "ROOT_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "generate": {
+        "kind": "hex",
+        "length": 24
+      },
+      "label": "Root user password",
+      "description": "Password of Audiobookshelf's root (owner) account. With Hola SSO, the post-deploy setup creates the root user, named after you, with this password and then turns on OpenID Connect; you normally sign in with SSO and keep this as the emergency local login. Without SSO it is not used: Audiobookshelf asks the first visitor to create the root user. Changing it here later does not change it in the app."
+    }
+  ],
+  "defaults": {
+    "ports": [
+      {
+        "container": 80,
+        "protocol": "tcp"
+      }
+    ],
+    "volumes": [
+      {
+        "containerPath": "/config"
+      },
+      {
+        "containerPath": "/metadata"
+      },
+      {
+        "containerPath": "/audiobooks"
+      },
+      {
+        "containerPath": "/podcasts"
+      }
+    ]
+  },
+  "auth": {
+    "mode": "native-oidc",
+    "oidc": {
+      "redirectPath": "/auth/openid/callback",
+      "scopes": [
+        "openid",
+        "profile",
+        "email"
+      ],
+      "extraRedirectUris": [
+        "https://${HOLA_APP_HOST}/auth/openid/mobile-redirect"
+      ],
+      "setup": {
+        "check": [
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:80/status').then(r=>r.text()).then(t=>console.log(t))"
+        ],
+        "checkMatch": "\"openid\"",
+        "command": [
+          "node",
+          "-e",
+          "const [, issuer, clientId, clientSecret] = process.argv;\nconst base = 'http://127.0.0.1:' + (process.env.PORT || '80');\nconst username = process.env.HOLA_SETUP_ROOT_USERNAME || 'root';\nconst password = process.env.HOLA_SETUP_ROOT_PASSWORD || '';\nconst say = (m) => console.log('[hola] ' + m);\nconst json = { 'content-type': 'application/json' };\nasync function call(path, init) {\n  const r = await fetch(base + path, init);\n  if (!r.ok) throw new Error(path + ' answered HTTP ' + r.status);\n  return r;\n}\n(async () => {\n  if (!password) throw new Error('ROOT_PASSWORD is empty, so the root user cannot be created or used');\n  const status = await (await call('/status')).json();\n  if (!status.isInit) {\n    await call('/init', { method: 'POST', headers: json, body: JSON.stringify({ newRoot: { username, password } }) });\n    say('created the Audiobookshelf root user \"' + username + '\"');\n  }\n  const login = await fetch(base + '/login', { method: 'POST', headers: json, body: JSON.stringify({ username, password }) });\n  if (login.status === 401) {\n    say('the root user no longer accepts ROOT_PASSWORD (changed in the app?); leaving its authentication settings alone');\n    return;\n  }\n  if (!login.ok) throw new Error('/login answered HTTP ' + login.status);\n  const token = (await login.json()).user.accessToken;\n  const d = await fetch(issuer.replace(/\\/?$/, '/') + '.well-known/openid-configuration');\n  if (!d.ok) throw new Error('OIDC discovery answered HTTP ' + d.status);\n  const disc = await d.json();\n  await call('/api/auth-settings', {\n    method: 'PATCH',\n    headers: { ...json, authorization: 'Bearer ' + token },\n    body: JSON.stringify({\n      authActiveAuthMethods: ['local', 'openid'],\n      authOpenIDIssuerURL: disc.issuer,\n      authOpenIDAuthorizationURL: disc.authorization_endpoint,\n      authOpenIDTokenURL: disc.token_endpoint,\n      authOpenIDUserInfoURL: disc.userinfo_endpoint,\n      authOpenIDJwksURL: disc.jwks_uri,\n      authOpenIDLogoutURL: disc.end_session_endpoint || null,\n      authOpenIDClientID: clientId,\n      authOpenIDClientSecret: clientSecret,\n      authOpenIDTokenSigningAlgorithm: (disc.id_token_signing_alg_values_supported || ['RS256'])[0],\n      authOpenIDButtonText: 'Login with Hola',\n      authOpenIDAutoRegister: true,\n      authOpenIDMatchExistingBy: 'username',\n      authOpenIDSubfolderForRedirectURLs: ''\n    })\n  });\n  const after = await (await call('/status')).json();\n  if (!(after.authMethods || []).includes('openid')) throw new Error('Audiobookshelf did not enable OpenID; check its log');\n  say('OpenID Connect configured');\n})().catch((e) => { console.error('[hola] SSO setup failed: ' + e.message); process.exit(1); });",
+          "{{issuer}}",
+          "{{clientId}}",
+          "{{clientSecret}}"
+        ]
+      }
+    }
+  },
+  "push": [
+    {
+      "id": "audiobooks",
+      "label": "Audiobooks",
+      "description": "A folder of audiobooks laid out the way Audiobookshelf expects (one folder per book, optionally under author/series folders). Files are added, never deleted on the server; Audiobookshelf's folder watcher picks new books up without a restart.",
+      "path": "audiobooks",
+      "mode": "additive",
+      "quiesce": "none"
+    }
+  ],
+  "upgrade": {
+    "preUpgradeBackup": "recommended",
+    "upgradeNotesUrl": "https://github.com/advplyr/audiobookshelf/releases"
+  },
+  "accepts": [
+    "backup@1",
+    "auth@1",
+    "push@1"
+  ]
+}

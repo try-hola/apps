@@ -1,0 +1,13 @@
+{
+  "name": "nextcloud",
+  "version": "0.1.0",
+  "description": "Nextcloud — file sync, sharing and collaboration (Hola app package)",
+  "license": "AGPL-3.0",
+  "oci": {
+    "annotations": {
+      "org.opencontainers.image.title": "nextcloud",
+      "org.opencontainers.image.description": "File sync and sharing with calendars, contacts and collaboration: your own cloud, with desktop and mobile sync clients",
+      "org.opencontainers.image.version": "${npm_package_version}"
+    }
+  }
+}

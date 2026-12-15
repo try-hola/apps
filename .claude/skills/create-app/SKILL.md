@@ -35,7 +35,7 @@ tribal knowledge.
 Creates `src/<name>/{package.json,src/compose.yaml,src/manifest.json,README.md}`
 in the loose-layer format the server expects (`compose.yaml` + `manifest.json`
 at the bundle root — no tarball). Edit from there; nothing else needs
-touching to register the package (CI publishes on merge, see §9).
+touching to register the package (CI publishes on merge, see §10).
 
 **The scaffolded `compose.yaml` uses a named volume as a placeholder — you
 must change it to a bind mount under `${HOLA_APP_DATA}` (see below) before
@@ -244,8 +244,9 @@ JSON Schema can't express: `enum` default must be one of `options[].value`,
 requires `isSecret: true`, boolean `trueValue`/`falseValue` must differ and
 the default must match one of them, `ingress.service` and every hook service
 (`backup.*.service`, `push[].postHook.service`) must name a real
-`compose.yaml` service, and `push[]` ids must be unique with paths that stay
-inside the app data root. Treat both files as the source of truth over this
+`compose.yaml` service, `push[]` ids must be unique with paths that stay
+inside the app data root, and `profiles` must agree with the services'
+`profiles:` in `compose.yaml` (§9). Treat both files as the source of truth over this
 skill if they ever disagree.
 
 ## 6. Auth-mode decision tree
@@ -363,7 +364,45 @@ Getting the fields right:
   reconnect endpoint — same `{service, command}` exec-form as a backup hook,
   and it must finish inside the same ~60s budget.
 
-## 9. Verify → publish
+## 9. `profiles` — optional services the operator opts in to
+
+Optional, and only for an app with a heavy part some operators won't want (a local
+model server beside a chat UI, a search engine beside a scheduler). Put that service
+in a Compose profile and declare it; the install wizard shows a checkbox per profile.
+
+```yaml
+# compose.yaml — open-webui
+  ollama:
+    profiles: ["ollama"]
+    image: ollama/ollama:…
+```
+
+```jsonc
+// manifest.json
+"profiles": [
+  { "key": "ollama", "label": "Bundled Ollama (local models)",
+    "description": "Also run a CPU-only Ollama … Adds a ~3.5 GB image." }
+]
+```
+
+- `key` is the Compose profile name (`^[a-zA-Z0-9][a-zA-Z0-9_.-]*$`), unique;
+  `label` (falls back to `key`) and `description` drive the checkbox; `default: true`
+  pre-ticks it and enables it for an install that makes no choice. Omit `default` for
+  opt-in.
+- The server (try-hola/hola#162) intersects the operator's choice with the declared
+  keys and sets `COMPOSE_PROFILES` on every Compose command for the deployment. CLI:
+  `hola install <app> --profile <key>`.
+- **The choice is fixed at install.** Hola cannot enable a profile on an existing
+  deployment; say so in the README.
+- `bin/validate-manifest.mjs` fails a key no service uses, a service profile the
+  manifest doesn't declare, a profiled ingress service, and an always-on service
+  whose `depends_on` names a profiled one (Compose refuses the project when that
+  profile is off — drop the dependency or set `required: false`). It warns when a
+  backup hook or OIDC setup command runs in a profiled service.
+- Never a reason for `minHolaVersion`: an older Hola ignores the block and simply
+  never starts the profiled service.
+
+## 10. Verify → publish
 
 1. `node bin/validate-manifest.mjs src/<name>/src/manifest.json` (§5).
 2. `./bin/build-catalog.sh` — regenerates `catalog.json` locally so you can

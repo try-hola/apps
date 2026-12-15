@@ -1,0 +1,163 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "karakeep",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "New bundle, checked by desk review and registry API only. Nothing has been installed or run on a Hola host, so every host case is not-run. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "crawler-network-reach",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The crawler (headless Chrome, full-page archiver, video downloader) fetches whatever users bookmark from the host's network. Karakeep blocks private addresses in its own requests, but upstream documents gaps (Chrome DNS rebinding, monolith, yt-dlp). Give access only to trusted people.",
+      "mitigation": "Upstream's security-considerations doc: route crawler traffic through an egress proxy (CRAWLER_HTTP_PROXY / CRAWLER_HTTPS_PROXY)."
+    },
+    {
+      "id": "chrome-no-sandbox",
+      "severity": "informational",
+      "issues": [],
+      "summary": "karakeep-chrome runs with Chrome's own renderer sandbox off, as upstream ships it: enabling it needs user namespaces (seccomp=unconfined), which the bundle does not request. Chrome still runs as nobody with no_new_privs."
+    },
+    {
+      "id": "first-user-admin",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The first account created becomes Karakeep's admin. With Hola SSO that is the first Hola user to sign in; without SSO it is whoever reaches the sign-up page first."
+    },
+    {
+      "id": "open-signup-without-sso",
+      "severity": "informational",
+      "issues": [],
+      "summary": "On a Hola without SSO, Karakeep's email/password sign-up page is open to anyone who reaches the address until DISABLE_SIGNUPS is turned on, and every account can make the crawler fetch arbitrary URLs from the host's network. With SSO, Hola forces DISABLE_PASSWORD_AUTH=true so only Hola users can get an account.",
+      "mitigation": "Create your account straight after installing, then turn on Disable sign-ups (DISABLE_SIGNUPS)."
+    },
+    {
+      "id": "sso-clients-need-api-key",
+      "severity": "informational",
+      "issues": [],
+      "summary": "With SSO, password login is off (DISABLE_PASSWORD_AUTH=true), so the browser extensions and mobile apps cannot exchange a password for a key; each user creates an API key in Settings and pastes it into the client."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "sqlite:karakeep",
+      "meilisearch:karakeep-meilisearch"
+    ],
+    "hazards": [
+      "H1",
+      "H3",
+      "H5",
+      "H7"
+    ],
+    "metadata": "partial",
+    "notes": "Karakeep migrates its SQLite database forward on start (H1). Meilisearch refuses an index written by an older version (H3); the bundle sets MEILI_UPGRADE_DB=true so a Meilisearch bump migrates the index in place, one-way, and the index can always be rebuilt from SQLite with Reindex All Bookmarks (H5). The upgrade block recommends a pre-upgrade backup (H7) and links releases; nothing is marked breaking because this is the first bundle version. Not yet in apps#45.",
+    "issues": [
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": [
+      "karakeep: SQLite (/data/db.db) has no pre-backup hook; it is captured as a file-level copy of the running app, which is crash-consistent, not transaction-consistent.",
+      "karakeep-meilisearch: the search index is copied live with no quiesce; it is derived data and can be rebuilt from SQLite (Admin Settings > Background Jobs > Reindex All Bookmarks)."
+    ]
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-desk-review",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "new app: the bundle is not published until this change merges, so it has no digest yet",
+      "platform": {
+        "release": null,
+        "reason": "desk review and registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "desk-review",
+        "description": "devcontainer (Linux): the bundle read against upstream's own compose, docs and source at the pinned release, plus anonymous Docker Registry v2 API checks over HTTPS (bin/check-registry.mjs); no Docker daemon, nothing was run"
+      },
+      "command": "node bin/check-registry.mjs --apps stirling-pdf,karakeep --json; node bin/validate-manifest.mjs; node bin/validate-qualification.mjs",
+      "harnessRef": "try-hola/apps (working tree, branch 020-catalog-expansion)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "the bundle ghcr.io/try-hola/karakeep:0.1.0 is not published yet (new app; CI publishes it on merge), so ghcr.io answers HTTP 401 for it. All 3 compose image(s) resolved anonymously.",
+          "evidence": [
+            "node bin/check-registry.mjs --apps stirling-pdf,karakeep --json, 2026-12-15"
+          ]
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "3 image(s) pinned tag@sha256",
+          "evidence": [
+            "node bin/check-registry.mjs --apps stirling-pdf,karakeep --json, 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app; native OIDC sign-in (redirect /api/auth/callback/custom) has not been exercised"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "first bundle version: there is no previous published version to promote from, and no host to run it on"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM or Docker daemon was available to the session that packaged this app"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all 3 images (karakeep 0.36.0, karakeep-chrome 158.0.8127.88-r2, meilisearch v1.55.0) publish linux/amd64 and linux/arm64",
+          "evidence": [
+            "node bin/check-registry.mjs --apps stirling-pdf,karakeep --json, 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "README says what is installed (three services and their images), where the two generated secrets are, how SSO behaves, where data lives, how to upgrade (including the Meilisearch migration), and the known limitations",
+          "evidence": [
+            "src/karakeep/README.md, desk review 2026-12-15"
+          ]
+        }
+      }
+    }
+  ]
+}

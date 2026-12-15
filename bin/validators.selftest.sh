@@ -31,6 +31,45 @@ if manifest_ok '. + {minHolaVersion: "next"}'; then fail "malformed floor accept
 if manifest_ok '. + {minHolaVersion: "0.12"}'; then fail "two-part floor accepted"; fi
 if manifest_ok '.ingress += {largeUploads: "yes"}'; then fail "non-boolean largeUploads accepted"; fi
 
+# Compose profiles (try-hola/hola#162): the manifest's `profiles` and the
+# services' `profiles:` in compose.yaml must agree. A minimal two-service app.
+mkdir -p "$WORK/prof"
+pbase="$WORK/prof-base.json"
+jq '. + {ingress: {service: "web", port: 8080}, profiles: [{key: "extra", label: "Extra", description: "An optional sidecar."}]}' "$base" > "$pbase"
+write_compose() { # write_compose <web body lines> [sidecar body lines]
+  {
+    printf 'services:\n  web:\n    image: example/web:1.0.0\n%s\n' "$1"
+    printf '  sidecar:\n    image: example/sidecar:1.0.0\n%s\n' "${2:-    profiles: [\"extra\"]}"
+  } > "$WORK/prof/compose.yaml"
+}
+profile_ok() { # profile_ok <jq filter>
+  jq "$1" "$pbase" > "$WORK/prof/manifest.json"
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/prof/manifest.json" >/dev/null 2>&1
+}
+
+write_compose '    expose: ["8080"]'
+profile_ok '.' || fail "valid profile rejected"
+profile_ok '.profiles = [{key: "extra"}]' || fail "profile without label rejected (the server falls back to the key)"
+profile_ok '.profiles[0].default = true' || fail "default: true rejected"
+if profile_ok '.profiles[0].default = "yes"'; then fail "non-boolean profile default accepted"; fi
+if profile_ok '.profiles[0].key = "-extra"'; then fail "profile key outside Compose grammar accepted"; fi
+if profile_ok '.profiles[0].label = "  "'; then fail "blank profile label accepted"; fi
+if profile_ok '.profiles[0].colour = "red"'; then fail "unknown profile field accepted"; fi
+if profile_ok '.profiles = []'; then fail "empty profiles list accepted"; fi
+if profile_ok '.profiles += [{key: "extra", label: "Again"}]'; then fail "duplicate profile key accepted"; fi
+if profile_ok '.profiles += [{key: "unused", label: "Unused"}]'; then fail "profile no service uses accepted"; fi
+if profile_ok 'del(.profiles)'; then fail "undeclared compose profile accepted"; fi
+
+write_compose '    profiles: ["extra"]'
+if profile_ok '.'; then fail "profiled ingress service accepted"; fi
+
+write_compose $'    depends_on:\n      - sidecar'
+if profile_ok '.'; then fail "always-on service depending on a profiled one accepted"; fi
+write_compose $'    depends_on:\n      sidecar:\n        condition: service_healthy'
+if profile_ok '.'; then fail "always-on long-form dependency on a profiled service accepted"; fi
+write_compose $'    depends_on:\n      sidecar:\n        condition: service_started\n        required: false'
+profile_ok '.' || fail "required: false dependency on a profiled service rejected"
+
 catalog_ok() { # catalog_ok <json>
   printf '%s\n' "$1" > "$WORK/catalog.json"
   node "$SCRIPT_DIR/validate-catalog.mjs" "$WORK/catalog.json" >/dev/null 2>&1

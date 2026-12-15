@@ -1,0 +1,140 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "navidrome",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "New bundle: manifest, registry and documentation checks only. Nothing has been installed on a Hola host, so no install, auth, backup or upgrade behaviour has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "double-sign-in",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Forward-auth gates the web UI, but users then sign in to Navidrome again. Navidrome's header login (ExtAuth) trusts a header by source IP only and cannot check Hola's identity secret, so on the shared ingress network any container could impersonate any user; it is left off.",
+      "mitigation": "Create Navidrome accounts with the same names as Hola users; Subsonic clients use the Navidrome password."
+    },
+    {
+      "id": "first-visitor-admin",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Navidrome makes the first account created its administrator. Behind the gate, whichever Hola user opens the app first creates it.",
+      "mitigation": "Open the app yourself right after installing."
+    },
+    {
+      "id": "backup-includes-music",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Hola backups and pre-upgrade snapshots copy the whole data root, so the music folder is included and a large collection makes every snapshot as large. backup@1 has no way to exclude a folder."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "sqlite:navidrome"
+    ],
+    "hazards": [
+      "H1",
+      "H5",
+      "H7"
+    ],
+    "metadata": "partial",
+    "notes": "navidrome.db (SQLite) is migrated forward on start (H1); some upstream releases force a full library rescan after upgrading (H5), which has no manifest field. The upgrade block recommends, not requires, a pre-upgrade backup (H7), because the snapshot includes the music folder. First bundle version, so no upgrade has been exercised.",
+    "issues": []
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [
+      "navidrome"
+    ],
+    "gaps": []
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle not published yet: CI publishes it on merge, so no digest exists to record",
+      "platform": {
+        "release": null,
+        "reason": "registry check and desk review: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS through an egress proxy; no Docker daemon"
+      },
+      "command": "NODE_USE_ENV_PROXY=1 node bin/check-registry.mjs --apps navidrome",
+      "harnessRef": "try-hola/apps (working tree, branch 020-catalog-expansion)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "the bundle ghcr.io/try-hola/navidrome:0.1.0 is not published yet (CI publishes on merge; ghcr.io answers 401 anonymously for it today). Its one compose image, navidrome/navidrome:0.65.0@sha256:9e53a54a…, resolved anonymously from registry-1.docker.io."
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "every compose image is pinned tag@sha256 (node bin/check-registry.mjs --apps jellyfin,navidrome)",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "first bundle version: there is no previous published version to promote from yet, and promoting needs a disposable Hola host"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server; the pre-hook runs `navidrome backup create` (SQLite online backup) into /data/hola-backup"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "navidrome/navidrome:0.65.0 publishes linux/amd64 and linux/arm64 (also arm/v7, arm/v6, 386, riscv64)",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "desk review of src/navidrome/README.md: what you get at install, where the generated secrets are, how to upgrade and the known limitations are all stated"
+        }
+      }
+    }
+  ]
+}

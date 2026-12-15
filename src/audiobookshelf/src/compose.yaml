@@ -1,0 +1,50 @@
+# Audiobookshelf — self-hosted audiobook and podcast server. Packaged for Hola:
+# Traefik-only ingress (no host ports); all persistence bind-mounted under
+# ${HOLA_APP_DATA}.
+#
+# Datastore: Audiobookshelf's own embedded SQLite (config/absdatabase.sqlite).
+# Upstream ships no external-database option, so there is no database service.
+#
+# SSO: native OIDC, wired by a post-deploy setup command (manifest
+# auth.oidc.setup). Audiobookshelf has NO OIDC environment variables — upstream
+# configures OpenID Connect only in its admin UI, which saves it through
+# PATCH /api/auth-settings. The setup command does the same from inside this
+# container, against Audiobookshelf's own API on 127.0.0.1:
+#   1. if the server has no root user yet, create one (POST /init) named after
+#      the installing Hola user (HOLA_SETUP_ROOT_USERNAME) with the generated
+#      ROOT_PASSWORD — which also closes the "first visitor claims root" window;
+#   2. log in as root, read the issuer's discovery document, and PATCH the
+#      OpenID settings (endpoints, client id/secret, auto-register, and match
+#      existing users by username, so the installer's SSO login IS the root user).
+# It is skipped once GET /status reports "openid" among the active auth methods.
+# Without Hola SSO the command never runs, and Audiobookshelf asks the first
+# visitor to create the root user, exactly as upstream does.
+services:
+  audiobookshelf:
+    image: ghcr.io/advplyr/audiobookshelf:2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed
+    environment:
+      # Read only by the post-deploy SSO setup command, never by Audiobookshelf.
+      # An empty HOLA_USER_USERNAME (no attributable installer) falls back to
+      # "root", Audiobookshelf's own default root username.
+      HOLA_SETUP_ROOT_USERNAME: ${HOLA_USER_USERNAME:-root}
+      HOLA_SETUP_ROOT_PASSWORD: ${ROOT_PASSWORD:-}
+    expose:
+      - "80"
+    volumes:
+      # SQLite database (absdatabase.sqlite), plus the migration scripts upstream
+      # copies here so an older server can step the schema back down.
+      - ${HOLA_APP_DATA}/config:/config
+      # Covers, author images, cache, logs, and Audiobookshelf's own backups (off by default).
+      - ${HOLA_APP_DATA}/metadata:/metadata
+      # Media. Create a library in the web UI pointing at one of these folders.
+      # `audiobooks` is the manifest's push target (hola app data push).
+      - ${HOLA_APP_DATA}/audiobooks:/audiobooks
+      - ${HOLA_APP_DATA}/podcasts:/podcasts
+    healthcheck:
+      # Upstream's own /healthcheck route (200 once the server listens). The
+      # image is node:alpine, so use node rather than assume curl/wget exist.
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:80/healthcheck').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s

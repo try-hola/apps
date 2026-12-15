@@ -1,0 +1,156 @@
+{
+  "name": "bookstack",
+  "version": "0.1.0",
+  "title": "BookStack",
+  "description": "Self-hosted wiki and documentation platform organised as shelves, books, chapters and pages",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/bookstack.svg",
+  "category": "apps",
+  "tags": [
+    "wiki",
+    "documentation",
+    "knowledge-base"
+  ],
+  "ingress": {
+    "service": "bookstack",
+    "port": 80
+  },
+  "defaultEnv": [
+    {
+      "key": "APP_KEY",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "pattern": "^([0-9a-f]{32}|base64:[A-Za-z0-9+/]{43}=)$",
+      "generate": {
+        "kind": "hex",
+        "length": 16
+      },
+      "label": "Application key",
+      "description": "Laravel encryption key for sessions and stored secrets. Generated for you (32 hex characters). A `base64:…` key from the image's `appkey` command is also accepted. Keep it: changing it signs everyone out and makes saved MFA secrets unreadable."
+    },
+    {
+      "key": "BOOKSTACK_ADMIN_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "minLength": 16,
+      "generate": {
+        "kind": "hex",
+        "length": 16
+      },
+      "label": "Initial admin password",
+      "description": "Replaces the password of BookStack's built-in administrator (admin@admin.com, upstream's default password is `password`) as soon as the database is created. Sign in with it, then change that account's email and password. Used once: changing it here later does nothing."
+    },
+    {
+      "key": "BOOKSTACK_DB_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "pattern": "^[0-9a-f]+$",
+      "minLength": 32,
+      "generate": {
+        "kind": "hex",
+        "length": 24
+      },
+      "label": "Database password",
+      "description": "Password for BookStack's MariaDB user, shared by both containers. Generated for you; the database is reachable only inside the app's private network. Only read when the database is first created."
+    }
+  ],
+  "defaults": {
+    "ports": [
+      {
+        "container": 80,
+        "protocol": "tcp"
+      }
+    ],
+    "volumes": [
+      {
+        "containerPath": "/config"
+      },
+      {
+        "containerPath": "/var/lib/mysql"
+      }
+    ]
+  },
+  "auth": {
+    "mode": "native-oidc",
+    "oidc": {
+      "redirectPath": "/oidc/callback",
+      "scopes": [
+        "openid",
+        "profile",
+        "email"
+      ],
+      "env": {
+        "issuer": "OIDC_ISSUER",
+        "clientId": "OIDC_CLIENT_ID",
+        "clientSecret": "OIDC_CLIENT_SECRET"
+      },
+      "staticEnv": {
+        "AUTH_METHOD": "oidc",
+        "OIDC_NAME": "Hola SSO",
+        "OIDC_ISSUER_DISCOVER": "true",
+        "OIDC_USER_TO_GROUPS": "true",
+        "OIDC_GROUPS_CLAIM": "groups",
+        "OIDC_REMOVE_FROM_GROUPS": "false"
+      },
+      "setup": {
+        "service": "bookstack-db",
+        "check": [
+          "sh",
+          "-c",
+          "mariadb -N -u\"$MARIADB_USER\" -p\"$MARIADB_PASSWORD\" \"$MARIADB_DATABASE\" -e \"SELECT CONCAT('admin-role-ids:', COALESCE(external_auth_id, '')) FROM roles WHERE system_name = 'admin'\""
+        ],
+        "checkMatch": "hola-admins",
+        "command": [
+          "sh",
+          "-c",
+          "mariadb -N -u\"$MARIADB_USER\" -p\"$MARIADB_PASSWORD\" \"$MARIADB_DATABASE\" -e \"UPDATE roles SET external_auth_id = IF(COALESCE(external_auth_id, '') = '', 'admin,hola-admins', CONCAT(external_auth_id, ',hola-admins')) WHERE system_name = 'admin' AND COALESCE(external_auth_id, '') NOT LIKE '%hola-admins%'; SELECT external_auth_id FROM roles WHERE system_name = 'admin'\" | grep -q hola-admins"
+        ]
+      }
+    }
+  },
+  "backup": {
+    "preHook": {
+      "service": "bookstack-db",
+      "command": [
+        "sh",
+        "-c",
+        "mariadb-dump --single-transaction --no-tablespaces -u\"$MARIADB_USER\" -p\"$MARIADB_PASSWORD\" --result-file=/backups/bookstack.sql \"$MARIADB_DATABASE\""
+      ]
+    },
+    "postHook": {
+      "service": "bookstack-db",
+      "command": [
+        "sh",
+        "-c",
+        "rm -f /backups/bookstack.sql"
+      ]
+    }
+  },
+  "restore": [
+    {
+      "id": "default",
+      "discard": [
+        "mysql"
+      ],
+      "hook": {
+        "service": "bookstack-db",
+        "command": [
+          "sh",
+          "-c",
+          "mariadb -u\"$MARIADB_USER\" -p\"$MARIADB_PASSWORD\" \"$MARIADB_DATABASE\" < /backups/bookstack.sql"
+        ]
+      }
+    }
+  ],
+  "upgrade": {
+    "preUpgradeBackup": "required",
+    "upgradeNotesUrl": "https://www.bookstackapp.com/docs/admin/updates/"
+  },
+  "accepts": [
+    "auth@1",
+    "backup@1",
+    "restore@1"
+  ]
+}

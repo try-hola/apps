@@ -122,6 +122,15 @@ The acceptor side of `restore@1`, per backup participation: how a restored copy 
 Directories the app accepts bulk data into with `hola app data push` (an ebook library, a
 media tree). Omit unless the app has one.
 
+### `profiles`
+
+Optional Compose profiles the operator can enable at install, each gating a heavy,
+opt-in service (`profiles: [<key>]` in `compose.yaml`) — a local model server next to a
+chat UI, for example. `key` is the profile name; `label`/`description` drive the wizard
+checkbox; `default: true` pre-selects it. The choice is fixed for the life of the
+deployment. Every key must gate a service, every profiled service must be declared, and
+the ingress service must not be profiled. See the README's "Compose profiles".
+
 ### `security`
 
 Elevated container permissions, each with a `reason` shown to the operator for consent:

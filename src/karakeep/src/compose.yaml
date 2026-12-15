@@ -1,0 +1,88 @@
+# Karakeep (formerly Hoarder) — a self-hostable bookmark-everything app: links,
+# notes, images and PDFs, with full-text search, optional AI tagging, browser
+# extensions and mobile apps. Packaged for Hola: Traefik-only ingress (no host
+# ports), all persistence bind-mounted under ${HOLA_APP_DATA}.
+#
+# Three services, mirroring upstream's docker/docker-compose.yml at v0.36.0:
+#   karakeep             web UI + API + background workers (one image), :3000.
+#                        SQLite database and crawled assets under /data.
+#   karakeep-chrome      upstream's headless Chrome; the crawler drives it over
+#                        the DevTools protocol on :9222 (compose network only).
+#   karakeep-meilisearch full-text search index. Derived data: Karakeep can
+#                        rebuild it from its own database (Admin Settings >
+#                        Background Jobs > Reindex All Bookmarks).
+#
+# SSO: native OIDC (manifest auth.mode: native-oidc). Karakeep wants the
+# provider's DISCOVERY url, built here from the issuer Hola injects as
+# ${OIDC_ISSUER_URL} (Authentik issuer URLs end with a trailing slash, the same
+# construction the mealie bundle uses). Karakeep validates OAUTH_WELLKNOWN_URL as a
+# URL at startup and refuses to boot on an empty or relative value, so when SSO is
+# not provisioned it falls back to a syntactically valid placeholder that is never
+# fetched: Karakeep only registers the provider when OAUTH_CLIENT_ID is non-empty
+# (apps/web/server/auth.ts createOAuthConfig), and that stays empty without SSO.
+services:
+  karakeep:
+    image: ghcr.io/karakeep-app/karakeep:0.36.0@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2
+    environment:
+      DATA_DIR: /data # upstream: "DON'T CHANGE THIS"
+      MEILI_ADDR: http://karakeep-meilisearch:7700
+      MEILI_MASTER_KEY: "${MEILI_MASTER_KEY}"
+      BROWSER_WEB_URL: http://karakeep-chrome:9222
+      # Public URL: builds the OAuth callback (/api/auth/callback/custom) and email
+      # links, and makes auth cookies secure-only. Hola substitutes the app host.
+      NEXTAUTH_URL: "https://${HOLA_APP_HOST}"
+      NEXTAUTH_SECRET: "${NEXTAUTH_SECRET}"
+      # Karakeep parses its booleans strictly ("true"/"false"; an empty string
+      # fails startup), so every one passed through here carries a default.
+      DISABLE_SIGNUPS: "${DISABLE_SIGNUPS:-false}"
+      DISABLE_PASSWORD_AUTH: "${DISABLE_PASSWORD_AUTH:-false}"
+      CRAWLER_FULL_PAGE_ARCHIVE: "${CRAWLER_FULL_PAGE_ARCHIVE:-false}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      # Optional AI tagging/summaries. Empty = off.
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      # --- OIDC (Authentik) — Hola provisions issuer / client id / secret. ---
+      OAUTH_WELLKNOWN_URL: "${OIDC_ISSUER_URL:-http://localhost/}.well-known/openid-configuration"
+      OAUTH_CLIENT_ID: "${OIDC_CLIENT_ID:-}"
+      OAUTH_CLIENT_SECRET: "${OIDC_CLIENT_SECRET:-}"
+      OAUTH_PROVIDER_NAME: "${OAUTH_PROVIDER_NAME:-Authentik}"
+    expose:
+      - "3000"
+    volumes:
+      - ${HOLA_APP_DATA}/data:/data
+    # The image's own HEALTHCHECK (GET /api/health) applies.
+    depends_on:
+      - karakeep-meilisearch
+      - karakeep-chrome
+
+  karakeep-chrome:
+    image: ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r2@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d
+    # Upstream runs it with `init: true` to reap Chrome's child processes.
+    init: true
+    # Upstream's flags, verbatim. The image runs Chrome as `nobody` with
+    # no_new_privs and Chrome's own sandbox off (it would need user namespaces,
+    # i.e. seccomp=unconfined), so no extra privileges are requested.
+    command:
+      - --disable-gpu
+      - --disable-dev-shm-usage
+      - --hide-scrollbars
+      - --disable-blink-features=AutomationControlled
+      - --window-size=1440,900
+    expose:
+      - "9222"
+
+  karakeep-meilisearch:
+    # Pinned to the version upstream's compose pins for Karakeep v0.36.0.
+    image: getmeili/meilisearch:v1.55.0@sha256:ff546679970126f8822e15d1b6a06bfbff1f2ce2e43f810cfb5258012f92de5c
+    environment:
+      MEILI_MASTER_KEY: "${MEILI_MASTER_KEY}"
+      MEILI_NO_ANALYTICS: "true"
+      # Meilisearch will not open a database written by an older version. With
+      # this set, a newer image migrates the index in place on start (upstream
+      # docs/06-administration/10-meilisearch-upgrade.md), so a bundle upgrade
+      # that bumps Meilisearch keeps search working. The migration is one-way; the
+      # index is derived data and can always be rebuilt from Karakeep's database.
+      MEILI_UPGRADE_DB: "true"
+    expose:
+      - "7700"
+    volumes:
+      - ${HOLA_APP_DATA}/meilisearch:/meili_data

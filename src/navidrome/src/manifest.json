@@ -1,0 +1,93 @@
+{
+  "name": "navidrome",
+  "version": "0.1.0",
+  "title": "Navidrome",
+  "description": "Music server and streamer, compatible with Subsonic clients",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/navidrome.svg",
+  "category": "media",
+  "tags": ["music", "streaming", "subsonic", "audio"],
+  "ingress": {
+    "service": "navidrome",
+    "port": 4533
+  },
+  "defaultEnv": [
+    {
+      "key": "ND_ENABLEINSIGHTSCOLLECTOR",
+      "value": "true",
+      "isSecret": false,
+      "type": "boolean",
+      "trueValue": "true",
+      "falseValue": "false",
+      "advanced": true,
+      "label": "Send anonymous usage statistics",
+      "description": "Navidrome's Anonymous Data Collection (upstream default: on). Turn off to send nothing to the Navidrome project."
+    },
+    {
+      "key": "PUID",
+      "value": "1000",
+      "isSecret": false,
+      "type": "integer",
+      "min": 0,
+      "max": 65535,
+      "advanced": true,
+      "label": "User ID (PUID)",
+      "description": "User ID Navidrome runs as. Its data folder and the top of the music folder are handed to this UID at every deploy."
+    },
+    {
+      "key": "PGID",
+      "value": "1000",
+      "isSecret": false,
+      "type": "integer",
+      "min": 0,
+      "max": 65535,
+      "advanced": true,
+      "label": "Group ID (PGID)",
+      "description": "Group ID Navidrome runs as."
+    }
+  ],
+  "defaults": {
+    "ports": [
+      { "container": 4533, "protocol": "tcp" }
+    ],
+    "volumes": [
+      { "containerPath": "/data" },
+      { "containerPath": "/music" }
+    ]
+  },
+  "auth": {
+    "mode": "forward-auth",
+    "forwardAuth": {
+      "bypassPaths": ["/rest/", "/share/"]
+    }
+  },
+  "push": [
+    {
+      "id": "music",
+      "label": "Music folder",
+      "description": "Your music collection (any folder layout; Navidrome reads the tags). Navidrome notices new files within seconds and scans them. Additive: files you delete locally are not deleted on the server.",
+      "path": "music",
+      "mode": "additive",
+      "quiesce": "none"
+    }
+  ],
+  "accepts": ["auth@1", "backup@1", "push@1"],
+  "backup": {
+    "preHook": {
+      "service": "navidrome",
+      "command": [
+        "sh",
+        "-c",
+        "rm -rf /data/hola-backup && mkdir -p /data/hola-backup && /app/navidrome backup create --backup-dir /data/hola-backup"
+      ]
+    },
+    "postHook": {
+      "service": "navidrome",
+      "command": ["rm", "-rf", "/data/hola-backup"]
+    }
+  },
+  "upgrade": {
+    "breaking": false,
+    "preUpgradeBackup": "recommended",
+    "upgradeNotesUrl": "https://github.com/navidrome/navidrome/releases"
+  }
+}

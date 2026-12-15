@@ -1,0 +1,157 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "jellyfin",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "New bundle: manifest, registry and documentation checks only. Nothing has been installed on a Hola host, so no install, auth, backup or upgrade behaviour has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "no-sso",
+      "severity": "informational",
+      "issues": [],
+      "summary": "No Hola SSO: Jellyfin keeps its own accounts. Jellyfin has no built-in OIDC, and a forward-auth gate would lock out every native client (mobile, TV, desktop, Kodi/Infuse), which call the same API as the web UI.",
+      "mitigation": "Sign in with the generated administrator account; add users in Dashboard → Users."
+    },
+    {
+      "id": "cpu-transcoding",
+      "severity": "degraded",
+      "issues": [],
+      "summary": "Hardware-accelerated transcoding is unavailable: the catalog's compose policy refuses `devices:`, so /dev/dri cannot reach the container. ffmpeg transcodes in software, and 4K/HEVC transcodes may not keep up on small hosts.",
+      "mitigation": "Use clients that direct-play your files."
+    },
+    {
+      "id": "backup-includes-media",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Hola backups and pre-upgrade snapshots copy the whole data root, so the media folder is included and a large library makes every snapshot as large. backup@1 has no way to exclude a folder."
+    },
+    {
+      "id": "no-lan-discovery",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Client auto-discovery (UDP 7359) and DLNA are unavailable; only the HTTPS route is published. Clients must be given the server URL."
+    },
+    {
+      "id": "proxy-client-address",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Jellyfin sees every request as coming from Traefik's private address, so all clients count as local (remote bitrate limits do not apply) until Traefik is added to Known Proxies, and Traefik's address is not fixed."
+    },
+    {
+      "id": "first-run-window",
+      "severity": "informational",
+      "issues": [],
+      "summary": "jellyfin-setup claims the administrator a few seconds after the server starts. Someone reaching the URL in that window could complete the wizard first; jellyfin-setup then exits non-zero on every start (it checks the generated administrator can sign in and that its own completion marker exists), and the install must be redone. Detection was exercised against the pinned image in a local Docker run, not on a Hola host."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "sqlite:jellyfin"
+    ],
+    "hazards": [
+      "H1",
+      "H7"
+    ],
+    "metadata": "partial",
+    "notes": "Jellyfin's SQLite databases (jellyfin.db, library.db under /config/data) are migrated forward on start and upstream does not support downgrades (H1); no manifest field says no-downgrade. The upgrade block recommends, not requires, a pre-upgrade backup (H7), because the snapshot includes the media folder. First bundle version, so no upgrade has been exercised.",
+    "issues": []
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": [
+      "jellyfin: SQLite has no pre-backup hook; it is captured as a file-level copy of the app data, which is crash-consistent, not transaction-consistent. Jellyfin has no CLI to write a consistent copy from inside the container."
+    ]
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle not published yet: CI publishes it on merge, so no digest exists to record",
+      "platform": {
+        "release": null,
+        "reason": "registry check and desk review: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS through an egress proxy; no Docker daemon"
+      },
+      "command": "NODE_USE_ENV_PROXY=1 node bin/check-registry.mjs --apps jellyfin",
+      "harnessRef": "try-hola/apps (working tree, branch 020-catalog-expansion)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "the bundle ghcr.io/try-hola/jellyfin:0.1.0 is not published yet (CI publishes on merge; ghcr.io answers 401 anonymously for it today). Its one compose image, jellyfin/jellyfin:12.4@sha256:fea863d0…, resolved anonymously from registry-1.docker.io."
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "every compose image is pinned tag@sha256 (node bin/check-registry.mjs --apps jellyfin,navidrome)",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "auth": {
+          "status": "not-applicable",
+          "reason": "no auth block: Jellyfin keeps its own login (see limitation no-sso)"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "first bundle version: there is no previous published version to promote from yet, and promoting needs a disposable Hola host"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable Hola host (bin/vm-catalog-test in try-hola/hola); this run had no VM, no Docker daemon and no Hola server"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "jellyfin/jellyfin:12.4 publishes linux/amd64 and linux/arm64",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "desk review of src/jellyfin/README.md: what you get at install, where the generated secrets are, how to upgrade and the known limitations are all stated"
+        }
+      }
+    }
+  ]
+}

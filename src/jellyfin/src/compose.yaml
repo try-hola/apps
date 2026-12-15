@@ -1,0 +1,189 @@
+# Jellyfin — self-hosted media server. Packaged for Hola: Traefik-only ingress
+# (no host ports), all persistence bind-mounted under ${HOLA_APP_DATA}.
+#
+# CPU transcoding only. Hardware acceleration needs /dev/dri (or an NVIDIA
+# runtime) passed into the container, which the catalog's compose policy does
+# not allow (`devices:` is refused), so ffmpeg runs in software. See README.md.
+#
+# Three services:
+#   jellyfin-init   one-shot, root: hands the data dirs to PUID:PGID, so the
+#                   server itself never runs as root.
+#   jellyfin        the server, as PUID:PGID.
+#   jellyfin-setup  one-shot: finishes Jellyfin's first-run wizard by claiming
+#                   the administrator account with the generated password, so
+#                   the first stranger to reach the URL can't.
+services:
+  # The Docker daemon creates missing bind-mount sources root-owned. Jellyfin
+  # runs as PUID:PGID (upstream's documented `user:` option), so it could not
+  # write them. Reuses the server image (no extra pull) for a shell + chown.
+  # `restart: "no"` is REQUIRED: Hola applies a default restart policy to
+  # services that declare none, which would restart this after it exits 0, so it
+  # never reaches service_completed_successfully and jellyfin stays Created.
+  jellyfin-init:
+    image: jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+    command:
+      - |
+        set -eu
+        owner="$${PUID}:$${PGID}"
+        # /config and /cache are Jellyfin's own; re-own them recursively only
+        # when the top level is wrong (a fresh install, or PUID/PGID changed),
+        # so a large metadata cache isn't walked on every deploy.
+        for d in /config /cache; do
+          if [ "$$(stat -c %u:%g "$$d")" != "$$owner" ]; then
+            chown -R "$$owner" "$$d"
+            echo "[hola] chowned $$d to $$owner"
+          fi
+        done
+        # The media tree can be terabytes: only its top level is handed over.
+        # `hola app data push` reads this directory's ownership and restores it
+        # on everything it copies in, so pushed media ends up owned by PUID:PGID.
+        chown "$$owner" /media
+        echo "[hola] /media owned by $$owner"
+    volumes:
+      - ${HOLA_APP_DATA}/config:/config
+      - ${HOLA_APP_DATA}/cache:/cache
+      - ${HOLA_APP_DATA}/media:/media
+
+  jellyfin:
+    image: jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    user: "${PUID}:${PGID}"
+    environment:
+      TZ: ${TZ}
+      # The address Jellyfin advertises to clients (upstream's documented
+      # JELLYFIN_PublishedServerUrl). Hola terminates TLS at Traefik.
+      JELLYFIN_PublishedServerUrl: https://${HOLA_APP_HOST}
+    volumes:
+      # Jellyfin's data dir: database, users, settings, metadata, logs
+      # (JELLYFIN_DATA_DIR=/config in the image).
+      - ${HOLA_APP_DATA}/config:/config
+      # Image cache and transcode scratch space (JELLYFIN_CACHE_DIR=/cache).
+      - ${HOLA_APP_DATA}/cache:/cache
+      # Your media. Add libraries pointing at folders under /media in the UI;
+      # fill it with `hola app data push <deployment> media <dir>`.
+      - ${HOLA_APP_DATA}/media:/media
+    # Web UI and client API on 8096. Hola routes ingress through Traefik to this
+    # container port (manifest.ingress.port), no host ports. UDP 7359 (client
+    # auto-discovery) and DLNA are not reachable through Traefik.
+    expose:
+      - "8096"
+    depends_on:
+      jellyfin-init:
+        condition: service_completed_successfully
+
+  # Jellyfin's first-run wizard is unauthenticated until it is completed: the
+  # first person to open the URL names the administrator and sets its password.
+  # This one-shot does that instead, through the same API the wizard's web page
+  # calls (Jellyfin.Api StartupController), with the generated
+  # JELLYFIN_ADMIN_PASSWORD, then marks the wizard complete.
+  #
+  # Guarded: once the wizard is complete (any later deploy, an upgrade, or an
+  # install whose wizard someone finished by hand) it exits 0 without touching
+  # anything. If the first user already has a password it did not set, Jellyfin
+  # answers 403 and this exits non-zero, which is the signal to look at the
+  # install (README, First run).
+  jellyfin-setup:
+    image: jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771
+    restart: "no"
+    # Only talks HTTP to the server; no reason to run as root.
+    user: "${PUID}:${PGID}"
+    entrypoint: ["/bin/sh", "-c"]
+    environment:
+      JELLYFIN_ADMIN_USERNAME: ${JELLYFIN_ADMIN_USERNAME}
+      JELLYFIN_ADMIN_PASSWORD: ${JELLYFIN_ADMIN_PASSWORD}
+    command:
+      - |
+        set -eu
+        base=http://jellyfin:8096
+        body=/tmp/jellyfin-setup.json
+        # Written once this setup has created the administrator. On a later start
+        # it tells "completed by us" apart from "completed by whoever reached the
+        # URL first", without depending on the password still being the generated one.
+        marker=/config/.hola-setup-complete
+        # call METHOD PATH [JSON]: prints the HTTP status; the body lands in $$body.
+        # While Jellyfin starts (or an upgrade migrates its database) a temporary
+        # setup server answers /System/Info/Public with placeholder values and
+        # every other route with 503, so neither says anything yet: 000 (no
+        # answer) and 503 are retried, for up to 15 minutes.
+        call() {
+          tries=0
+          while :; do
+            code=$$(curl -sS -o "$$body" -w '%{http_code}' -X "$$1" \
+              $${3:+-H 'Content-Type: application/json' -d "$$3"} "$$base$$2" 2>/dev/null) || code=000
+            case "$$code" in
+              000|503) ;;
+              *) echo "$$code"; return 0 ;;
+            esac
+            tries=$$((tries + 1))
+            if [ "$$tries" -ge 180 ]; then
+              echo "[hola] jellyfin did not finish starting within 15 minutes" >&2
+              exit 1
+            fi
+            sleep 5
+          done
+        }
+        # The wizard's own configuration endpoint is open (200) only while the
+        # first-run wizard is unfinished; once it is complete it needs an admin
+        # (401/403). That, not the placeholder /System/Info/Public, decides.
+        code=$$(call GET /Startup/Configuration)
+        case "$$code" in
+          200) ;;
+          401|403)
+            # Complete. Make sure it was this setup that completed it: if someone
+            # reached the URL first and finished the wizard by hand, the generated
+            # administrator cannot sign in, and the install must fail loudly.
+            if [ -e "$$marker" ]; then
+              echo "[hola] first-run wizard already complete; nothing to do"
+              exit 0
+            fi
+            code=$$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+              -H 'Content-Type: application/json' \
+              -H 'Authorization: MediaBrowser Client="hola-setup", Device="hola-setup", DeviceId="hola-setup", Version="1"' \
+              -d "{\"Username\":\"$$JELLYFIN_ADMIN_USERNAME\",\"Pw\":\"$$JELLYFIN_ADMIN_PASSWORD\"}" \
+              "$$base/Users/AuthenticateByName" 2>/dev/null) || code=000
+            if [ "$$code" = 200 ]; then
+              : > "$$marker"
+              echo "[hola] first-run wizard already complete; nothing to do"
+              exit 0
+            fi
+            echo "[hola] the first-run wizard was completed by someone else: administrator '$$JELLYFIN_ADMIN_USERNAME' cannot sign in (HTTP $$code). Reinstall the app with an empty data folder." >&2
+            exit 1 ;;
+          *)
+            echo "[hola] GET /Startup/Configuration answered HTTP $$code" >&2
+            exit 1 ;;
+        esac
+        # GET initializes the default first user; POST names it and sets the
+        # password (refused once that user has one, e.g. someone finished the
+        # wizard by hand meanwhile).
+        code=$$(call GET /Startup/User)
+        if [ "$$code" != 200 ]; then
+          echo "[hola] GET /Startup/User answered HTTP $$code" >&2
+          exit 1
+        fi
+        code=$$(call POST /Startup/User "{\"Name\":\"$$JELLYFIN_ADMIN_USERNAME\",\"Password\":\"$$JELLYFIN_ADMIN_PASSWORD\"}")
+        case "$$code" in
+          2??) ;;
+          *)
+            echo "[hola] POST /Startup/User answered HTTP $$code; was the wizard finished by hand?" >&2
+            exit 1 ;;
+        esac
+        code=$$(call POST /Startup/Complete)
+        case "$$code" in
+          2??) ;;
+          *)
+            echo "[hola] POST /Startup/Complete answered HTTP $$code" >&2
+            exit 1 ;;
+        esac
+        : > "$$marker"
+        echo "[hola] administrator '$$JELLYFIN_ADMIN_USERNAME' created; first-run wizard complete"
+    volumes:
+      # Only for the completion marker above.
+      - ${HOLA_APP_DATA}/config:/config
+    depends_on:
+      jellyfin:
+        condition: service_started
