@@ -1,6 +1,6 @@
 {
   "name": "open-webui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "title": "Open WebUI",
   "description": "Self-hosted AI chat UI for any OpenAI-compatible API, with an optional bundled CPU-only Ollama for local models",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/open-webui.svg",
@@ -95,6 +95,22 @@
         "OAUTH_ROLES_CLAIM": "openwebui_role",
         "OAUTH_ALLOWED_ROLES": "user,admin",
         "OAUTH_ADMIN_ROLES": "admin"
+      },
+      "setup": {
+        "service": "open-webui",
+        "check": [
+          "python3",
+          "-c",
+          "import asyncio, os, sys\nsys.path.insert(0, '/app/backend')\nfrom open_webui.internal.db import async_engine\nfrom open_webui.models.config import Config\nwant = {'ui.enable_signup': False}\nif os.environ.get('WEBUI_URL'):\n    want['webui.url'] = os.environ['WEBUI_URL']\nasync def stale():\n    return sorted([k for k, v in want.items() if await Config.get(k) != v])\nasync def main(mode):\n    try:\n        bad = await stale()\n        if bad and mode == 'apply':\n            await Config.upsert({k: want[k] for k in bad})\n            print('[hola] set ' + ', '.join(bad))\n            bad = await stale()\n    finally:\n        await async_engine.dispose()\n    if bad:\n        print('[hola] SSO settings out of date: ' + ', '.join(bad))\n        sys.exit(1 if mode == 'apply' else 0)\n    print('[hola] SSO settings in place')\nasyncio.run(main(sys.argv[1]))\n",
+          "check"
+        ],
+        "checkMatch": "[hola] SSO settings in place",
+        "command": [
+          "python3",
+          "-c",
+          "import asyncio, os, sys\nsys.path.insert(0, '/app/backend')\nfrom open_webui.internal.db import async_engine\nfrom open_webui.models.config import Config\nwant = {'ui.enable_signup': False}\nif os.environ.get('WEBUI_URL'):\n    want['webui.url'] = os.environ['WEBUI_URL']\nasync def stale():\n    return sorted([k for k, v in want.items() if await Config.get(k) != v])\nasync def main(mode):\n    try:\n        bad = await stale()\n        if bad and mode == 'apply':\n            await Config.upsert({k: want[k] for k in bad})\n            print('[hola] set ' + ', '.join(bad))\n            bad = await stale()\n    finally:\n        await async_engine.dispose()\n    if bad:\n        print('[hola] SSO settings out of date: ' + ', '.join(bad))\n        sys.exit(1 if mode == 'apply' else 0)\n    print('[hola] SSO settings in place')\nasyncio.run(main(sys.argv[1]))\n",
+          "apply"
+        ]
       },
       "roleClaim": {
         "claim": "openwebui_role",

@@ -121,13 +121,37 @@ its credentials; the compose maps them onto Open WebUI's variables:
   `ENABLE_OAUTH_ROLE_MANAGEMENT=true` applies it on every login. Everyone else who
   can sign in to Hola gets a normal user account.
 
-Open WebUI reads its OAuth settings from the environment on every start (they are
-not persistent config), so re-provisioning SSO takes effect on the next restart.
+Open WebUI reads its OAuth settings (`OAUTH_*`, `OPENID_PROVIDER_URL`,
+`ENABLE_OAUTH_SIGNUP`, `ENABLE_OAUTH_ROLE_MANAGEMENT`) from the environment on every
+start (they are not persistent config), so re-provisioning SSO takes effect on the
+next restart.
+
+`ENABLE_SIGNUP` and `WEBUI_URL` are different: Open WebUI v0.14 copies them into its
+database on the **first start** only (`ui.enable_signup`, `webui.url`) and reads the
+database from then on. An install that first started without SSO would therefore
+keep local sign-up open after SSO is switched on. To close that gap the manifest
+has an SSO setup step (`auth.oidc.setup`) that Hola runs inside the `open-webui`
+container after every deploy and restart while SSO is configured. It uses Open
+WebUI's own config layer (`open_webui.models.config.Config`, the code the Admin
+Panel saves through) to:
+
+- turn **local sign-up off** (`ui.enable_signup = false`), and
+- set the **WebUI URL** (`webui.url`) to `https://open-webui.<base domain>`, which
+  Open WebUI uses to build the OAuth redirect URI.
+
+The step only writes a key whose value differs, and the change takes effect at
+once without a restart (Open WebUI reads these keys from the database on each
+request). While SSO is on, turning sign-up back on in Admin Panel → Settings →
+General lasts only until the next deploy or restart. The local login form stays
+on, so an existing local admin can still sign in.
 
 **Without Hola SSO** the app keeps its own login: the **first account created on the
 sign-up page becomes the admin**, so create it straight after install, before
-anyone else can reach the URL. Later sign-ups are `pending` until an admin approves
-them.
+anyone else can reach the URL. Open WebUI then turns sign-up off by itself; to let
+others register, an admin switches it back on in Admin Panel → Settings → General
+(new accounts wait as `pending` until approved). If you later switch Hola SSO
+**off**, sign-up stays off (the database value wins); turn it on there if you want
+local sign-ups again.
 
 ## Backup and restore
 
@@ -145,6 +169,9 @@ bumping either image; Ollama keeps its models across versions.
 
 ## Known limitations
 
+- With Hola SSO on, local sign-up and the WebUI URL are enforced by a setup step on
+  every deploy and restart; changing either in the Admin Panel lasts only until
+  then. If SSO is switched off again, sign-up stays as it was last set.
 - Switching Bundled Ollama on or off after install needs a Hola server with
   try-hola/hola#702 (older ones need a reinstall), and Open WebUI's Ollama switch
   in Admin Panel → Settings → Connections must then be flipped by hand to match.

@@ -16,6 +16,15 @@
       "mitigation": "Choose Bundled Ollama in the install wizard (hola install open-webui --profile ollama) for local models. After changing the profile, or when installing with it on a Hola without #702, set Admin Panel > Settings > Connections > Ollama to match."
     },
     {
+      "id": "sso-settings-seeded-once",
+      "severity": "informational",
+      "issues": [
+        "https://github.com/try-hola/apps/issues/265"
+      ],
+      "summary": "Open WebUI v0.14 copies ENABLE_SIGNUP and WEBUI_URL into its database on first start only (ui.enable_signup, webui.url), so enabling Hola SSO on an existing install would leave local sign-up open. The manifest's auth.oidc.setup step fixes this: while SSO is configured, Hola runs it in the open-webui container after every deploy and restart, and it sets sign-up off and webui.url to the Hola URL. Not yet exercised on a Hola host.",
+      "mitigation": "Nothing to do with SSO on; changing either setting in the Admin Panel lasts only until the next deploy or restart. After switching SSO off, sign-up stays off until an admin turns it on in Admin Panel > Settings > General."
+    },
+    {
       "id": "models-in-backups",
       "severity": "informational",
       "issues": [],
@@ -52,7 +61,7 @@
       "H7"
     ],
     "metadata": "partial",
-    "notes": "Open WebUI migrates its SQLite schema forward on start and cannot run an older version on it (H1); the manifest requires a pre-upgrade backup (H7). Connection settings (including ENABLE_OLLAMA_API) are persistent config that Open WebUI v0.14 seeds into its database on first start, so later env changes are ignored and must be made in the Admin Panel. Ollama's model store is plain files and is not migrated. Not yet exercised on a host.",
+    "notes": "Open WebUI migrates its SQLite schema forward on start and cannot run an older version on it (H1); the manifest requires a pre-upgrade backup (H7). Connection settings (including ENABLE_OLLAMA_API), ENABLE_SIGNUP and WEBUI_URL are persistent config that Open WebUI v0.14 seeds into its database on first start, so later env changes are ignored; with SSO on, the auth.oidc.setup step re-applies ENABLE_SIGNUP=false and WEBUI_URL on every deploy, and the rest must be changed in the Admin Panel. Ollama's model store is plain files and is not migrated. Not yet exercised on a host.",
     "issues": [
       "https://github.com/try-hola/hola/issues/284"
     ]
