@@ -1,0 +1,129 @@
+# Manifest reference
+
+`src/<app>/src/manifest.json` tells Hola how to run and show an app. This page has one
+section per top-level property of [`schemas/manifest.schema.json`](../../schemas/manifest.schema.json),
+which is the authority: where this page and the schema disagree, the schema wins.
+`bin/check-docs.mjs` fails CI when a property is added to the schema without a section here
+(or a section outlives its property). The README's [`manifest.json`](../../README.md#manifestjson)
+section has the longer explanations and worked examples for contracts, backup hooks and push.
+
+Required: `name`, `version`, `title`, `description`, `ingress`.
+
+Check a manifest with `node bin/validate-manifest.mjs src/<app>/src/manifest.json`.
+
+### `name`
+
+The app id. Lowercase letters, digits and dashes; matches the package directory and
+`package.json` `name`.
+
+### `version`
+
+The Hola bundle version, semver. It describes the impact on the Hola user, not upstream's
+number: a one-way data migration is a bundle **major** even when upstream calls it a patch
+(see the [release policy](release-policy.md)). Must equal `package.json` `version`. A
+pre-release (`1.2.0-rc.1`) publishes on its own channel.
+
+### `title`
+
+The display name shown in the catalog and the README table.
+
+### `description`
+
+One or two sentences on what the app does, shown under the title.
+
+### `icon`
+
+An emoji or an icon URL (the catalog uses `https://raw.githubusercontent.com/try-hola/apps/main/icons/<app>.svg`).
+
+### `category`
+
+A short grouping for the catalog (`apps`, `tools`, `developer-tools`).
+
+### `tags`
+
+Free-form search keywords.
+
+### `ingress`
+
+Where Hola's front door routes: `service` (a real service in `compose.yaml`; it also
+receives injected SSO environment) and `port` (the container port it listens on).
+`largeUploads: true` asks for the one-hour request window for slow uploads; hosts without
+it install the app with the normal window.
+
+### `defaultEnv`
+
+Typed environment variables the install wizard shows: each with a key, a type, a default or
+a generator (for secrets), and whether it is required. Defaults may use platform tokens such
+as `${HOLA_APP_HOST}` only once the Hola release you target resolves them.
+
+### `defaults`
+
+Install-time defaults: `ports` (container ports, never host-published by Hola) and
+`volumes` (container paths to persist).
+
+### `auth`
+
+SSO integration. `mode`: `forward-auth` (Hola's login in front of the app), `native-oidc`
+(the app speaks OIDC; Hola registers a client and injects the issuer, client id and secret
+through `oidc.env`), `native-ldap`, or `none` (the app keeps its own login). `fallback:
+"forward-auth"` puts Hola's login in front of a `native-oidc` or `none` app as well.
+
+### `consumes`
+
+A cross-app capability this app reads, such as `app-registry` (Homepage). `apps-data` is
+deprecated: a backup engine declares `provides: ["backup@1"]` instead.
+
+### `minHolaVersion`
+
+The oldest Hola release this bundle version runs on: a floor, not a range. Declare it only
+when the bundle needs a required-class feature (auth, consumes, provides, accepts, security,
+backup, restore) introduced at or after the enforcement release. A floored version is
+published under `gatedVersions[]`, which only enforcing hosts read.
+
+### `multiInstance`
+
+`true` lets an operator install a second copy without an override. Only when two copies
+share nothing host-wide (Calibre-Web, one per library). Leave it off for apps that act on
+the whole host.
+
+### `provides`
+
+Contracts this app performs for other apps (`backup@1`, `restore@1`, `container-logs@1`).
+Each carries a provider grant — elevated access disclosed to the operator for consent at
+install — so a provider is checked by the `privileges` qualification case.
+
+### `accepts`
+
+Contracts this app opts in to being a subject of. `backup@1` means "back me up". Declare it
+for every app with data worth keeping, even one that needs no hooks (SQLite, flat files):
+without it Hola cannot tell a stateless app from one that was never wired.
+
+### `upgrade`
+
+Upgrade-safety metadata Hola shows before a promote: `breaking` (forces an acknowledgement),
+`minFromVersion` and `waypoints` (versions an upgrade must not skip), `upgradeNotesUrl`, and
+`preUpgradeBackup` (`required`, `recommended`, `none`). The record's `upgradeAudit` says
+which hazards (H1–H8, try-hola/hola#284) these cover and which have no field yet.
+
+### `backup`
+
+How the app takes part in `backup@1`: one participation (object form) or a list, each with
+optional `preHook`/`postHook` commands run in a named service — a database dump before the
+files are copied, for example. Requires `backup@1` in `accepts`. A database service with no
+pre-hook is a gap the qualification record must name.
+
+### `restore`
+
+The acceptor side of `restore@1`, per backup participation: how a restored copy is put back
+(a hook that loads the dump, for example).
+
+### `push`
+
+Directories the app accepts bulk data into with `hola app data push` (an ebook library, a
+media tree). Omit unless the app has one.
+
+### `security`
+
+Elevated container permissions, each with a `reason` shown to the operator for consent:
+`allow-privilege-escalation` (sudo inside a desktop) or `privileged` (a Docker-in-Docker
+sidecar, on the services named). Omit for the fully hardened default.
