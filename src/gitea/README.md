@@ -143,6 +143,11 @@ runner, isolated from the host's Docker.
 > code in the runner can escape to the host. Treat the Actions runner like any
 > CI executor: only run workflows you trust. (This is *more* isolated than the
 > host-socket pattern, which would hand jobs full control of the host's Docker.)
+>
+> The manifest declares it (`security.elevated`, type `privileged`, service
+> `gitea-runner`), and Hola asks an administrator to consent to
+> `privileged:gitea-runner` at install (`--accept-elevated privileged:gitea-runner` on the
+> CLI). Hola refuses to start a privileged service nobody consented to.
 
 **Rootless hardening (optional).** To drop in-container root, switch the image to
 `gitea/act_runner:0.6.1-dind-rootless`. It runs as UID 1000, so you must ensure

@@ -51,6 +51,11 @@ when you want runners with host-level access on hardware you control.
 > executor: only run workflows you trust. This is still more isolated than the
 > host-socket pattern upstream ships by default, which would hand every runner
 > full control of the Hola host's own Docker.
+>
+> The manifest declares it (`security.elevated`, type `privileged`, service
+> `running-man-dind`), and Hola asks an administrator to consent to
+> `privileged:running-man-dind` at install (`--accept-elevated privileged:running-man-dind` on the
+> CLI). Hola refuses to start a privileged service nobody consented to.
 
 ## Authentication
 
