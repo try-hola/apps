@@ -12,7 +12,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = dirname(SCRIPT_DIR);
@@ -675,4 +675,8 @@ function main() {
   process.exitCode = hadFailure ? 1 : 0;
 }
 
-main();
+// Run only as a script: bin/validate-qualification.mjs imports the compose
+// helpers below so the two validators judge "database service" identically.
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+
+export { backupParticipations, composeServiceImages, databaseServices, isDatabaseImage };

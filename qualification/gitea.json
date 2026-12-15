@@ -1,0 +1,178 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "gitea",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": true,
+  "limitations": [
+    {
+      "id": "privileged-dind",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The bundled Gitea Actions runner runs in a privileged Docker-in-Docker sidecar. Install asks you to approve the privilege; anything that runs in that engine is not isolated from the host the way an ordinary app container is."
+    },
+    {
+      "id": "contract-rollup",
+      "severity": "informational",
+      "issues": [
+        "https://github.com/try-hola/hola/issues/466"
+      ],
+      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "sqlite:gitea"
+    ],
+    "hazards": [
+      "H1",
+      "H7"
+    ],
+    "metadata": "partial",
+    "notes": "SQLite (GITEA__database__DB_TYPE=sqlite3). Gitea migrates its schema on start and cannot be downgraded across minors (H1); the upgrade block marks the 28.x line breaking with a required pre-upgrade backup (H7). No field exists yet for no-downgrade. The apps#45 audit item for this app is still open.",
+    "issues": [
+      "https://github.com/try-hola/apps/issues/45",
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": [
+      "gitea: SQLite has no pre-backup hook; it is captured as a file-level copy of the app data, which is crash-consistent, not transaction-consistent."
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "repo-persists",
+      "title": "A pushed repository and its issues survive a container restart and a host reboot",
+      "area": "persistence",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "backup-restore",
+      "title": "A backup of the app data (SQLite and repositories) restores to a working instance with the same repositories",
+      "area": "backup-restore",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "sso-login",
+      "title": "Signing in with Hola SSO (native OIDC) creates or links the Gitea account",
+      "area": "auth",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record, and a configured Hola SSO provider"
+    },
+    {
+      "id": "upgrade",
+      "title": "Promote from the previous published bundle with data in place; Gitea migrates on start and the repositories remain",
+      "area": "upgrade",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "actions-runner",
+      "title": "The bundled act_runner registers and runs a workflow job in its own Docker engine",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    }
+  ],
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "3.0.1",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle manifest not resolved: bundle 3.0.1 is not published yet (catalog.json publishes 3.0.0); CI publishes it on merge",
+      "platform": {
+        "release": null,
+        "reason": "registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon"
+      },
+      "command": "node bin/check-registry.mjs --record 2026-12-15",
+      "harnessRef": "try-hola/apps (working tree)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "bundle 3.0.1 is not published yet (catalog.json publishes 3.0.0); CI publishes it on merge"
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "2 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all images publish linux/amd64 and linux/arm64",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        }
+      }
+    }
+  ]
+}

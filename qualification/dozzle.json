@@ -1,0 +1,174 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "dozzle",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": true,
+  "limitations": [
+    {
+      "id": "no-stats-graphs",
+      "severity": "degraded",
+      "issues": [
+        "https://github.com/try-hola/apps/issues/161",
+        "https://github.com/try-hola/hola/issues/547"
+      ],
+      "summary": "CPU and memory graphs are blank: container-logs@1 does not allow /containers/{id}/stats, and Dozzle logs a warning per container every 30 seconds. Logs, grouping and streaming work.",
+      "mitigation": "Ignore the stats warnings in Dozzle's own log; the decision to widen the grant is open in hola#547."
+    },
+    {
+      "id": "contract-rollup",
+      "severity": "informational",
+      "issues": [
+        "https://github.com/try-hola/hola/issues/466"
+      ],
+      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [],
+    "hazards": [],
+    "metadata": "none-needed",
+    "notes": "Only Dozzle's own settings file under /data; no schema migrations known. The apps#45 audit item for this app is still open.",
+    "issues": []
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": []
+  },
+  "scenarios": [
+    {
+      "id": "streams-logs",
+      "title": "Dozzle lists every app's containers grouped by app and streams their logs through container-logs@1",
+      "area": "provider",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "settings-persist",
+      "title": "Settings survive a container restart",
+      "area": "persistence",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "backup-restore",
+      "title": "A backup of /data restores the same settings",
+      "area": "backup-restore",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "sso-login",
+      "title": "Forward-auth through Hola SSO protects the UI",
+      "area": "auth",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record, and a configured Hola SSO provider"
+    },
+    {
+      "id": "upgrade",
+      "title": "Promote from the previous published bundle keeps the settings",
+      "area": "upgrade",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    }
+  ],
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.2",
+      "bundleDigest": "sha256:a91b4625e2a40ec22cce468d66fc74639b55d9f4eb8726f0bf33cfc044c5b1c0",
+      "platform": {
+        "release": null,
+        "reason": "registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon"
+      },
+      "command": "node bin/check-registry.mjs --record 2026-12-15",
+      "harnessRef": "try-hola/apps (working tree)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "pass",
+          "reason": "bundle ghcr.io/try-hola/dozzle:0.1.2 and 1 image(s) resolved anonymously",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "1 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all images publish linux/amd64 and linux/arm64",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        }
+      }
+    }
+  ]
+}

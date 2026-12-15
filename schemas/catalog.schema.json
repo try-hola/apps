@@ -27,11 +27,40 @@
           "type": "array",
           "items": { "$ref": "#/$defs/listedVersion" }
         },
+        "qualification": { "$ref": "#/$defs/qualification" },
         "gatedVersions": {
           "description": "Versions that declare a Hola floor (minHolaVersion). Read only by Hola servers that enforce the floor; older servers never see these entries (try-hola/hola spec 015).",
           "type": "array",
           "items": { "$ref": "#/$defs/gatedVersion" }
         }
+      }
+    },
+    "qualification": {
+      "description": "Qualification summary generated from qualification/<app>.json by bin/build-catalog.sh (try-hola/hola spec 017). Display-only: no Hola lifecycle decision reads it. Criteria: docs/qualification.md.",
+      "type": "object",
+      "required": ["level", "criteriaVersion", "limitations"],
+      "properties": {
+        "level": { "enum": ["verified", "community", "experimental"] },
+        "declaredLevel": { "enum": ["verified", "community", "experimental"] },
+        "criteriaVersion": { "type": "integer", "minimum": 1 },
+        "assessedVersion": { "type": "string" },
+        "assessedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "assessedBy": { "enum": ["vm", "local-docker", "registry-api", "dry-run", "desk-review"] },
+        "platform": { "type": ["string", "null"] },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["summary", "severity", "issues"],
+            "properties": {
+              "summary": { "type": "string", "minLength": 1 },
+              "severity": { "enum": ["blocking", "degraded", "informational"] },
+              "issues": { "type": "array", "items": { "type": "string", "pattern": "^https://" } }
+            }
+          }
+        },
+        "evidenceUrl": { "type": "string", "pattern": "^https://" },
+        "invalidated": { "type": "string", "minLength": 1 }
       }
     },
     "listedVersion": {

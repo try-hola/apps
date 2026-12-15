@@ -84,7 +84,22 @@ set -euo pipefail
 # An app with no floors emits no `gatedVersions` key at all (byte-identical to
 # a pre-floor build).
 #
+# --- Qualification (try-hola/hola spec 017) ----------------------------------
+#
+# When qualification/<name>.json exists, the app gets a `qualification` summary
+# (display-only: no Hola lifecycle decision reads it; criteria in
+# docs/qualification.md). The level published is never higher than the record's
+# evidence supports AT THE CURRENT package.json VERSION: a record declared
+# `verified` whose qualifying VM run is for an older bundle is published as
+# `community`, with `declaredLevel` and an `invalidated` reason, so the badge
+# drops the moment a new bundle merges, before anyone re-runs the matrix.
+# `assessed*`/`platform` come from that qualifying run when the level stands,
+# else from the latest run. No record → no key (CI's
+# bin/validate-qualification.mjs fails first; the generator stays tolerant).
+#
 # Env:
+#   CATALOG_EVIDENCE_BASE   where `evidenceUrl` points (default:
+#                           https://github.com/try-hola/apps/blob/main/qualification)
 #   CATALOG_PRERELEASES=auto|require|skip   (default: auto)
 #     auto     Discover pre-releases when the ORAS CLI is installed; warn loudly
 #              and emit a stable-only catalog when it isn't (local runs).
@@ -102,6 +117,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 OUTPUT=${2:-"$REPO_ROOT/catalog.json"}
 PRERELEASES=${CATALOG_PRERELEASES:-auto}
+EVIDENCE_BASE=${CATALOG_EVIDENCE_BASE:-https://github.com/try-hola/apps/blob/main/qualification}
 
 # Mirrors isValidChannelName() in try-hola/hola packages/shared/src/index.ts.
 CHANNEL_NAME_RE='^[a-z][a-z0-9-]{0,31}$'
@@ -357,6 +373,49 @@ for pkg_dir in src/*/; do
       || die "$name: derived channel '$channel' does not match the channel grammar $CHANNEL_NAME_RE (a prerelease identifier with no alphabetic prefix?)"
   done < <(jq -r '(.versions + .gatedVersions)[].channel' <<<"$versions_result")
 
+  # Qualification summary (see "Qualification" above).
+  qualification='null'
+  qual_file="qualification/$name_dir.json"
+  if [ -f "$qual_file" ]; then
+    qualification="$(jq -c \
+      --arg version "$version" \
+      --arg evidence "$EVIDENCE_BASE/$name_dir.json" '
+      def cases: ["anonymous-pull","image-pins","install","ingress","auth","initialization",
+        "persistence-restart","upgrade","uninstall-reinstall","backup","restore","privileges",
+        "resources","architecture","documentation"];
+      # Latest by date; on a tie the later entry (runs are append-only).
+      def latest: to_entries | sort_by(.value.date, .key) | last | .value;
+      def qualifying: . as $r
+        # A named Hola release, as bin/validate-qualification.mjs HOLA_RELEASE_RE.
+        | ($r.environment.kind == "vm") and ($r.bundleDigest != null)
+          and (($r.platform.release // "") | test("^(?:[a-z]+-)?v?[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"))
+          and ($r.os != null) and ($r.arch != null)
+          and all(cases[]; ($r.cases[.].status // "") as $s | $s == "pass" or $s == "not-applicable");
+      (.runs | map(select(qualifying))) as $qualifying
+      | ($qualifying | map(select(.bundleVersion == $version))) as $current
+      | (if .level == "verified" and ($current | length) > 0 then
+           { level: "verified", run: ($current | latest) }
+         elif .level == "verified" then
+           { level: "community", declaredLevel: "verified", run: (.runs | latest),
+             invalidated: (if ($qualifying | length) > 0
+               then "Verified at \($qualifying | latest | .bundleVersion); bundle \($version) has not been qualified"
+               else "Declared verified without a qualifying run; bundle \($version) has not been qualified" end) }
+         else { level: .level, run: (.runs | latest) } end) as $pick
+      | { level: $pick.level }
+        + (if $pick.declaredLevel then { declaredLevel: $pick.declaredLevel } else {} end)
+        + { criteriaVersion: .criteriaVersion }
+        + (if $pick.run then {
+             assessedVersion: $pick.run.bundleVersion,
+             assessedAt: $pick.run.date,
+             assessedBy: $pick.run.environment.kind,
+             platform: $pick.run.platform.release
+           } else {} end)
+        + { limitations: [ .limitations[] | { summary, severity, issues } ],
+            evidenceUrl: $evidence }
+        + (if $pick.invalidated then { invalidated: $pick.invalidated } else {} end)
+      ' "$qual_file")" || die "$name_dir: could not read $qual_file"
+  fi
+
   # Prefer manifest metadata; fall back to package.json / sensible defaults.
   # mapApp() on the server defaults missing fields, but we emit them explicitly.
   app_json="$(jq -n \
@@ -369,6 +428,7 @@ for pkg_dir in src/*/; do
     --argjson tags "$(jq -c '(.tags // [])' "$manifest")" \
     --argjson versions "$(jq -c '.versions' <<<"$versions_result")" \
     --argjson gated "$(jq -c '.gatedVersions' <<<"$versions_result")" \
+    --argjson qualification "$qualification" \
     '{
       id: $id,
       name: (if $name != "" then $name else $id end),
@@ -377,7 +437,8 @@ for pkg_dir in src/*/; do
       category: (if $category != "" then $category else "apps" end),
       tags: $tags,
       versions: $versions
-    } + (if ($gated | length) > 0 then { gatedVersions: $gated } else {} end)')"
+    } + (if $qualification != null then { qualification: $qualification } else {} end)
+      + (if ($gated | length) > 0 then { gatedVersions: $gated } else {} end)')"
   apps+=("$app_json")
 done
 

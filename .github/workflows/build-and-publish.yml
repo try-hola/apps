@@ -28,6 +28,11 @@ on:
       - 'bin/**'
       - 'schemas/**'
       - 'catalog.json'
+      - 'qualification/**'
+      - 'examples/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'renovate.json'
       - '.github/workflows/build-and-publish.yml'
   pull_request:
     branches: [main]
@@ -36,6 +41,11 @@ on:
       - 'bin/**'
       - 'schemas/**'
       - 'catalog.json'
+      - 'qualification/**'
+      - 'examples/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'renovate.json'
       - '.github/workflows/build-and-publish.yml'
   workflow_dispatch:
     inputs:
@@ -396,6 +406,34 @@ jobs:
 
       - name: Self-test the floor rules in the validators
         run: bash bin/validators.selftest.sh
+
+      # Qualification records (try-hola/hola spec 017, docs/qualification.md): one
+      # per advertised app, no level above its evidence, and every claim about the
+      # bundle (backup hooks, database services, the Immich lockstep pin) matching
+      # the bundle. Also holds Renovate to notify-only.
+      - name: Validate qualification records
+        run: node bin/validate-qualification.mjs
+
+      - name: Self-test the qualification rules
+        run: bash bin/validate-qualification.selftest.sh
+
+      # Hermetic: every registry call is stubbed. The live check is run by hand
+      # (node bin/check-registry.mjs --record <date>) and its result committed.
+      - name: Unit-test the registry check
+        run: node --test bin/check-registry.test.mjs
+
+      # The sample bundle contributors copy must itself pass every check.
+      - name: Validate the sample bundle
+        run: |
+          node bin/validate-manifest.mjs examples/hello-hola/src/manifest.json
+          node bin/validate-qualification.mjs --record examples/hello-hola/qualification.json --bundle examples/hello-hola
+
+      # Contributor docs: the README app table lists exactly the catalog, and the
+      # required sections exist.
+      - name: Check contributor docs
+        run: |
+          node bin/check-docs.mjs
+          node --test bin/check-docs.test.mjs
 
   # Verify package structure on PRs (loose-layer contract).
   verify-packages:
