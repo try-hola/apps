@@ -1,0 +1,135 @@
+{
+  "name": "freshrss",
+  "version": "0.1.0",
+  "title": "FreshRSS",
+  "description": "Self-hosted RSS and Atom feed aggregator",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/freshrss.svg",
+  "category": "apps",
+  "tags": [
+    "rss",
+    "feeds",
+    "news",
+    "reader"
+  ],
+  "ingress": {
+    "service": "freshrss",
+    "port": 80
+  },
+  "defaultEnv": [
+    {
+      "key": "CRON_MIN",
+      "value": "13,43",
+      "isSecret": false,
+      "required": false,
+      "label": "Feed refresh minutes",
+      "description": "Minutes past each hour at which the built-in cron refreshes every user's feeds (a cron minute field, e.g. 13,43 or */20). Upstream recommends about twice an hour. Leave empty to turn the cron off; feeds then refresh only when someone triggers it.",
+      "pattern": "^$|^[0-9*/,-]+$",
+      "advanced": true
+    },
+    {
+      "key": "ADMIN_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "generate": {
+        "kind": "hex",
+        "length": 16
+      },
+      "label": "Admin web password",
+      "description": "Web login password of the admin account created at first start (named after you). Only used when Hola SSO is NOT set up at first install; with SSO you sign in through Hola and this password is never asked for."
+    },
+    {
+      "key": "API_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "generate": {
+        "kind": "hex",
+        "length": 16
+      },
+      "label": "Admin API password",
+      "description": "Password reader apps (Google Reader or Fever API clients) use for the admin account, at https://<app host>/api/greader.php. The API is not behind SSO. Change it later under Profile → API management."
+    },
+    {
+      "key": "OIDC_CLIENT_CRYPTO_KEY",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "generate": {
+        "kind": "base64",
+        "length": 32
+      },
+      "label": "OIDC session encryption key",
+      "advanced": true,
+      "description": "Passphrase mod_auth_openidc uses to encrypt its session state. Generated per install; nothing to configure."
+    }
+  ],
+  "defaults": {
+    "ports": [
+      {
+        "container": 80,
+        "protocol": "tcp"
+      }
+    ],
+    "volumes": [
+      {
+        "containerPath": "/var/www/FreshRSS/data"
+      },
+      {
+        "containerPath": "/var/www/FreshRSS/extensions"
+      }
+    ]
+  },
+  "auth": {
+    "mode": "native-oidc",
+    "oidc": {
+      "redirectPath": "/i/oidc/",
+      "scopes": [
+        "openid",
+        "profile",
+        "email"
+      ],
+      "extraRedirectUris": [
+        "https://${HOLA_APP_HOST}:443/i/oidc/"
+      ],
+      "env": {
+        "issuer": "OIDC_ISSUER_URL",
+        "clientId": "OIDC_CLIENT_ID",
+        "clientSecret": "OIDC_CLIENT_SECRET"
+      },
+      "staticEnv": {
+        "OIDC_ENABLED": "1",
+        "FRESHRSS_AUTH_TYPE": "http_auth"
+      }
+    }
+  },
+  "backup": {
+    "preHook": {
+      "service": "freshrss",
+      "command": [
+        "su",
+        "www-data",
+        "-s",
+        "/bin/sh",
+        "-c",
+        "php /var/www/FreshRSS/cli/db-backup.php --quiet"
+      ]
+    },
+    "postHook": {
+      "service": "freshrss",
+      "command": [
+        "sh",
+        "-c",
+        "rm -f /var/www/FreshRSS/data/users/*/backup.sqlite"
+      ]
+    }
+  },
+  "upgrade": {
+    "preUpgradeBackup": "recommended",
+    "upgradeNotesUrl": "https://github.com/FreshRSS/FreshRSS/releases"
+  },
+  "accepts": [
+    "backup@1",
+    "auth@1"
+  ]
+}

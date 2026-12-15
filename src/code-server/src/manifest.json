@@ -1,0 +1,48 @@
+{
+  "name": "code-server",
+  "version": "0.1.0",
+  "title": "code-server",
+  "description": "VS Code in the browser: a full editor, terminal and extensions on your server, behind Hola sign-in",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/code-server.svg",
+  "category": "developer-tools",
+  "tags": ["vscode", "ide", "editor", "development", "terminal"],
+  "ingress": {
+    "service": "gate",
+    "port": 8080
+  },
+  "defaultEnv": [
+    {
+      "key": "IDENTITY_SECRET",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "minLength": 32,
+      "generate": { "kind": "hex", "length": 32 },
+      "advanced": true,
+      "label": "SSO identity secret",
+      "description": "Proves a request really came through Hola's SSO gate. Hola sends it (auth.forwardAuth.identitySecretEnv) on the gated route only, and the bundle's gate refuses every request without it, so no other container on the shared network can reach the editor. Generated per install; there is nothing to configure."
+    }
+  ],
+  "defaults": {
+    "ports": [
+      { "container": 8080, "protocol": "tcp" }
+    ],
+    "volumes": [
+      { "containerPath": "/home/coder" }
+    ]
+  },
+  "auth": {
+    "mode": "forward-auth",
+    "forwardAuth": {
+      "allowedGroups": ["hola-admins"],
+      "identitySecretEnv": "IDENTITY_SECRET"
+    }
+  },
+  "upgrade": {
+    "breaking": false,
+    "preUpgradeBackup": "recommended",
+    "upgradeNotesUrl": "https://github.com/coder/code-server/releases/tag/v4.150.0"
+  },
+  "accepts": ["auth@1", "backup@1"],
+  "multiInstance": true
+}

@@ -1,0 +1,57 @@
+{
+  "name": "stirling-pdf",
+  "version": "0.1.0",
+  "title": "Stirling-PDF",
+  "description": "Self-hosted web PDF toolkit: merge, split, convert, OCR, sign, redact and compress PDFs",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/stirling-pdf.svg",
+  "category": "tools",
+  "tags": ["pdf", "ocr", "documents", "productivity"],
+  "ingress": {
+    "service": "stirling-pdf",
+    "port": 8080,
+    "largeUploads": true
+  },
+  "defaultEnv": [
+    {
+      "key": "SYSTEM_ENABLEANALYTICS",
+      "value": "false",
+      "isSecret": false,
+      "type": "boolean",
+      "advanced": true,
+      "label": "Send usage analytics",
+      "description": "Let Stirling-PDF send anonymous usage analytics (PostHog/Scarf) to its developers. Off by default."
+    },
+    {
+      "key": "SYSTEM_DEFAULTLOCALE",
+      "value": "",
+      "isSecret": false,
+      "advanced": true,
+      "label": "Default language",
+      "placeholder": "en-US",
+      "pattern": "^([a-z]{2,3}[-_][A-Z]{2})?$",
+      "description": "Force a default UI language for new visitors (e.g. en-US, de-DE). Leave empty to follow the browser."
+    }
+  ],
+  "defaults": {
+    "ports": [
+      {
+        "container": 8080,
+        "protocol": "tcp"
+      }
+    ],
+    "volumes": [
+      { "containerPath": "/configs" },
+      { "containerPath": "/customFiles" },
+      { "containerPath": "/pipeline" },
+      { "containerPath": "/usr/share/tessdata" }
+    ]
+  },
+  "auth": {
+    "mode": "forward-auth"
+  },
+  "upgrade": {
+    "preUpgradeBackup": "recommended",
+    "upgradeNotesUrl": "https://github.com/Stirling-Tools/Stirling-PDF/releases"
+  },
+  "accepts": ["backup@1", "auth@1"]
+}

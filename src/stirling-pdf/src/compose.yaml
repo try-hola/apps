@@ -1,0 +1,52 @@
+# Stirling-PDF — a web PDF toolkit (merge, split, convert, OCR, sign, redact,
+# compress, ...). Packaged for Hola: Traefik-only ingress (no host ports), all
+# persistence bind-mounted under ${HOLA_APP_DATA}.
+#
+# Image: the STANDARD variant (`stirling-pdf:<version>`), the one upstream's
+# README runs by default. It includes OCR (Tesseract/OCRmyPDF) and the office
+# conversion tools. `-fat` adds extra fonts and tooling on top; `-ultra-lite`
+# drops OCR and most conversions. Pulled from upstream's GHCR copy of the same
+# release (Docker Hub `stirlingtools/stirling-pdf` carries the same tags); GHCR
+# has no anonymous pull rate limit.
+#
+# Auth: Hola's forward-auth gate (manifest auth.mode). Stirling-PDF's own login,
+# user management and OAuth2/OIDC live in its `app/proprietary` module, under the
+# Stirling PDF User License (production use needs a paid licence; without one an
+# install is capped at 5 users). So the built-in login is switched OFF here and
+# Hola gates every request instead. Everyone who passes the gate shares one
+# instance, server settings included.
+#
+# State is small: /configs holds settings.yml, the embedded H2 database
+# (stirling-pdf-DB-*.mv.db) and caches; /customFiles holds operator overrides
+# (static files, templates); /pipeline holds the watched folders for automated
+# pipelines. Processed PDFs are not kept server-side.
+services:
+  stirling-pdf:
+    image: ghcr.io/stirling-tools/stirling-pdf:3.6.1@sha256:50d14668b3354152f5f8ed50be3daef98225cf6266a9531c131f15f580281055
+    environment:
+      # Built-in login off: Hola's forward-auth is the gate (see header). Upstream's
+      # settings.yml template defaults this to true.
+      SECURITY_ENABLELOGIN: "false"
+      # Public URL, used for links handed to a browser (mobile-scanner QR codes,
+      # share links). Hola substitutes the app's Traefik host.
+      SYSTEM_FRONTENDURL: "https://${HOLA_APP_HOST}"
+      # Upstream's default (null) asks on first launch whether to send usage
+      # analytics (PostHog/Scarf). Off unless the operator turns it on.
+      SYSTEM_ENABLEANALYTICS: "${SYSTEM_ENABLEANALYTICS:-false}"
+      # Default UI language for new visitors; empty auto-detects from the browser.
+      SYSTEM_DEFAULTLOCALE: "${SYSTEM_DEFAULTLOCALE:-}"
+      # The entrypoint starts as root, chowns its directories to this uid/gid,
+      # then drops to it (setpriv). No extra capabilities are needed.
+      PUID: "1000"
+      PGID: "1000"
+    expose:
+      - "8080"
+    volumes:
+      - ${HOLA_APP_DATA}/configs:/configs
+      - ${HOLA_APP_DATA}/customFiles:/customFiles
+      - ${HOLA_APP_DATA}/pipeline:/pipeline
+      # Extra Tesseract language files (*.traineddata). The image ships its own
+      # set; anything placed here is copied in on start (upstream scripts/init.sh).
+      - ${HOLA_APP_DATA}/tessdata:/usr/share/tessdata
+    # The image's own HEALTHCHECK (GET /api/v1/info/status, 120 s start period)
+    # applies. It is a JVM app: give it a couple of minutes on first start.

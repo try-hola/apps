@@ -1,0 +1,13 @@
+{
+  "name": "audiobookshelf",
+  "version": "0.1.0",
+  "description": "Audiobookshelf — self-hosted audiobook and podcast server (Hola app package)",
+  "license": "GPL-3.0",
+  "oci": {
+    "annotations": {
+      "org.opencontainers.image.title": "audiobookshelf",
+      "org.opencontainers.image.description": "Self-hosted audiobook and podcast server",
+      "org.opencontainers.image.version": "${npm_package_version}"
+    }
+  }
+}

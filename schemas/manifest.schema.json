@@ -525,6 +525,37 @@
         }
       }
     },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Optional Docker Compose profiles this app offers (try-hola/hola#162): each gates one or more compose services carrying `profiles: [<key>]`, which do not start unless the profile is enabled. The install wizard shows one checkbox per profile (`hola install <app> --profile <key>` on the CLI); with no explicit choice the profiles marked `default` are enabled. The choice is made at install and kept for the life of the deployment. Mirrors the server's coerceManifestProfiles, which drops anything this schema rejects.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key"],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+            "description": "The Compose profile name (the activation token passed in COMPOSE_PROFILES). Must be a profile named by at least one service in compose.yaml, and unique within this list."
+          },
+          "label": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Checkbox label in the install wizard. The server falls back to `key` when it is absent."
+          },
+          "description": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Help text under the checkbox: what the profile adds and what it costs (image size, memory)."
+          },
+          "default": {
+            "type": "boolean",
+            "description": "true pre-selects the profile in the wizard and enables it for an install that does not choose (a plain CLI install). Only `true` is honoured; omit it for an opt-in profile."
+          }
+        }
+      }
+    },
     "security": {
       "type": "object",
       "additionalProperties": false,

@@ -1,0 +1,13 @@
+{
+  "name": "open-webui",
+  "version": "0.1.0",
+  "description": "Open WebUI — self-hosted AI chat UI with a bundled CPU-only Ollama (Hola app package)",
+  "license": "SEE LICENSE IN https://github.com/open-webui/open-webui/blob/main/LICENSE",
+  "oci": {
+    "annotations": {
+      "org.opencontainers.image.title": "open-webui",
+      "org.opencontainers.image.description": "Self-hosted AI chat UI for local models (bundled CPU-only Ollama) or any OpenAI-compatible API",
+      "org.opencontainers.image.version": "${npm_package_version}"
+    }
+  }
+}

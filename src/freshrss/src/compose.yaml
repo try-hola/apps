@@ -1,0 +1,77 @@
+# FreshRSS — self-hosted RSS and Atom feed aggregator. Packaged for Hola:
+# Traefik-only ingress (no host ports); all persistence bind-mounted under
+# ${HOLA_APP_DATA}.
+#
+# Image: upstream's DEFAULT (Debian) image, not -alpine. Upstream's OIDC docs
+# say OpenID Connect is only available in the Debian image (it ships Apache's
+# mod_auth_openidc).
+#
+# Datastore: SQLite (one database per user under data/users/<user>/), upstream's
+# default and the simplest option for a personal reader; no database service.
+#
+# Feed refresh: the image runs its own cron daemon when CRON_MIN is set (upstream
+# "Option 1"), calling app/actualize_script.php as www-data at those minutes.
+# Empty CRON_MIN disables it.
+#
+# First run: the entrypoint runs cli/do-install.php (FRESHRSS_INSTALL) and
+# cli/create-user.php (FRESHRSS_USER) on every start; both are no-ops ("already
+# installed" / "user already exists") after the first.
+#
+# SSO: native OIDC through upstream's documented env vars. When Hola provisions
+# SSO it injects the issuer/client id/secret plus the staticEnv OIDC_ENABLED=1
+# and FRESHRSS_AUTH_TYPE=http_auth. Apache's mod_auth_openidc then guards the web
+# UI (/i/) and hands FreshRSS the signed-in username (REMOTE_USER); FreshRSS
+# trusts it because it is installed with auth type http_auth. /api/ (Google
+# Reader and Fever APIs for mobile clients) stays outside the OIDC gate and uses
+# FreshRSS API passwords, as upstream intends.
+services:
+  freshrss:
+    image: freshrss/freshrss:1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066
+    environment:
+      # Built-in cron: minutes of each hour at which feeds refresh. Upstream
+      # recommends about twice an hour; empty disables it.
+      CRON_MIN: ${CRON_MIN-13,43}
+      # Only read at the very first start (cli/do-install.php). The default user
+      # is the installing Hola user (Hola's HOLA_USER_USERNAME token, the same
+      # name SSO later presents as preferred_username), so they are the admin.
+      FRESHRSS_INSTALL: |-
+        --api-enabled
+        --base-url https://${HOLA_APP_HOST}
+        --db-type sqlite
+        --default-user ${HOLA_USER_USERNAME:-admin}
+        --auth-type ${FRESHRSS_AUTH_TYPE:-form}
+      # Only acts at the very first start (cli/create-user.php): creates the
+      # admin account with the generated passwords. The web password matters only
+      # without SSO; the API password is what mobile/desktop reader apps use.
+      FRESHRSS_USER: |-
+        --user ${HOLA_USER_USERNAME:-admin}
+        --password ${ADMIN_PASSWORD}
+        --api-password ${API_PASSWORD}
+      # --- OIDC (Authentik) — Hola provisions issuer/client id/secret. ---
+      # 0 (off) unless Hola SSO is provisioned (staticEnv OIDC_ENABLED=1).
+      OIDC_ENABLED: ${OIDC_ENABLED:-0}
+      # FreshRSS wants the discovery URL; Hola injects the issuer (trailing slash).
+      OIDC_PROVIDER_METADATA_URL: ${OIDC_ISSUER_URL:-}.well-known/openid-configuration
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      # mod_auth_openidc's session encryption passphrase (generated per install).
+      OIDC_CLIENT_CRYPTO_KEY: ${OIDC_CLIENT_CRYPTO_KEY}
+      OIDC_REMOTE_USER_CLAIM: preferred_username
+      OIDC_SCOPES: openid profile email
+      # Traefik sends all three; mod_auth_openidc needs them to build the
+      # https://<host>/i/oidc/ redirect URI behind the proxy.
+      OIDC_X_FORWARDED_HEADERS: X-Forwarded-Host X-Forwarded-Port X-Forwarded-Proto
+    expose:
+      - "80"
+    volumes:
+      # Configuration, per-user SQLite databases, favicons and caches.
+      - ${HOLA_APP_DATA}/data:/var/www/FreshRSS/data
+      # Third-party extensions you install.
+      - ${HOLA_APP_DATA}/extensions:/var/www/FreshRSS/extensions
+    healthcheck:
+      # Upstream's own health check (curls http://localhost/api/).
+      test: ["CMD", "cli/health.php"]
+      interval: 75s
+      timeout: 10s
+      retries: 3
+      start_period: 60s

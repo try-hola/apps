@@ -34,6 +34,15 @@ the apps they represent. SVGs were sourced from community icon sets:
 - `running-man.svg`: upstream's own favicon from
   [get2knowio/running-man](https://github.com/get2knowio/running-man/blob/main/frontend/public/favicon.svg)
   (`frontend/public/favicon.svg`), used as-is.
+- `audiobookshelf.svg`, `bookstack.svg`, `freshrss.svg`, `jellyfin.svg`,
+  `karakeep.svg`, `nextcloud.svg`, `open-webui.svg`, `stirling-pdf.svg`:
+  dashboard-icons, unmodified.
+- `navidrome.svg`: dashboard-icons' `navidrome.svg` with its animation removed
+  (the logo spins in the original), so it renders as a still image.
+- `code-server.svg`: upstream's own favicon from
+  [coder/code-server](https://github.com/coder/code-server/blob/main/src/browser/media/favicon.svg)
+  (`src/browser/media/favicon.svg`), used as-is; dashboard-icons has no
+  code-server icon.
 
 - `tuxee.svg`: drawn for this repo (a folder with a shell prompt), not
   upstream's logo. Tuxee's code is MIT, but its logo artwork is a brand mark

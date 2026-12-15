@@ -1,0 +1,13 @@
+{
+  "name": "jellyfin",
+  "version": "0.1.0",
+  "description": "Jellyfin — free media server for your movies, shows, music and photos (Hola app package)",
+  "license": "GPL-2.0",
+  "oci": {
+    "annotations": {
+      "org.opencontainers.image.title": "jellyfin",
+      "org.opencontainers.image.description": "Free media server for your movies, shows, music and photos",
+      "org.opencontainers.image.version": "${npm_package_version}"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "navidrome",
+  "version": "0.1.0",
+  "description": "Navidrome — music server and streamer, compatible with Subsonic clients (Hola app package)",
+  "license": "GPL-3.0",
+  "oci": {
+    "annotations": {
+      "org.opencontainers.image.title": "navidrome",
+      "org.opencontainers.image.description": "Music server and streamer, compatible with Subsonic clients",
+      "org.opencontainers.image.version": "${npm_package_version}"
+    }
+  }
+}

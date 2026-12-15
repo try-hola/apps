@@ -523,6 +523,165 @@ function checkPush(app, manifest, manifestPath, issues) {
   }
 }
 
+// --- Compose profiles (try-hola/hola#162) -----------------------------------
+//
+// Mirrors coerceManifestProfiles in try-hola/hola
+// packages/server/src/services/core/manifest-profiles.ts: the server keeps an
+// entry with a grammar-valid `key`, falls back to the key for a missing label,
+// and silently collapses a duplicate key to its first occurrence. The schema
+// rejects every shape the server would drop; these are the rules that need the
+// compose file next to the manifest.
+
+/**
+ * Each top-level compose service's body lines (indented four spaces or more),
+ * line-based for the same reason as `composeServiceImages`.
+ */
+function composeServiceBlocks(composeText) {
+  const out = new Map();
+  let inServices = false;
+  let current;
+  for (const line of composeText.split('\n')) {
+    if (/^services:\s*(#.*)?$/.test(line)) { inServices = true; current = undefined; continue; }
+    if (/^\S/.test(line)) { inServices = false; current = undefined; continue; }
+    if (!inServices) continue;
+    const service = line.match(/^ {2}([A-Za-z0-9][A-Za-z0-9._-]*):\s*(#.*)?$/);
+    if (service) { current = service[1]; out.set(current, []); continue; }
+    if (current && /^ {4}/.test(line)) out.get(current).push(line);
+  }
+  return out;
+}
+
+const unquote = (v) => v.trim().replace(/^(["'])(.*)\1$/, '$2');
+const indentOf = (line) => line.match(/^ */)[0].length;
+const isContent = (line) => line.trim() !== '' && !line.trim().startsWith('#');
+
+/** The value lines nested under a four-space `key:` in a service body. */
+function nestedUnder(lines, key) {
+  const at = lines.findIndex((l) => new RegExp(`^ {4}${key}:`).test(l));
+  if (at < 0) return undefined;
+  const inline = lines[at].replace(new RegExp(`^ {4}${key}:`), '').replace(/\s+#.*$/, '').trim();
+  const nested = [];
+  for (const line of lines.slice(at + 1)) {
+    if (!isContent(line)) continue;
+    if (indentOf(line) <= 4) break;
+    nested.push(line);
+  }
+  return { inline, nested };
+}
+
+/** A four-space `key:` holding a list of names (flow `[a, b]` or block `- a`). */
+function serviceList(lines, key) {
+  const found = nestedUnder(lines, key);
+  if (!found) return [];
+  if (found.inline.startsWith('[')) {
+    return found.inline.replace(/^\[|\]$/g, '').split(',').map(unquote).filter(Boolean);
+  }
+  return found.nested.filter((l) => /^\s+- /.test(l)).map((l) => unquote(l.replace(/^\s+- /, '')));
+}
+
+/**
+ * `depends_on` as [{ service, required }]. The long form can say
+ * `required: false` (Compose 2.20+), which is the only way a service may depend
+ * on one that is switched off by a profile.
+ */
+function serviceDependencies(lines) {
+  const found = nestedUnder(lines, 'depends_on');
+  if (!found) return [];
+  if (found.inline.startsWith('[')) {
+    return serviceList(lines, 'depends_on').map((service) => ({ service, required: true }));
+  }
+  const deps = [];
+  let current;
+  for (const line of found.nested) {
+    const item = line.match(/^ {6}- (.+)$/);
+    if (item) { deps.push({ service: unquote(item[1]), required: true }); current = undefined; continue; }
+    const key = line.match(/^ {6}([A-Za-z0-9][A-Za-z0-9._-]*):\s*(#.*)?$/);
+    if (key) { current = { service: key[1], required: true }; deps.push(current); continue; }
+    if (current && /^ {8}required:\s*false\s*(#.*)?$/.test(line)) current.required = false;
+  }
+  return deps;
+}
+
+/** Service name -> the Compose profiles it belongs to (empty: always started). */
+function composeServiceProfiles(composeText) {
+  const out = new Map();
+  for (const [service, lines] of composeServiceBlocks(composeText)) out.set(service, serviceList(lines, 'profiles'));
+  return out;
+}
+
+/**
+ * Profiles (#162). The server only ever activates profiles the manifest
+ * declares, so the two files have to agree:
+ *   - every declared key gates at least one service (otherwise the wizard
+ *     offers a checkbox that does nothing), and is unique (the server keeps the
+ *     first and silently drops the rest);
+ *   - every profile a service names is declared (otherwise that service can
+ *     never start);
+ *   - the ingress service is never profiled (the app would be unreachable with
+ *     the profile off);
+ *   - nothing always-on depends on a profiled service unless the dependency
+ *     says `required: false` (Compose refuses the project otherwise).
+ * Hooks that exec into a profiled service fail while it is off, which is a
+ * warning: the author may have meant it.
+ */
+function checkProfiles(app, manifest, manifestPath, issues, warnings) {
+  const declared = Array.isArray(manifest?.profiles) ? manifest.profiles : [];
+  const composePath = join(dirname(manifestPath), 'compose.yaml');
+  if (!existsSync(composePath)) {
+    if (declared.length > 0) issues.push(`${app}/profiles: compose.yaml not found alongside manifest.json`);
+    return;
+  }
+  const composeText = readFileSync(composePath, 'utf8');
+  const blocks = composeServiceBlocks(composeText);
+  const profilesOf = composeServiceProfiles(composeText);
+  const used = new Set([...profilesOf.values()].flat());
+
+  const keys = new Set();
+  for (const [i, entry] of declared.entries()) {
+    const key = entry?.key;
+    if (typeof key !== 'string' || !key) continue; // ajv reports the shape
+    if (keys.has(key)) issues.push(`${app}/profiles[${i}].key: duplicate profile "${key}" — Hola keeps the first and drops this one`);
+    keys.add(key);
+    if (!used.has(key)) issues.push(`${app}/profiles[${i}].key: "${key}" is not named by any service's profiles: in compose.yaml, so enabling it changes nothing`);
+  }
+
+  for (const [service, profiles] of profilesOf) {
+    for (const profile of profiles) {
+      if (!keys.has(profile)) {
+        issues.push(`${app}/profiles: compose service "${service}" is in profile "${profile}", which the manifest does not declare — Hola never activates an undeclared profile, so the service would never start`);
+      }
+    }
+  }
+
+  const profiled = (service) => (profilesOf.get(service) ?? []).length > 0;
+  const ingress = manifest?.ingress?.service;
+  if (typeof ingress === 'string' && profiled(ingress)) {
+    issues.push(`${app}/ingress.service: "${ingress}" is in a Compose profile, so the app has no front door while the profile is off`);
+  }
+
+  for (const [service, lines] of blocks) {
+    if (profiled(service)) continue;
+    for (const dep of serviceDependencies(lines)) {
+      if (dep.required && profiled(dep.service)) {
+        issues.push(`${app}/profiles: always-started service "${service}" depends on "${dep.service}", which is in a profile — Compose refuses the project while that profile is off. Drop the dependency or give it \`required: false\``);
+      }
+    }
+  }
+
+  const hookServices = [
+    ...backupParticipations(manifest?.backup).flatMap((part) => [
+      [participationField(part, 'preHook.service'), part.preHook?.service],
+      [participationField(part, 'postHook.service'), part.postHook?.service],
+    ]),
+    ['auth.oidc.setup.service', manifest?.auth?.oidc?.setup ? (manifest.auth.oidc.setup.service ?? manifest?.name) : undefined],
+  ];
+  for (const [field, service] of hookServices) {
+    if (typeof service === 'string' && profiled(service)) {
+      warnings.push(`${app}/${field}: "${service}" is in a Compose profile, so this command fails on installs that leave the profile off`);
+    }
+  }
+}
+
 // --- Platform floor: minHolaVersion (try-hola/hola spec 015) ----------------
 //
 // Mirrors HOLA_VERSION_PATTERN / isValidHolaVersion in try-hola/hola
@@ -623,6 +782,7 @@ function validateManifest(manifestPath) {
   checkIngressService(app, manifest, manifestPath, issues);
   checkBackupHooks(app, manifest, manifestPath, issues);
   checkPush(app, manifest, manifestPath, issues);
+  checkProfiles(app, manifest, manifestPath, issues, warnings);
   checkContracts(app, manifest, manifestPath, issues, warnings);
   checkMinHolaVersion(app, manifest, issues, warnings);
 
@@ -679,4 +839,4 @@ function main() {
 // helpers below so the two validators judge "database service" identically.
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
 
-export { backupParticipations, composeServiceImages, databaseServices, isDatabaseImage };
+export { backupParticipations, composeServiceImages, composeServiceProfiles, databaseServices, isDatabaseImage };

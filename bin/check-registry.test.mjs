@@ -166,3 +166,33 @@ test('registryRun: only the measured cases can pass; host cases are not-run; sta
   assert.equal(unpublished.bundleDigest, null);
   assert.match(unpublished.bundleDigestReason, /not published/);
 });
+
+test('checkApp: a bundle never published (app not in catalog.json) is blocked on 401/404, and only then', async () => {
+  const compose = `services:\n  web:\n    image: ghcr.io/a/one:1@${D('1')}\n`;
+  const routes = { [`ghcr.io/a/one@${D('1')}`]: multiArch };
+  // GHCR answers 401 to an anonymous pull of a package that does not exist yet.
+  const unknown401 = fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@0.1.0']: 401 });
+  const fresh = await checkApp({ app: 'demo', version: '0.1.0', compose }, { fetchImpl: unknown401.fetchImpl, sleep: noSleep, neverPublished: true });
+  assert.equal(fresh.bundle.status, 'blocked');
+  assert.match(fresh.bundle.reason, /not published yet/);
+  assert.match(fresh.bundle.reason, /not in catalog\.json/);
+  assert.equal(fresh.cases['anonymous-pull'].status, 'blocked', 'an unpublished new app is not a failed pull');
+  assert.equal(fresh.cases.architecture.status, 'pass', 'the images are still measured');
+
+  const unknown404 = fakeRegistry(routes);
+  const fresh404 = await checkApp({ app: 'demo', version: '0.1.0', compose }, { fetchImpl: unknown404.fetchImpl, sleep: noSleep, neverPublished: true });
+  assert.equal(fresh404.bundle.status, 'blocked');
+
+  // A published app (listed in catalog.json) whose bundle will not pull anonymously
+  // — a private package — is a real failure, whatever the version.
+  const privatePkg = fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@1.0.0']: 401 });
+  const published = await checkApp({ app: 'demo', version: '1.0.0', compose }, { fetchImpl: privatePkg.fetchImpl, sleep: noSleep, publishedVersion: '1.0.0', neverPublished: false });
+  assert.equal(published.bundle.status, 'fail');
+  assert.equal(published.cases['anonymous-pull'].status, 'fail');
+  const bumped = await checkApp({ app: 'demo', version: '1.1.0', compose }, { fetchImpl: fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@1.1.0']: 401 }).fetchImpl, sleep: noSleep, publishedVersion: '1.0.0' });
+  assert.equal(bumped.bundle.status, 'fail', 'a 401 for a published app is not explained by an unpublished bump');
+
+  // Never published, but the registry answered something other than 401/404.
+  const broken = await checkApp({ app: 'demo', version: '0.1.0', compose }, { fetchImpl: fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@0.1.0']: 500 }).fetchImpl, sleep: noSleep, neverPublished: true });
+  assert.equal(broken.bundle.status, 'fail');
+});

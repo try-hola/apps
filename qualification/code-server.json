@@ -1,0 +1,138 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "code-server",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "A new bundle checked on paper only: files reviewed, manifest and compose validated, every image resolved anonymously with its pins and architectures. Nothing has run on a Hola host yet, so nothing beyond pins, architecture and documentation is claimed. Community is the level every new bundle starts at (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "needs-identity-secret-header",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The editor runs without its own password, behind a gate that admits only requests carrying Hola's per-install identity secret (auth.forwardAuth.identitySecretEnv). Hola sends that header from 0.11.0-rc.11 on; on an older Hola the app installs but every request is refused (403).",
+      "mitigation": "Run Hola 0.11.0-rc.11 or later."
+    },
+    {
+      "id": "no-sudo",
+      "severity": "degraded",
+      "issues": [],
+      "summary": "sudo and apt do not work: Hola's default no-new-privileges hardening blocks the image's passwordless sudo. Only the home directory persists, so system packages would be lost on recreate anyway.",
+      "mitigation": "Install toolchains into the home directory (nvm, pyenv, rustup, pipx, ~/.local/bin)."
+    },
+    {
+      "id": "admins-only",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The SSO gate admits only members of hola-admins (auth.forwardAuth.allowedGroups), because the app is a remote shell. There is no install-time option to widen it.",
+      "mitigation": "Add a user to hola-admins in Authentik to let them in."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "files:home"
+    ],
+    "hazards": [],
+    "metadata": "none-needed",
+    "notes": "No database: settings, extensions and projects are plain files in the coder user's home directory, read as-is by a newer code-server. An extension that does not support a newer VS Code engine is disabled by the editor until updated, which is not a data hazard. The upgrade block recommends a backup and links the release notes. First bundle version, so no upgrade has been exercised. Not yet in apps#45.",
+    "issues": []
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": []
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-desk",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle 0.1.0 is not published yet: code-server is a new app, absent from catalog.json; CI publishes ghcr.io/try-hola/code-server:0.1.0 on merge",
+      "platform": {
+        "release": null,
+        "reason": "desk review plus registry lookup: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "desk-review",
+        "description": "devcontainer (Linux) without a Docker daemon: bundle files read by hand, manifest/compose validated (bin/validate-manifest.mjs; try-hola/hola packages/shared compose-validate.ts at 8cdfa7e), and an anonymous Docker Registry v2 lookup of every compose image (bin/check-registry.mjs)"
+      },
+      "command": "node bin/validate-manifest.mjs src/code-server/src/manifest.json && NODE_USE_ENV_PROXY=1 node bin/check-registry.mjs --apps code-server --json",
+      "harnessRef": "try-hola/apps working tree, branch 020-catalog-expansion (off 2c055b9)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "the bundle ghcr.io/try-hola/code-server:0.1.0 is not published yet (new app; CI publishes it on merge), so ghcr.io answers 401; all 3 compose image references (2 distinct images) resolved anonymously from registry-1.docker.io on 2026-12-15"
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "2 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15: node bin/check-registry.mjs --apps code-server"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "forward-auth with allowedGroups and the identity-secret gate: needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run, with Hola SSO configured"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "first bundle version: there is no earlier published version to upgrade from"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all images publish linux/amd64 and linux/arm64",
+          "evidence": [
+            "registry-api 2026-12-15: node bin/check-registry.mjs --apps code-server"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "README covers what is installed, data paths, where the secrets are, how to upgrade and the known limitations",
+          "evidence": [
+            "src/code-server/README.md: What you get at install, Data, Sign-in and access control, Secrets, Upgrading, Known limitations"
+          ]
+        }
+      }
+    }
+  ]
+}

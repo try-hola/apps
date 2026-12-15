@@ -1,0 +1,66 @@
+# Navidrome — music server and streamer, compatible with Subsonic/OpenSubsonic
+# clients. Packaged for Hola: Traefik-only ingress (no host ports), all
+# persistence bind-mounted under ${HOLA_APP_DATA}.
+#
+# Sign-in: Hola's forward-auth gate in front of the web UI, Navidrome's own
+# login behind it, and the Subsonic API (/rest/) exempt from the gate so
+# phone and desktop players can authenticate with their Navidrome password.
+# Navidrome's header login (ExtAuth) is deliberately NOT enabled — README.md,
+# "Sign-in", explains why.
+services:
+  # The Docker daemon creates missing bind-mount sources root-owned. Navidrome
+  # runs as PUID:PGID (upstream's documented `user:` setup), so it could not
+  # create its database in them. Reuses the server image (no extra pull) for a
+  # shell + chown. `restart: "no"` is REQUIRED: Hola applies a default restart
+  # policy to services that declare none, which would restart this after it
+  # exits 0, so it never reaches service_completed_successfully and navidrome
+  # stays Created.
+  navidrome-init:
+    image: navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4
+    restart: "no"
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-c"]
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+    command:
+      - |
+        set -eu
+        owner="$${PUID}:$${PGID}"
+        # Re-own the data dir recursively only when its top level is wrong (a
+        # fresh install, or PUID/PGID changed).
+        if [ "$$(stat -c %u:%g /data)" != "$$owner" ]; then
+          chown -R "$$owner" /data
+          echo "[hola] chowned /data to $$owner"
+        fi
+        # The music folder can be large: only its top level is handed over.
+        # `hola app data push` reads this directory's ownership and restores it
+        # on everything it copies in.
+        chown "$$owner" /music
+        echo "[hola] /music owned by $$owner"
+    volumes:
+      - ${HOLA_APP_DATA}/data:/data
+      - ${HOLA_APP_DATA}/music:/music
+
+  navidrome:
+    image: navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4
+    user: "${PUID}:${PGID}"
+    environment:
+      # The image already sets ND_MUSICFOLDER=/music, ND_DATAFOLDER=/data and
+      # ND_PORT=4533; nothing here overrides them.
+      #
+      # Upstream's anonymous usage statistics (on by default upstream).
+      ND_ENABLEINSIGHTSCOLLECTOR: ${ND_ENABLEINSIGHTSCOLLECTOR}
+    volumes:
+      # Database (navidrome.db), cache, plugins and navidrome.toml.
+      - ${HOLA_APP_DATA}/data:/data
+      # Your music, read-only as upstream recommends: Navidrome never writes
+      # to it. Fill it with `hola app data push <deployment> music <dir>`.
+      - ${HOLA_APP_DATA}/music:/music:ro
+    # Web UI, native API and Subsonic API on 4533. Hola routes ingress through
+    # Traefik to this container port (manifest.ingress.port), no host ports.
+    expose:
+      - "4533"
+    depends_on:
+      navidrome-init:
+        condition: service_completed_successfully

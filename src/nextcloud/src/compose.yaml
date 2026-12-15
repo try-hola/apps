@@ -1,0 +1,155 @@
+# Nextcloud — file sync, sharing and collaboration (https://nextcloud.com),
+# packaged for Hola: Traefik-only ingress (no host ports), all persistence
+# bind-mounted under ${HOLA_APP_DATA}.
+#
+# Four containers, following upstream's own compose example
+# (nextcloud/docker .examples/docker-compose/*/postgres/apache):
+#   nextcloud        the official `nextcloud:*-apache` image: Apache + PHP + the app.
+#                    The ingress service (port 80).
+#   nextcloud-cron   the SAME image running upstream's /cron.sh (busybox crond,
+#                    `php -f /var/www/html/cron.php` every 5 minutes as www-data).
+#                    Nextcloud switches its background-job mode to "Cron" by itself
+#                    the first time cron.php runs from the CLI.
+#   db               PostgreSQL 18 (the version Nextcloud 35 recommends).
+#   redis            memory cache, transactional file locking and PHP sessions.
+#
+# First start is a fully automated install: with the database settings AND the
+# admin user + password present, the image's entrypoint runs
+# `occ maintenance:install` instead of showing the setup wizard.
+services:
+  nextcloud:
+    image: nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0
+    environment:
+      # --- Database (read by the entrypoint's automated install) ---
+      POSTGRES_HOST: db
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: "${NEXTCLOUD_DB_PASSWORD}"
+      # --- Break-glass local administrator, created by the automated install ---
+      # Used only on the first start. Changing these later changes nothing; use
+      # `occ user:resetpassword` (see README).
+      NEXTCLOUD_ADMIN_USER: "${NEXTCLOUD_ADMIN_USER:-admin}"
+      NEXTCLOUD_ADMIN_PASSWORD: "${NEXTCLOUD_ADMIN_PASSWORD}"
+      # --- Running behind Hola's Traefik (TLS terminated at the edge) ---
+      # trusted_domains: written once, right after the automated install.
+      NEXTCLOUD_TRUSTED_DOMAINS: "${HOLA_APP_HOST}"
+      # Read on every request from config/reverse-proxy.config.php (shipped with the
+      # image), so these follow the env, not a one-time write:
+      #   overwritehost/overwriteprotocol: links, redirects and WebDAV URLs are built
+      #     as https://<app host>, whatever Traefik's hop looked like;
+      #   overwrite.cli.url: URLs built by occ and background jobs (share links in
+      #     notification mails, for example);
+      #   trusted_proxies: Traefik reaches the container from a Docker network in the
+      #     private ranges; trusting them lets Nextcloud read the real client address
+      #     from X-Forwarded-For (brute-force protection, logs) instead of Traefik's.
+      OVERWRITEHOST: "${HOLA_APP_HOST}"
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: "https://${HOLA_APP_HOST}"
+      TRUSTED_PROXIES: "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16"
+      # The image's Apache rewrites the client address from X-Real-IP for proxies
+      # in the same ranges (mod_remoteip). Traefik sends X-Forwarded-For, which
+      # TRUSTED_PROXIES above handles; turn the X-Real-IP rewrite off as upstream
+      # documents for the TRUSTED_PROXIES approach.
+      APACHE_DISABLE_REWRITE_IP: "1"
+      # --- Redis: memcache.distributed + memcache.locking + PHP sessions ---
+      REDIS_HOST: redis
+      # --- Upload limits (PHP post/upload size, Apache LimitRequestBody) ---
+      # Upstream defaults are 512M / 1 GiB. The browser and the sync clients
+      # upload in chunks well below this, so these cap single, unchunked PUTs
+      # (plain WebDAV clients).
+      PHP_UPLOAD_LIMIT: "${NEXTCLOUD_UPLOAD_LIMIT:-16G}"
+      APACHE_BODY_LIMIT: "0"
+    configs:
+      # HSTS: Nextcloud's admin overview warns without it, and Hola's Traefik
+      # does not add it. Apache includes every conf-enabled/*.conf (mod_headers
+      # is enabled in the image).
+      - source: nextcloud-hsts
+        target: /etc/apache2/conf-enabled/zz-hola-hsts.conf
+    expose:
+      - "80"
+    volumes:
+      # The whole installation: code (synced from the image on install/upgrade),
+      # config/ (config.php: instance secret, password salt, DB password), data/
+      # (every user's files), custom_apps/ (user_oidc and anything you install)
+      # and themes/. The image's entrypoint owns it as www-data (uid 33).
+      - ${HOLA_APP_DATA}/html:/var/www/html
+    healthcheck:
+      # Healthy once Nextcloud is INSTALLED (status.php says so), not merely once
+      # Apache answers: nextcloud-cron waits on this, which makes `compose up`
+      # block until the first-start install is done, so Hola's post-deploy OIDC
+      # setup (manifest auth.oidc.setup) finds a working `occ`. The Host header
+      # names the trusted domain; overwrite* keep status.php from redirecting.
+      test: ["CMD-SHELL", "curl -fsS -H 'Host: ${HOLA_APP_HOST}' http://127.0.0.1/status.php | grep -q '\"installed\":true'"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      # The first start copies the code into html/ and runs the installer; an
+      # upgrade runs `occ upgrade` before Apache starts. Neither counts against
+      # retries.
+      start_period: 10m
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  nextcloud-cron:
+    image: nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0
+    # Upstream's cron entrypoint: `exec busybox crond -f -L /dev/stdout`, with
+    # the image's www-data crontab (`*/5 * * * * php -f /var/www/html/cron.php`).
+    entrypoint: /cron.sh
+    environment:
+      # cron.php reads the same reverse-proxy/Redis settings as the web server
+      # (config/*.config.php consult the env), so keep the two in step.
+      REDIS_HOST: redis
+      OVERWRITEHOST: "${HOLA_APP_HOST}"
+      OVERWRITEPROTOCOL: https
+      OVERWRITECLIURL: "https://${HOLA_APP_HOST}"
+      TRUSTED_PROXIES: "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16"
+    volumes:
+      # Upstream: "The `volumes` config of the `cron` and `app` containers must match".
+      - ${HOLA_APP_DATA}/html:/var/www/html
+    depends_on:
+      nextcloud:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  db:
+    image: postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    environment:
+      POSTGRES_DB: nextcloud
+      POSTGRES_USER: nextcloud
+      POSTGRES_PASSWORD: "${NEXTCLOUD_DB_PASSWORD}"
+    volumes:
+      # PostgreSQL 18+ images keep their data under /var/lib/postgresql/<major>/docker
+      # and expect /var/lib/postgresql itself to be the mount (as upstream's example does).
+      - ${HOLA_APP_DATA}/postgres:/var/lib/postgresql
+      # Destination for the pre-backup pg_dump hook (manifest `backup.preHook`),
+      # under the app data root so Hola's snapshot captures the dump.
+      - ${HOLA_APP_DATA}/backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextcloud -d nextcloud"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    volumes:
+      # Cache, file locks and sessions; rebuildable, kept so sign-ins survive a restart.
+      - ${HOLA_APP_DATA}/redis:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+configs:
+  nextcloud-hsts:
+    content: |
+      Header always set Strict-Transport-Security "max-age=15552000"

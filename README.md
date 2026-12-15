@@ -10,22 +10,32 @@ at `<app>.<HOLA_BASE_DOMAIN>` — **no host ports**, ingress is Traefik-only).
 | --- | --- |
 | 💰 Actual Budget | Local-first personal finance and budgeting |
 | 🖥️ Apache Guacamole | Clientless remote desktop gateway (RDP/VNC/SSH in the browser) |
+| 🎧 Audiobookshelf | Self-hosted audiobook and podcast server |
 | 💾 Backrest | Backup orchestrator (restic) with a web UI |
+| 📘 BookStack | Self-hosted wiki and documentation platform |
 | 📚 Calibre-Web | Browse, read, and download your Calibre ebook library |
+| 🧑‍💻 code-server | VS Code in the browser, behind Hola sign-in |
 | 🎨 Craft Apps | Open-source creative apps (image, vector, video, PDF, CAD, slides…) that run in your browser |
 | 📜 Dozzle | Live log viewer for every app on the host |
+| 📰 FreshRSS | Self-hosted RSS and Atom feed aggregator |
 | 🍵 Gitea | Self-hosted Git service |
 | 🛩️ Hangar | Self-hosted fleet control plane — git repo hygiene & remediation across providers |
 | 🧠 Hindsight | Long-term memory for AI agents, over REST and MCP |
 | 🏠 Homepage | A highly customizable application dashboard / start page |
 | 📷 Immich | Self-hosted photo & video management |
+| 🎬 Jellyfin | Free media server for your movies, shows, music and photos |
+| 🔖 Karakeep | Bookmark everything: links, notes, images and PDFs, with full-text search (formerly Hoarder) |
 | 🍲 Mealie | Self-hosted recipe manager & meal planner |
 | 🔗 n8n | Workflow automation tool |
+| 🎵 Navidrome | Music server and streamer, compatible with Subsonic clients |
+| ☁️ Nextcloud | File sync and sharing, calendars and contacts |
 | 🕸️ Omnigraph | Typed, branchable graph database for AI agents (HTTP API + MCP) |
+| 🤖 Open WebUI | Self-hosted AI chat UI for any OpenAI-compatible API, with optional local models via Ollama |
 | 📄 Paperless-ngx | Document management — scan, index, and archive your documents |
 | 📅 Postiz | Open-source social media scheduling tool with AI features |
 | 🛰️ Remo | Browser terminal for your Remo-managed remote development instances |
 | 🏃 Running Man | Provision and manage pools of self-hosted GitHub Actions runners |
+| 📑 Stirling-PDF | Web PDF toolkit: merge, split, convert, OCR, sign and redact PDFs |
 | 📟 Tuxee | A tiny Debian Linux with a browser UI for files and persistent terminals |
 | 🐧 Ubuntu Webtop | A full Ubuntu desktop environment in your browser |
 | 📈 Uptime Kuma | Self-hosted uptime monitoring and status pages |
@@ -86,6 +96,7 @@ Per-app metadata the Hola server reads at deploy time. Key fields:
 | `upgrade` | no | Upgrade-safety metadata — `breaking`, version-skip guard rails, pre-upgrade backup policy. See [Upgrade safety](#upgrade-safety-upgrade). |
 | `backup` | no | Per-app pre/post-backup hooks for transaction-consistent snapshots (e.g. `pg_dump`). See [Backup hooks](#backup-hooks-backup). |
 | `push` | no | Directories the app accepts bulk data into via `hola app data push`. See [Push targets](#push-targets-push). |
+| `profiles` | no | Optional Compose profiles the operator can enable at install (an opt-in heavy service). See [Compose profiles](#compose-profiles-profiles). |
 | `security.elevated[]` | no | Elevated container permissions, each with a `reason`: `allow-privilege-escalation` (sudo; ingress service unless `services` says otherwise) or `privileged` (requires `services`, e.g. a Docker-in-Docker sidecar). An administrator consents to each `<type>:<service>`; Hola refuses to start a privileged service that is not declared here and consented to. |
 | `multiInstance` | no | `true` lets the app be installed more than once on a host without `--allow-multiple` (each copy still needs its own `--name`/subdomain). Default is single-instance. Only for apps whose copies share nothing host-wide — e.g. Calibre-Web, one copy per library. |
 | `minHolaVersion` | no | The oldest Hola release that can run **this version** of the bundle (a semver floor, e.g. `0.12.0`). Declare it only when this version depends on a *required-class* manifest feature that older Hola would silently ignore (see [Platform floors](#platform-floors-minholaversion)). Never declare it for an optional feature. |
@@ -398,6 +409,63 @@ Rules that make a push target correct:
 
 Pushes are **one-way** — the operator's machine is the source of truth and the
 app's data root is a replica. Nothing merges back.
+
+### Compose profiles (`profiles`)
+
+Some apps have an optional, heavy part an operator may not want: a local model
+server next to a chat UI, a search engine next to a scheduler. Put that service in
+a Compose profile and declare the profile in the manifest; the install wizard then
+shows a checkbox for it.
+
+```yaml
+# compose.yaml — open-webui
+services:
+  open-webui: { … }          # always started
+  ollama:
+    profiles: ["ollama"]     # started only when the profile is enabled
+    image: ollama/ollama:…
+```
+
+```jsonc
+// manifest.json — opt-in (no "default": true)
+"profiles": [
+  {
+    "key": "ollama",
+    "label": "Bundled Ollama (local models)",
+    "description": "Also run a CPU-only Ollama server … Adds a ~3.5 GB image."
+  }
+]
+```
+
+| Field | Required | Purpose |
+| --- | --- | --- |
+| `key` | yes | The Compose profile name: starts with a letter or digit, then letters, digits, `_`, `.`, `-`. Unique within the list. |
+| `label` | no | Checkbox label in the wizard. Falls back to `key`. |
+| `description` | no | What the profile adds and what it costs. |
+| `default` | no | `true` pre-ticks the checkbox and enables the profile for an install that makes no choice (a plain `hola install`). Omit it for an opt-in profile. |
+
+How Hola uses it (try-hola/hola#162): the wizard sends the ticked keys, the CLI takes
+`hola install <app> --profile <key>` (repeatable), and an install that says nothing
+gets the `default` profiles. The server intersects the request with the declared
+keys, stores the result on the deployment and sets `COMPOSE_PROFILES` on every
+Compose command it runs for the app (`up`, `down`, `pull`, `exec`, backup hooks).
+**The choice is made at install and kept for the life of the deployment**: there is
+no way to switch a profile on or off afterwards short of reinstalling, so say so in
+the app's README. A Hola without profile support ignores the block and never starts
+a profiled service, which is why `profiles` never needs a `minHolaVersion`.
+
+Rules (`bin/validate-manifest.mjs` checks them against `compose.yaml`):
+
+- **Every declared key gates at least one service, and every profile a service names
+  is declared.** Hola never activates an undeclared profile, so such a service would
+  never start.
+- **The ingress service is never profiled.** The app would have no front door with
+  the profile off.
+- **Nothing always-on depends on a profiled service.** Compose refuses the whole
+  project when a `depends_on` names a service whose profile is off. Drop the
+  dependency (the usual answer: connect lazily) or mark it `required: false`.
+- A backup hook or OIDC setup command that runs in a profiled service fails on
+  installs that leave the profile off; the validator warns.
 
 ## Workflow
 

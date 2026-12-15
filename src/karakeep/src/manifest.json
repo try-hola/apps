@@ -1,0 +1,115 @@
+{
+  "name": "karakeep",
+  "version": "0.1.0",
+  "title": "Karakeep",
+  "description": "Bookmark everything: links, notes, images and PDFs, with full-text search and optional AI tagging (formerly Hoarder)",
+  "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/karakeep.svg",
+  "category": "apps",
+  "tags": ["bookmarks", "read-later", "archive", "notes", "search"],
+  "ingress": {
+    "service": "karakeep",
+    "port": 3000
+  },
+  "defaultEnv": [
+    {
+      "key": "NEXTAUTH_SECRET",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "label": "Session secret",
+      "description": "Random string that secures Karakeep's authentication cookies and tokens. Generated at install; changing it signs everyone out.",
+      "generate": { "kind": "base64", "length": 36 }
+    },
+    {
+      "key": "MEILI_MASTER_KEY",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "minLength": 32,
+      "label": "Search index key",
+      "description": "Master key shared by Karakeep and its bundled Meilisearch. Generated at install; it must not change afterwards, or search stops working until both are restarted with the same value.",
+      "generate": { "kind": "hex", "length": 32 }
+    },
+    {
+      "key": "OPENAI_API_KEY",
+      "value": "",
+      "isSecret": true,
+      "required": false,
+      "label": "OpenAI API key",
+      "description": "Optional. Enables automatic AI tagging of new bookmarks (paid per use by OpenAI). Leave empty to run without AI."
+    },
+    {
+      "key": "DISABLE_SIGNUPS",
+      "value": "false",
+      "isSecret": false,
+      "type": "boolean",
+      "advanced": true,
+      "label": "Disable sign-ups",
+      "description": "Block new accounts once yours exists. Without Hola SSO, turn this on right after creating your account: until then anyone who reaches the address can sign up. It also blocks first-time Hola SSO sign-ins, so with SSO leave it off while people still need to join."
+    },
+    {
+      "key": "DISABLE_PASSWORD_AUTH",
+      "value": "false",
+      "isSecret": false,
+      "type": "boolean",
+      "advanced": true,
+      "label": "Disable email/password login",
+      "description": "Turn off email/password sign-up and sign-in. Hola forces this on whenever it provisions SSO, so that only Hola users can create accounts; this setting only matters on a Hola without SSO, where it would lock everyone out."
+    },
+    {
+      "key": "CRAWLER_FULL_PAGE_ARCHIVE",
+      "value": "false",
+      "isSecret": false,
+      "type": "boolean",
+      "advanced": true,
+      "label": "Archive full pages",
+      "description": "Store a full local copy of every crawled page (much more disk). Off keeps only the readable text and a screenshot."
+    },
+    {
+      "key": "LOG_LEVEL",
+      "value": "info",
+      "isSecret": false,
+      "type": "enum",
+      "advanced": true,
+      "label": "Log level",
+      "options": [
+        { "value": "error" },
+        { "value": "warn" },
+        { "value": "info", "label": "Info (default)" },
+        { "value": "debug" }
+      ]
+    }
+  ],
+  "defaults": {
+    "ports": [
+      {
+        "container": 3000,
+        "protocol": "tcp"
+      }
+    ],
+    "volumes": [
+      { "containerPath": "/data" },
+      { "containerPath": "/meili_data" }
+    ]
+  },
+  "auth": {
+    "mode": "native-oidc",
+    "oidc": {
+      "redirectPath": "/api/auth/callback/custom",
+      "scopes": ["openid", "profile", "email"],
+      "env": {
+        "issuer": "OIDC_ISSUER_URL",
+        "clientId": "OIDC_CLIENT_ID",
+        "clientSecret": "OIDC_CLIENT_SECRET"
+      },
+      "staticEnv": {
+        "DISABLE_PASSWORD_AUTH": "true"
+      }
+    }
+  },
+  "upgrade": {
+    "preUpgradeBackup": "recommended",
+    "upgradeNotesUrl": "https://github.com/karakeep-app/karakeep/releases"
+  },
+  "accepts": ["backup@1", "auth@1"]
+}

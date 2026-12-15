@@ -1,0 +1,13 @@
+{
+  "name": "bookstack",
+  "version": "0.1.0",
+  "description": "BookStack — self-hosted wiki and documentation platform (Hola app package)",
+  "license": "MIT",
+  "oci": {
+    "annotations": {
+      "org.opencontainers.image.title": "bookstack",
+      "org.opencontainers.image.description": "Self-hosted wiki and documentation platform organised as shelves, books, chapters and pages",
+      "org.opencontainers.image.version": "${npm_package_version}"
+    }
+  }
+}

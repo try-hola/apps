@@ -1,0 +1,13 @@
+{
+  "name": "code-server",
+  "version": "0.1.0",
+  "description": "code-server — VS Code in the browser (Hola app package)",
+  "license": "MIT",
+  "oci": {
+    "annotations": {
+      "org.opencontainers.image.title": "code-server",
+      "org.opencontainers.image.description": "VS Code in the browser: a full editor, terminal and extensions on your server, behind Hola sign-in",
+      "org.opencontainers.image.version": "${npm_package_version}"
+    }
+  }
+}
