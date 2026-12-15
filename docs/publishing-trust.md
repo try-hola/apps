@@ -38,7 +38,7 @@ into a local OCI layout first and compares it with the registry:
 - identical (same digest, or the same files encoded by an older oras): **nothing pushed,
   nothing retagged**, and the already-published digest is signed;
 - different files: refused with `IMMUTABLE_VERSION … Bump the version.` (exit 3);
-- the registry cannot be read: refused (exit 4).
+- the registry (the tag, or the published manifest) cannot be read: refused (exit 4).
 
 `:latest` moves only for a release version. `bin/push-oci-package.selftest.sh` covers each
 case against a stub registry and runs on every pull request.
@@ -52,7 +52,8 @@ case against a stub registry and runs on every pull request.
   default and each job is granted only what it uses. Inputs reach shell steps only
   through `env:` and are checked against the package-name grammar first.
 - Renovate is notify-only: updates wait on the Dependency Dashboard until a maintainer
-  approves them, and action updates stay digest-pinned.
+  approves them (vulnerability-fix updates included, which Renovate would otherwise
+  open immediately), and action updates stay digest-pinned.
 
 ## Release order and the signing backfill
 

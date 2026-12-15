@@ -54,6 +54,11 @@ case "$1" in
   manifest)
     # manifest fetch [--oci-layout dir:tag | ref]
     if [ "$3" = "--oci-layout" ]; then src="${4%%:*}/files"; else src="$STUB/remote-layers"; fi
+    # $STUB/remote-manifest, when present, is served verbatim; "ERR" fails the fetch.
+    if [ "$3" != "--oci-layout" ] && [ -f "$STUB/remote-manifest" ]; then
+      if [ "$(cat "$STUB/remote-manifest")" = ERR ]; then echo "Error: unauthorized" >&2; exit 1; fi
+      cat "$STUB/remote-manifest"; exit 0
+    fi
     jq -Rn '{layers: [inputs | split(" ") | {annotations: {"org.opencontainers.image.title": .[0]}, digest: .[1]}]}' < "$src"
     ;;
   cp) ;;
@@ -116,6 +121,22 @@ else ko "registry error (rc=$RC)" "$OUT"; fi
 # 8. The registry is never pushed to directly (only the local layout is built, then copied).
 mk_repo 1.2.3; : > "$T/stub/remote"; run 1.2.3
 if ! grep -E "^oras push" "$T/stub/calls" | grep -vq -- "--oci-layout"; then ok "no direct registry push"; else ko "direct registry push" "$(cat "$T/stub/calls")"; fi
+
+# 9. The published manifest cannot be read (digest differs): "cannot tell" (exit 4),
+#    never "identical files" — two unreadable manifests must not compare equal.
+mk_repo 1.2.3; local_digest >/dev/null; P="sha256:$(printf 'other' | sha256sum | cut -c1-64)"
+echo "$P" > "$T/stub/remote"; echo ERR > "$T/stub/remote-manifest"; run 1.2.3; rm -f "$T/stub/remote-manifest"
+if [ $RC -eq 4 ] && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && [ ! -s "$T/stub/gh_output" ]; then ok "unreadable published manifest -> exit 4, nothing signed"
+else ko "unreadable published manifest (rc=$RC)" "$OUT"; fi
+
+# 10. A layer TITLE crafted to spell out the local file list is not "identical files".
+mk_repo 1.2.3; local_digest >/dev/null; P="sha256:$(printf 'forged' | sha256sum | cut -c1-64)"
+echo "$P" > "$T/stub/remote"
+first="$(head -1 "$T/stub/local-files")"; second="$(sed -n 2p "$T/stub/local-files")"
+jq -n --arg t "$first"$'\n'"${second%% *}" --arg d "${second#* }" '{layers: [{annotations: {"org.opencontainers.image.title": $t}, digest: $d}]}' > "$T/stub/remote-manifest"
+run 1.2.3; rm -f "$T/stub/remote-manifest"
+if [ $RC -eq 3 ] && grep -q "IMMUTABLE_VERSION" <<<"$OUT" && [ ! -s "$T/stub/gh_output" ]; then ok "forged layer title -> IMMUTABLE_VERSION (exit 3)"
+else ko "forged layer title (rc=$RC)" "$OUT"; fi
 
 echo "push-oci-package selftest: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

@@ -50,7 +50,8 @@ set -euo pipefail
 #                                   layers differently); the PUBLISHED digest is the
 #                                   one reported, so it is what gets signed (exit 0)
 #     - different files          -> IMMUTABLE_VERSION refusal: bump the version (exit 3)
-#     - registry error           -> cannot tell, refuse (exit 4)
+#     - registry error           -> cannot tell, refuse (exit 4); also when the
+#                                   published manifest cannot be read
 #   On success it prints `DIGEST=<digest>` and, under GitHub Actions, writes
 #   `digest=<digest>` to $GITHUB_OUTPUT so the workflow can sign exactly that digest.
 
@@ -170,9 +171,14 @@ oras push --oci-layout "$LAYOUT:$VERSION" "${LAYERS[@]}" "${ANNOTATIONS[@]}" --d
 LOCAL_DIGEST="$(oras resolve --oci-layout "$LAYOUT:$VERSION")"
 [[ "$LOCAL_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || die "could not resolve the locally built bundle ($LOCAL_DIGEST)"
 
-# The published files, as "<title> <layer digest>" lines (encoding-independent).
+# The published files as ONE canonical JSON line: the sorted [title, layer digest]
+# pairs (encoding-independent). JSON, not "title digest" text lines, so no title can
+# forge another entry; fails (non-zero) when the manifest cannot be read or has no
+# layers, so two unreadable manifests can never compare equal.
 layer_set() { # layer_set <oras manifest fetch args...>
-  oras manifest fetch "$@" | jq -r '[.layers[] | "\(.annotations["org.opencontainers.image.title"]) \(.digest)"] | sort | .[]'
+  local manifest
+  manifest="$(oras manifest fetch "$@")" || return 1
+  jq -ce '[.layers[] | [.annotations["org.opencontainers.image.title"], .digest]] | sort | select(length > 0)' <<<"$manifest"
 }
 
 # 2) What does the registry hold under this version?
@@ -203,11 +209,14 @@ elif [ "$PUBLISHED" = "$LOCAL_DIGEST" ]; then
   echo "identical bytes already published: $REF at $PUBLISHED (nothing pushed)"
   report "$PUBLISHED"
   exit 0
-elif [ "$(layer_set "$REF")" = "$(layer_set --oci-layout "$LAYOUT:$VERSION")" ]; then
-  echo "identical files already published: $REF at $PUBLISHED (manifest encoded differently; nothing pushed)"
-  report "$PUBLISHED"
-  exit 0
 else
+  REMOTE_SET="$(layer_set "$REF")" || { echo "Error: cannot determine what $REF holds: its manifest could not be read" >&2; exit 4; }
+  LOCAL_SET="$(layer_set --oci-layout "$LAYOUT:$VERSION")" || die "could not read the locally built bundle's manifest"
+  if [ "$REMOTE_SET" = "$LOCAL_SET" ]; then
+    echo "identical files already published: $REF at $PUBLISHED (manifest encoded differently; nothing pushed)"
+    report "$PUBLISHED"
+    exit 0
+  fi
   echo "IMMUTABLE_VERSION: $REF is already published at $PUBLISHED; this content is $LOCAL_DIGEST. Bump the version." >&2
   exit 3
 fi

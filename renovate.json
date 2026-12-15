@@ -4,6 +4,10 @@
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "dependencyDashboard": true,
   "dependencyDashboardApproval": true,
+  "vulnerabilityAlerts": {
+    "description": "Renovate's vulnerability-alert defaults set dependencyDashboardApproval: false (security PRs open immediately). Notify-only means approval first for these too; they are still listed on the Dependency Dashboard.",
+    "dependencyDashboardApproval": true
+  },
   "enabledManagers": ["docker-compose", "dockerfile", "github-actions"],
   "packageRules": [
     {
