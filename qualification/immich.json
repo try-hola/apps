@@ -1,0 +1,195 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "immich",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": true,
+  "limitations": [
+    {
+      "id": "contract-rollup",
+      "severity": "informational",
+      "issues": [
+        "https://github.com/try-hola/hola/issues/466"
+      ],
+      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "postgres:immich-postgres"
+    ],
+    "hazards": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H7"
+    ],
+    "metadata": "partial",
+    "notes": "Bundled Postgres is the VectorChord image upstream pins per immich-server release (lockstep, recorded below and Renovate-disabled). Forward-only (H1); upstream floors and waypoints (H2) have no manifest field yet (hola#284 Phase 0); the Postgres major is fixed at 14 by upstream (H3); the pgvecto.rs→VectorChord swap (H4) is behind this bundle. The upgrade block marks v3 breaking and recommends — not requires — a backup (H7). apps#45 names Immich the highest-priority annotation target.",
+    "issues": [
+      "https://github.com/try-hola/apps/issues/45",
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [
+      "immich-postgres"
+    ],
+    "hookedServices": [
+      "immich-postgres"
+    ],
+    "gaps": []
+  },
+  "lockstep": [
+    {
+      "primary": "ghcr.io/immich-app/immich-server:v3.4.1",
+      "companion": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
+      "source": "https://raw.githubusercontent.com/immich-app/immich/v3.4.1/docker/docker-compose.yml"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "upload-persists",
+      "title": "An uploaded photo survives a container restart and a host reboot",
+      "area": "persistence",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "ml-search",
+      "title": "Smart search finds an uploaded photo once machine learning has processed it",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "db-dump-restore",
+      "title": "The Postgres pre-backup hook writes a dump, and restoring it returns the library",
+      "area": "backup-restore",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "sso-login",
+      "title": "Signing in with Hola SSO (native OIDC) lands in Immich as the same user",
+      "area": "auth",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record, and a configured Hola SSO provider"
+    },
+    {
+      "id": "upgrade",
+      "title": "Promote from the previous published bundle with a library in place; the server migrates and the library remains",
+      "area": "upgrade",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "postgres-lockstep",
+      "title": "The VectorChord Postgres image is the one upstream pins for this immich-server release",
+      "area": "upgrade",
+      "status": "pass",
+      "date": "2026-12-15",
+      "evidence": [
+        "https://raw.githubusercontent.com/immich-app/immich/v3.4.1/docker/docker-compose.yml",
+        "bin/validate-qualification.mjs lockstep check (CI)"
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "2.1.4",
+      "bundleDigest": null,
+      "bundleDigestReason": "bundle manifest not resolved: bundle 2.1.4 is not published yet (catalog.json publishes 2.1.3); CI publishes it on merge",
+      "platform": {
+        "release": null,
+        "reason": "registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon"
+      },
+      "command": "node bin/check-registry.mjs --record 2026-12-15",
+      "harnessRef": "try-hola/apps (working tree)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "bundle 2.1.4 is not published yet (catalog.json publishes 2.1.3); CI publishes it on merge"
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "5 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all images publish linux/amd64 and linux/arm64",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        }
+      }
+    }
+  ]
+}

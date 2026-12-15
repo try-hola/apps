@@ -1,0 +1,131 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "hangar",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": false,
+  "limitations": [
+    {
+      "id": "contract-rollup",
+      "severity": "informational",
+      "issues": [
+        "https://github.com/try-hola/hola/issues/466"
+      ],
+      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "sqlite:hangar"
+    ],
+    "hazards": [
+      "H1"
+    ],
+    "metadata": "partial",
+    "notes": "SQLite at /data/hangar.db; pre-1.0 upstream, expect breaking minors (H1). The upgrade block recommends a backup and links release notes but does not mark any version breaking. The apps#45 audit item for this app is still open.",
+    "issues": [
+      "https://github.com/try-hola/apps/issues/45",
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": [
+      "hangar: SQLite has no pre-backup hook; it is captured as a file-level copy of the app data, which is crash-consistent, not transaction-consistent."
+    ]
+  },
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "1.4.10",
+      "bundleDigest": "sha256:1f87c56279e78148418ea4c5f2088f1d85d9cc36f9265285dc510556907d18f1",
+      "platform": {
+        "release": null,
+        "reason": "registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon"
+      },
+      "command": "node bin/check-registry.mjs --record 2026-12-15",
+      "harnessRef": "try-hola/apps (working tree)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "pass",
+          "reason": "bundle ghcr.io/try-hola/hangar:1.4.10 and 1 image(s) resolved anonymously",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "1 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all images publish linux/amd64 and linux/arm64",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        }
+      }
+    }
+  ]
+}

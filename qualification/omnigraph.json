@@ -1,0 +1,177 @@
+{
+  "$schema": "../schemas/qualification.schema.json",
+  "app": "omnigraph",
+  "criteriaVersion": 1,
+  "level": "community",
+  "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "flagship": true,
+  "limitations": [
+    {
+      "id": "amd64-only",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The upstream image is published for linux/amd64 only; it does not run on arm64 hosts."
+    },
+    {
+      "id": "private-ingress-unverified",
+      "severity": "informational",
+      "issues": [],
+      "summary": "The private-ingress (tailnet) demo depends on readiness task 14, real-tailnet validation, which has not happened; until it does, only the public ingress path is claimed."
+    }
+  ],
+  "upgradeAudit": {
+    "datastores": [
+      "lance:omnigraph"
+    ],
+    "hazards": [
+      "H1",
+      "H6"
+    ],
+    "metadata": "partial",
+    "notes": "Lance storage; pre-1.0 upstream, and the CLI must match the server major/minor (README), so a server bump changes what clients can talk to it (H6). The upgrade block recommends a backup and links releases; nothing is marked breaking. Not yet in apps#45.",
+    "issues": [
+      "https://github.com/try-hola/apps/issues/45",
+      "https://github.com/try-hola/hola/issues/284"
+    ]
+  },
+  "backupCoverage": {
+    "accepts": true,
+    "databaseServices": [],
+    "hookedServices": [],
+    "gaps": []
+  },
+  "scenarios": [
+    {
+      "id": "graph-persists",
+      "title": "An applied graph and its data survive a container restart",
+      "area": "persistence",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "backup-restore",
+      "title": "A backup restores the cluster and its graphs",
+      "area": "backup-restore",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "admin-token",
+      "title": "The generated admin token authenticates as hola-admin, and a request without it is refused",
+      "area": "auth",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record, and a configured Hola SSO provider"
+    },
+    {
+      "id": "upgrade",
+      "title": "Promote from the previous published bundle keeps the graphs; the matching CLI version connects",
+      "area": "upgrade",
+      "status": "not-run",
+      "date": "2026-12-15",
+      "reason": "needs a disposable host with Hola installed (bin/vm-catalog-test on Proxmox); no VM, Docker daemon or tailnet was available to the session that wrote this record"
+    },
+    {
+      "id": "private-ingress",
+      "title": "The private-ingress demo: an agent reaches the MCP endpoint over a tailnet only",
+      "area": "ingress",
+      "status": "blocked",
+      "date": "2026-12-15",
+      "reason": "needs readiness task 14 (real-tailnet validation), which has not happened",
+      "dependsOn": "14"
+    }
+  ],
+  "runs": [
+    {
+      "id": "2026-12-15-registry",
+      "date": "2026-12-15",
+      "bundleVersion": "0.1.0",
+      "bundleDigest": "sha256:9ff967f9318410f7a27d9f4f83a877cfa6f282038bd79e2c55a6513bcaca0f52",
+      "platform": {
+        "release": null,
+        "reason": "registry check: no Hola host involved"
+      },
+      "os": null,
+      "arch": null,
+      "environment": {
+        "kind": "registry-api",
+        "description": "devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon"
+      },
+      "command": "node bin/check-registry.mjs --record 2026-12-15",
+      "harnessRef": "try-hola/apps (working tree)",
+      "cases": {
+        "anonymous-pull": {
+          "status": "pass",
+          "reason": "bundle ghcr.io/try-hola/omnigraph:0.1.0 and 1 image(s) resolved anonymously",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "1 image(s) pinned tag@sha256",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "install": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "ingress": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "auth": {
+          "status": "not-applicable",
+          "reason": "auth mode \"none\" with no fallback: the app keeps its own login and Hola SSO is not involved"
+        },
+        "initialization": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "persistence-restart": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "upgrade": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "uninstall-reinstall": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "backup": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "restore": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability, so there is nothing to consent to"
+        },
+        "resources": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "all images publish linux/amd64; without linux/arm64: docker.io/modernrelay/omnigraph-server:v0.16.0",
+          "evidence": [
+            "registry-api 2026-12-15"
+          ]
+        },
+        "documentation": {
+          "status": "not-run",
+          "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        }
+      }
+    }
+  ]
+}

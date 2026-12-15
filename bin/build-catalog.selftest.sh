@@ -7,7 +7,9 @@
 # Proves: a floor-free build emits no gatedVersions; a floored version is
 # listed ONLY under gatedVersions; the previous floor-free stable is carried
 # forward in versions[] so older hosts keep an installable version; the
-# result is stable across regenerations; a malformed floor fails the build.
+# result is stable across regenerations; a malformed floor fails the build;
+# the qualification summary never publishes a level the current bundle has not
+# earned (try-hola/hola spec 017).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -66,5 +68,51 @@ if build; then fail "malformed floor was accepted"; fi
 write_app 1.3.0
 printf '{"name":"demo","version":"1.3.0","title":"Demo","minHolaVersion":12}\n' > "$WORK/src/demo/src/manifest.json"
 if build; then fail "non-string floor was accepted"; fi
+
+# 7. Qualification (try-hola/hola spec 017): no record, no key.
+write_app 1.3.0
+rm -f "$WORK/catalog.json"
+build || fail "build without a qualification record failed"
+[ "$(q '.apps[0] | has("qualification")')" = 'false' ] || fail "a qualification key without a record"
+
+# A record: one registry run, and a qualifying VM run for 1.3.0.
+mkdir -p "$WORK/qualification"
+cases='{"anonymous-pull":{"status":"pass"},"image-pins":{"status":"pass"},"install":{"status":"pass"},"ingress":{"status":"pass"},"auth":{"status":"not-applicable","reason":"none"},"initialization":{"status":"pass"},"persistence-restart":{"status":"pass"},"upgrade":{"status":"pass"},"uninstall-reinstall":{"status":"pass"},"backup":{"status":"pass"},"restore":{"status":"pass"},"privileges":{"status":"not-applicable","reason":"none"},"resources":{"status":"pass"},"architecture":{"status":"pass"},"documentation":{"status":"pass"}}'
+write_record() { # write_record <level>
+  jq -n --arg level "$1" --argjson cases "$cases" '{
+    app: "demo", criteriaVersion: 1, level: $level, levelReason: "test", flagship: false,
+    limitations: [{ id: "x", summary: "Something degrades", severity: "degraded", issues: ["https://github.com/try-hola/apps/issues/1"] }],
+    runs: [
+      { id: "vm", date: "2026-12-01", bundleVersion: "1.3.0", bundleDigest: ("sha256:" + ("a" * 64)),
+        platform: { release: "0.12.0" }, os: "debian-13", arch: "amd64",
+        environment: { kind: "vm", description: "VM" }, cases: $cases },
+      { id: "reg", date: "2026-12-01", bundleVersion: "1.3.0", bundleDigest: null,
+        platform: { release: null }, os: null, arch: null,
+        environment: { kind: "registry-api", description: "registry" },
+        cases: ($cases | with_entries(.value = { status: "not-run", reason: "no host" })) }
+    ] }' > "$WORK/qualification/demo.json"
+}
+
+# 8. A community record: the latest run (the later of a same-day tie) and the evidence link.
+write_record community
+CATALOG_EVIDENCE_BASE=https://example.test/q build || fail "build with a community record failed"
+[ "$(q '.apps[0].qualification | [.level, .assessedBy, .assessedVersion, .platform, .evidenceUrl, has("declaredLevel")]')" \
+  = '["community","registry-api","1.3.0",null,"https://example.test/q/demo.json",false]' ] \
+  || fail "community summary: $(q '.apps[0].qualification')"
+[ "$(q '.apps[0].qualification.limitations')" = '[{"summary":"Something degrades","severity":"degraded","issues":["https://github.com/try-hola/apps/issues/1"]}]' ] \
+  || fail "limitations: $(q '.apps[0].qualification.limitations')"
+
+# 9. Verified, qualified at the current version: the qualifying run is the evidence.
+write_record verified
+build || fail "build with a verified record failed"
+[ "$(q '.apps[0].qualification | [.level, .assessedBy, .platform, has("invalidated")]')" = '["verified","vm","0.12.0",false]' ] \
+  || fail "verified summary: $(q '.apps[0].qualification')"
+
+# 10. A new bundle version invalidates Verified until it is qualified again.
+write_app 1.4.0
+build || fail "build after a bump failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .invalidated]')" \
+  = '["community","verified","Verified at 1.3.0; bundle 1.4.0 has not been qualified"]' ] \
+  || fail "invalidation: $(q '.apps[0].qualification')"
 
 echo "build-catalog selftest: OK"
