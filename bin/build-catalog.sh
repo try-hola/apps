@@ -188,6 +188,12 @@ for pkg_dir in src/*/; do
 
   oci_repo="ghcr.io/$ORG/$name"
 
+  # A present but non-string floor (e.g. a bare number) is a declared
+  # requirement this builder cannot read: fail, never list it as floor-free
+  # (enforcing hosts would refuse it, older hosts would install it).
+  floor_type="$(jq -r '.minHolaVersion | type' "$manifest")"
+  [ "$floor_type" = "null" ] || [ "$floor_type" = "string" ] \
+    || die "$name_dir: minHolaVersion in src/manifest.json is a $floor_type, not a version string (expected [v]major.minor.patch[-prerelease])"
   floor="$(jq -r 'if (.minHolaVersion | type) == "string" then .minHolaVersion else "" end' "$manifest")"
   if [ -n "$floor" ]; then
     [[ "$floor" =~ $FLOOR_RE ]] \

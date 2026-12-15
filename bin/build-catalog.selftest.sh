@@ -62,4 +62,9 @@ build || fail "second floored build failed"
 write_app 1.3.0 'next'
 if build; then fail "malformed floor was accepted"; fi
 
+# 6. A non-string floor (a bare number) fails too — never listed as floor-free.
+write_app 1.3.0
+printf '{"name":"demo","version":"1.3.0","title":"Demo","minHolaVersion":12}\n' > "$WORK/src/demo/src/manifest.json"
+if build; then fail "non-string floor was accepted"; fi
+
 echo "build-catalog selftest: OK"
