@@ -1,6 +1,6 @@
 {
   "name": "open-webui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "Open WebUI",
   "description": "Self-hosted AI chat UI for any OpenAI-compatible API, with an optional bundled CPU-only Ollama for local models",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/open-webui.svg",
@@ -22,20 +22,12 @@
       "description": "Signs Open WebUI sessions and tokens. Generated for you; changing it later signs everyone out."
     },
     {
-      "key": "ENABLE_OLLAMA_API",
-      "value": "true",
-      "isSecret": false,
-      "type": "boolean",
-      "label": "Use the bundled Ollama",
-      "description": "Connect Open WebUI to the bundled CPU-only Ollama (the Bundled Ollama option below). Turn off when you leave that option off, so Open WebUI stops trying to reach an Ollama that is not running. Once an admin saves Admin Panel > Settings > Connections, the saved value wins over this one."
-    },
-    {
       "key": "OPENAI_API_BASE_URL",
       "value": "https://api.openai.com/v1",
       "isSecret": false,
       "type": "url",
       "label": "OpenAI-compatible API URL",
-      "description": "Base URL of an OpenAI-compatible API (OpenAI, OpenRouter, a LiteLLM or vLLM server). Only used when an API key is set. Once an admin saves Admin Panel > Settings > Connections, the saved value wins over this one."
+      "description": "Base URL of an OpenAI-compatible API (OpenAI, OpenRouter, a LiteLLM or vLLM server). Only used when an API key is set. Read on the first start only; after that, change it in Admin Panel > Settings > Connections."
     },
     {
       "key": "OPENAI_API_KEY",
@@ -43,7 +35,7 @@
       "isSecret": true,
       "required": false,
       "label": "OpenAI-compatible API key",
-      "description": "Leave blank to use only the bundled Ollama. Once an admin saves Admin Panel > Settings > Connections, the saved value wins over this one."
+      "description": "Leave blank to use only the bundled Ollama. Read on the first start only; after that, change it in Admin Panel > Settings > Connections."
     },
     {
       "key": "OLLAMA_KEEP_ALIVE",
@@ -75,7 +67,7 @@
     {
       "key": "ollama",
       "label": "Bundled Ollama (local models)",
-      "description": "Also run a CPU-only Ollama server so you can download and chat with local models. Adds a ~3.5 GB image, and each model takes several GB of disk and RAM. Leave off if you only use an OpenAI-compatible API. Chosen at install; it cannot be switched on later without reinstalling."
+      "description": "Also run a CPU-only Ollama server so you can download and chat with local models. Adds a ~3.5 GB image, and each model takes several GB of disk and RAM. Leave off if you only use an OpenAI-compatible API. A Hola server with try-hola/hola#702 lets you change this after install (then flip Admin Panel > Settings > Connections > Ollama to match); on older servers it is fixed at install and changing it means reinstalling."
     }
   ],
   "auth": {

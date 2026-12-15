@@ -3,8 +3,7 @@
 [Open WebUI](https://openwebui.com) ([source](https://github.com/open-webui/open-webui)) —
 a self-hosted chat interface for large language models — packaged for Hola to talk
 to any OpenAI-compatible API you bring, with an **optional**, **CPU-only**
-[Ollama](https://ollama.com) you can enable at install to run models on the host
-itself.
+[Ollama](https://ollama.com) you can enable to run models on the host itself.
 
 > **Untested on a host.** This bundle was written and checked against upstream's
 > source and the registries; it has not yet been installed on a real Hola host.
@@ -63,29 +62,47 @@ backup. Delete models you no longer use (Admin Panel → Settings → Models).
 | Variable | Default | Notes |
 | --- | --- | --- |
 | `WEBUI_SECRET_KEY` | generated | Signs sessions. Set by the wizard; changing it signs everyone out. |
-| `ENABLE_OLLAMA_API` | `true` | Turn off when you leave **Bundled Ollama** off, so Open WebUI stops trying to reach it. |
 | `OPENAI_API_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible endpoint. |
 | `OPENAI_API_KEY` | blank (optional) | Leave blank to use only Ollama. |
 | `OLLAMA_KEEP_ALIVE` | `5m` | Advanced. |
 
-The connection settings (`ENABLE_OLLAMA_API`, `OPENAI_API_*`) are Open WebUI
-"persistent config": the environment value applies until an admin saves the
-Connections page in the Admin Panel, after which the saved value wins and editing
-the env var does nothing. Manage connections in the UI after the first start.
+The connection settings (`OPENAI_API_*`, and the Ollama switch below) are Open
+WebUI persistent config. Open WebUI v0.14 copies the environment values into its
+database on the **first start** (keys it does not have yet) and reads the database
+from then on, so editing these variables later does nothing. Manage connections in
+Admin Panel → Settings → Connections after the first start.
 
 ### "Open WebUI only" vs "with bundled Ollama"
 
-You choose at install. The manifest declares one optional Compose profile, `ollama`
-(try-hola/hola#162): the install wizard shows it as a **Bundled Ollama (local
-models)** checkbox, off by default, and the CLI takes
-`hola install open-webui --profile ollama`. Left off, only the `open-webui`
-container runs and Ollama's ~3.5 GB image is never pulled; set
-`ENABLE_OLLAMA_API=false` too, so Open WebUI does not keep trying to reach it.
+The manifest declares one optional Compose profile, `ollama` (try-hola/hola#162):
+the install wizard shows it as a **Bundled Ollama (local models)** checkbox, off by
+default, and the CLI takes `hola install open-webui --profile ollama`. Left off,
+only the `open-webui` container runs and Ollama's ~3.5 GB image is never pulled.
 
-The choice is fixed for the life of the deployment: Hola has no way to enable a
-profile on an existing install, so adding Ollama later means installing again (back
-up and restore your data). On a Hola older than the profile support the checkbox
-does not appear and Ollama never starts.
+Open WebUI's Ollama connection follows the checkbox on the first start: the
+compose file sets `ENABLE_OLLAMA_API` from `HOLA_PROFILE_OLLAMA`, which Hola
+(try-hola/hola#702) sets to `true` or `false` for every profile the manifest
+declares. The URL (`http://ollama:11434`) is configured either way. A Hola without
+#702 does not set the variable, so the connection starts **off** even with the
+checkbox ticked; switch it on as below.
+
+**Changing it after install.** A Hola server with try-hola/hola#702 lets you turn
+the profile on or off on an existing install; it re-runs Compose with the new
+profile set. Open WebUI does **not** pick the
+change up by itself, because it only reads `ENABLE_OLLAMA_API` on its first start.
+Afterwards, as an admin, open **Admin Panel → Settings → Connections** and set the
+**Ollama** switch to match:
+
+- profile turned **on**: switch Ollama on, then pull a model;
+- profile turned **off**: switch Ollama off, otherwise Open WebUI keeps trying to
+  reach `http://ollama:11434`. Models already pulled live in
+  `${HOLA_APP_DATA}/ollama` and stay in every backup; delete them (Admin Panel →
+  Settings → Models) before turning the profile off if you want the space back.
+
+On an older Hola the choice is fixed for the life of the deployment: adding Ollama
+later means installing again (back up and restore your data; the restored
+database keeps its old Ollama switch, so set it as above). On a Hola older than
+the profile support (#162) the checkbox does not appear and Ollama never starts.
 
 ## Sign-in (native OIDC, Hola SSO)
 
@@ -128,8 +145,9 @@ bumping either image; Ollama keeps its models across versions.
 
 ## Known limitations
 
-- Bundled Ollama is an install-time choice and cannot be switched on or off later
-  without reinstalling.
+- Switching Bundled Ollama on or off after install needs a Hola server with
+  try-hola/hola#702 (older ones need a reinstall), and Open WebUI's Ollama switch
+  in Admin Panel → Settings → Connections must then be flipped by hand to match.
 - Models (with Ollama enabled) are included in every backup.
 - First start needs outbound access to Hugging Face for the embedding/speech models.
 - CPU-only inference is slow for anything above a few billion parameters.
