@@ -1,0 +1,31 @@
+name: App request
+description: Suggest an app for the official catalog.
+labels: ["new-app"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: App name and homepage
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it belongs in the catalog
+      description: What it does for a home lab, and roughly how many people use it.
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What you know about packaging it
+      description: |
+        Official image and registry, whether it supports OIDC/LDAP sign-in, the data it
+        stores, and any privileged or host access it needs. See
+        docs/contributing/manifest-reference.md.
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to contribute the bundle myself (see CONTRIBUTING.md).
