@@ -64,6 +64,8 @@ Per-app metadata the Hola server reads at deploy time. Key fields:
 | `backup` | no | Per-app pre/post-backup hooks for transaction-consistent snapshots (e.g. `pg_dump`). See [Backup hooks](#backup-hooks-backup). |
 | `push` | no | Directories the app accepts bulk data into via `hola app data push`. See [Push targets](#push-targets-push). |
 | `multiInstance` | no | `true` lets the app be installed more than once on a host without `--allow-multiple` (each copy still needs its own `--name`/subdomain). Default is single-instance. Only for apps whose copies share nothing host-wide — e.g. Calibre-Web, one copy per library. |
+| `minHolaVersion` | no | The oldest Hola release that can run **this version** of the bundle (a semver floor, e.g. `0.12.0`). Declare it only when this version depends on a *required-class* manifest feature that older Hola would silently ignore (see [Platform floors](#platform-floors-minholaversion)). Never declare it for an optional feature. |
+| `ingress.largeUploads` | no | `true` routes this app's host through Hola's dedicated upload lane, which allows a request (including its body) up to one hour instead of the platform-wide 60 s. For apps whose users upload large files over the web (Immich, Paperless-ngx). Degradable: a Hola without the lane ignores it. |
 
 **`ingress.service` matters for multi-service apps.** Hola attaches exactly one
 service to its routing network and injects auth env into it. If you omit
@@ -435,6 +437,34 @@ The short version of how that gets published:
   what an unpinned pull resolves to.
 
 Full flow, retention rules and the `CATALOG_PRERELEASES` modes: [`docs/release-channels.md`](./docs/release-channels.md).
+
+### Platform floors (`minHolaVersion`)
+
+A bundle version can declare the oldest Hola that can run it (`minHolaVersion` in its
+`manifest.json`). Hola releases that enforce the floor refuse to install, update to or promote a
+version whose floor is newer than the running Hola, and `latest` resolves to the newest version
+the host can run.
+
+Older Hola releases cannot be taught a new key, though: they silently ignore `minHolaVersion`. So
+`bin/build-catalog.sh` keeps floor-declaring versions out of the array those releases read:
+
+- `versions[]` lists only versions **without** a floor. When the current version declares one,
+  the newest floor-free stable from the previous `catalog.json` is carried forward here, so an old
+  host keeps seeing (and installing) the last version it can run.
+- `gatedVersions[]` lists the floor-declaring versions, each with its `minHolaVersion`. Only Hola
+  releases that enforce floors read this array.
+
+**Which features need a floor.** Declare `minHolaVersion` only when this version uses a
+*required-class* feature that was introduced after floors became enforceable, because a host
+that ignores it would run the app wrongly or insecurely:
+
+| Class | Manifest blocks | Floor? |
+| --- | --- | --- |
+| Required | `auth` modes, `consumes`, `provides` / `accepts` contracts, `security`, `restore`, compose behaviour that relies on a platform token (e.g. `${HOLA_APP_HOST}` in `defaultEnv`) | Yes, when the feature is newer than the enforcement release |
+| Optional (degradable) | `push`, `profiles`, `multiInstance`, `ingress.largeUploads` | Never: an older Hola that ignores them still runs the app correctly |
+
+`bin/validate-manifest.mjs` checks the floor is a valid version and warns when a required-class
+feature listed in its `REQUIRED_FEATURES_SINCE` table is used without a sufficient floor.
 
 ## Keeping upstream images current (Renovate)
 

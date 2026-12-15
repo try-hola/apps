@@ -1,12 +1,13 @@
 {
   "name": "paperless-ngx",
-  "version": "3.0.3",
+  "version": "3.0.4",
   "title": "Paperless-ngx",
   "description": "Self-hosted document management system: scan, index, and archive your documents",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/paperless-ngx.svg",
   "ingress": {
     "service": "webserver",
-    "port": 8000
+    "port": 8000,
+    "largeUploads": true
   },
   "defaultEnv": [
     {

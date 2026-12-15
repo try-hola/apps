@@ -132,6 +132,14 @@ Bundle 3.0.0 moves Paperless-ngx from 2.20.15 to the v3 line. Upstream's guide:
 - **Unchanged here:** the forward-auth / trusted-header login, the data/media/
   consume/export paths, Redis 7.4 and Postgres 18.
 
+## Large uploads
+
+The manifest declares `ingress.largeUploads: true`. On a Hola host whose stack
+has the large-upload lane (try-hola/hola spec 015), this app's host gets a
+one-hour request window instead of the platform's 60 s, so slow uploads finish.
+On any other host the app installs and runs normally, with the 60 s window.
+Hola adds no upload size limit either way; the app's own limit applies.
+
 ## Deploy
 
 Once a Hola server is running, deploy this package with the CLI:

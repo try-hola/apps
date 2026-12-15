@@ -117,6 +117,14 @@ falls back to its own email/password login with a fully editable settings UI. To
 wire OIDC by hand in that case, see the upstream
 [OAuth docs](https://docs.immich.app/administration/oauth/).
 
+## Large uploads
+
+The manifest declares `ingress.largeUploads: true`. On a Hola host whose stack
+has the large-upload lane (try-hola/hola spec 015), this app's host gets a
+one-hour request window instead of the platform's 60 s, so slow uploads finish.
+On any other host the app installs and runs normally, with the 60 s window.
+Hola adds no upload size limit either way; the app's own limit applies.
+
 ## Deploy
 
 Once a Hola server is running, deploy this package with the CLI:

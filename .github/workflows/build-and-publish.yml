@@ -290,6 +290,15 @@ jobs:
       - name: Validate catalog.json
         run: node bin/validate-catalog.mjs
 
+      # Platform-floor gating in the generator (try-hola/hola spec 015): a
+      # floored version must reach only gatedVersions[], and the last floor-free
+      # stable must be carried forward for older hosts. Hermetic (no registry).
+      - name: Self-test the catalog generator
+        run: bash bin/build-catalog.selftest.sh
+
+      - name: Self-test the floor rules in the validators
+        run: bash bin/validators.selftest.sh
+
   # Verify package structure on PRs (loose-layer contract).
   verify-packages:
     needs: detect-changes
