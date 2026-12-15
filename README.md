@@ -51,6 +51,8 @@ cases and how to record a run: [docs/qualification.md](docs/qualification.md).
 - [Release and upstream-update policy](docs/contributing/release-policy.md): bundle versions,
   Renovate, lockstep pins, and what a bump does to qualification.
 - [`examples/hello-hola/`](examples/hello-hola/): a complete sample bundle that CI validates.
+- Security reports: [SECURITY.md](SECURITY.md) · Getting help: [SUPPORT.md](SUPPORT.md) ·
+  Conduct: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
 
 ## Layout
 

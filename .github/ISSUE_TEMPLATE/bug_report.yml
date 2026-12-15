@@ -1,0 +1,36 @@
+name: App problem
+description: A catalog app fails to install, start, upgrade, sign in, or back up.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not paste passwords, tokens or keys. The support
+        bundle from `hola doctor --export` is redacted, but check it before you attach it.
+  - type: input
+    id: app
+    attributes:
+      label: App id
+      description: The catalog id, e.g. `uptime-kuma`.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Bundle version and Hola version
+      description: "`hola show <deploymentId>` prints the bundle version; `hola --version` prints the CLI version."
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Output of `hola logs <deploymentId>`, or the job error `hola install` printed.
+      render: shell
