@@ -1,6 +1,6 @@
 {
   "name": "hangar",
-  "version": "1.4.10",
+  "version": "1.5.0",
   "title": "Hangar",
   "description": "Self-hosted fleet control plane — aggregate your git repos across providers, score each against a best-practice policy, and remediate hygiene drift via pull requests",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/hangar.svg",
@@ -13,10 +13,19 @@
       "key": "HANGAR_SECRET_KEY",
       "value": "",
       "isSecret": true,
-      "description": "Fernet key that signs your OIDC login session AND encrypts provider credentials (GitHub App private key, tokens) at rest. Required — in SSO (OIDC) mode Hangar is fail-closed and refuses to start without it. Generate one with: python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'",
-      "label": "Session & Encryption Key",
+      "description": "Fernet key that encrypts provider credentials (GitHub App private key, webhook secrets, tokens) at rest. Required. Generated at install; keep it, or Hangar cannot read the credentials it stored. Generate one by hand with: python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'",
+      "label": "Encryption Key",
       "required": true,
       "generate": { "kind": "fernet" }
+    },
+    {
+      "key": "HANGAR_SESSION_SECRET",
+      "value": "",
+      "isSecret": true,
+      "description": "Signs the Hangar login session. Hangar requires it in SSO (OIDC) mode, separate from the encryption key, so rotating one never rotates the other. Generated at install, and on upgrade for existing installs; changing it signs everyone out.",
+      "label": "Session Signing Secret",
+      "required": true,
+      "generate": { "kind": "hex", "length": 32 }
     },
     {
       "key": "HANGAR_GITHUB_APP_PUBLIC",
@@ -45,10 +54,17 @@
         "clientId": "HANGAR_OIDC_CLIENT_ID",
         "clientSecret": "HANGAR_OIDC_CLIENT_SECRET",
         "redirectUri": "HANGAR_OIDC_REDIRECT_URL"
+      },
+      "roleClaim": {
+        "claim": "hangar_role",
+        "adminGroup": "hola-admins",
+        "adminValue": "admin",
+        "memberValue": "user"
       }
     }
   },
   "upgrade": {
+    "breaking": true,
     "preUpgradeBackup": "recommended",
     "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases"
   },
