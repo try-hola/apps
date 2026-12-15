@@ -1,6 +1,6 @@
 {
   "name": "uptime-kuma",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "title": "Uptime Kuma",
   "description": "Self-hosted uptime monitoring and status pages",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/uptime-kuma.svg",
@@ -30,5 +30,5 @@
     "upgradeNotesUrl": "https://github.com/louislam/uptime-kuma/wiki/Migration-From-v1-To-v2",
     "preUpgradeBackup": "required"
   },
-  "accepts": ["backup@1"]
+  "accepts": ["backup@1", "auth@1"]
 }

@@ -1,6 +1,6 @@
 {
   "name": "mealie",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "title": "Mealie",
   "description": "Self-hosted recipe manager and meal planner",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/mealie.svg",
@@ -85,5 +85,5 @@
     "preUpgradeBackup": "required",
     "upgradeNotesUrl": "https://github.com/pgautoupgrade/docker-pgautoupgrade"
   },
-  "accepts": ["backup@1", "restore@1"]
+  "accepts": ["backup@1", "restore@1", "auth@1"]
 }

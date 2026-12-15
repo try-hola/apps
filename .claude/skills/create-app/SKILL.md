@@ -279,9 +279,16 @@ or `src/homepage/src/manifest.json` for `forward-auth`).
   `host`, `port`, `bindDn`, `bindPassword`, `baseDn` (all required — the
   block is dropped entirely if any is missing).
 - **`none`** — no SSO integration (app handles its own users, or SSO isn't
-  supported/desired). This is also what you get by omitting `auth` entirely.
+  supported/desired). Express it by **omitting `auth` entirely** — the server
+  reads an absent block as `none`. An `auth` block with `mode: "none"` and no
+  `fallback` is a CI error: it provisions nothing, yet the block would make the
+  app look like an `auth@1` participant (or, without `accepts`, trip the
+  server's undeclared-block warning).
 - Any mode can add a sibling `"fallback": "forward-auth"` to *also* gate the
   app behind a proxy login in front of its native auth — rarely needed.
+
+Every `auth` block must be paired with `"auth@1"` in `accepts` (§7) — a block
+without the declaration is a CI error.
 
 ## 7. `upgrade` / `backup` blocks and capability contracts
 
@@ -294,6 +301,9 @@ All optional and documented in full in `README.md` — condensed here:
   because that is the only way Hola can tell a genuinely-covered app from one
   nobody ever considered. Omit it and the dashboard reports the app as
   **uncovered**. Declaring a `backup` block *without* `accepts` is a CI error.
+  The same rule covers every contract block: an `auth` block needs
+  `"auth@1"`, a `push` block `"push@1"`, a `restore` block `"restore@1"` —
+  e.g. `"accepts": ["backup@1", "auth@1"]` for a typical SSO app.
 - **`provides`** — the contracts this app *performs for others*. Only a backup
   engine declares this (`["backup@1"]`), and it is almost certainly not the app
   you are packaging. It causes Hola to inject a read-only mount of **every**

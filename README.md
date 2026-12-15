@@ -248,8 +248,9 @@ CI (`bin/validate-manifest.mjs`) enforces the parts a schema can't:
 
 | | Rule |
 | --- | --- |
-| **error** | A `backup` block with no `backup@1` in `accepts[]` — the app filled in *how* and never said *whether*. |
+| **error** | A contract block (`backup`, `auth`, `push`, `restore`) with no matching ref (`backup@1`, `auth@1`, `push@1`, `restore@1`) in `accepts[]` — the app filled in *how* and never said *whether*. |
 | **error** | `accepts` naming `auth@1`/`push@1` without the matching block, which declares participation the app can't deliver. |
+| **error** | `accepts` naming `auth@1` with `auth.mode: "none"` and no `fallback` — Hola provisions no SSO for that, so it isn't participation. Omit the `auth` block instead; the server reads an absent block as `none`. |
 | **error** | `provides` naming a contract the platform provides, or either field naming a contract that doesn't exist. |
 | **error** | `accepts` naming an `implicit` contract (`container-logs@1`) — there is no acceptor side to opt into. |
 | **warn** | The app runs a database server and accepts nothing — it will show up as *uncovered*. |
@@ -263,7 +264,12 @@ make, but it shouldn't be made by accident.
 Two rules do most of the work:
 
 - **Acceptance is declared, never inferred from the block.** The typed block
-  (`backup`) says *how* an app participates; `accepts` says *whether* it does. An app
+  (`backup`, `auth`, `push`, `restore`) says *how* an app participates;
+  `accepts` says *whether* it does. That holds for every contract: an app with an
+  `auth` block declares `accepts: ["auth@1"]`, and one with `push` targets
+  declares `accepts: ["push@1"]`, because Hola's contract rollup counts
+  participants from `accepts` alone and warns about a block that lacks it
+  ([try-hola/hola#466](https://github.com/try-hola/hola/issues/466)). An app
   that needs no hooks at all — SQLite, flat-file — **still declares
   `accepts: ["backup@1"]`**, with no `backup` block. Without the declaration Hola
   cannot tell a genuinely-covered app from one nobody ever considered, and the

@@ -14,14 +14,6 @@
       ],
       "summary": "After a host reboot the Postiz backend can stay dead (it starts before Redis resolves) and every /api call returns 502 until the container is restarted.",
       "mitigation": "Restart the app from the dashboard after a host reboot. Hola spec 014 adds a boot-time heal for unhealthy apps; it has not been verified on a real host."
-    },
-    {
-      "id": "contract-rollup",
-      "severity": "informational",
-      "issues": [
-        "https://github.com/try-hola/hola/issues/466"
-      ],
-      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
     }
   ],
   "upgradeAudit": {

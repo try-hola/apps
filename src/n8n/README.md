@@ -16,7 +16,7 @@ advertises the correct scheme.
 
 ## Auth
 
-`none`: n8n's OIDC/SAML SSO is an Enterprise feature, and its **webhook endpoints
+None — the manifest declares no `auth` block, so Hola provisions no SSO: n8n's OIDC/SAML SSO is an Enterprise feature, and its **webhook endpoints
 must stay publicly reachable** (a forward-auth gate would break inbound webhooks —
 n8n's core purpose). n8n has its own built-in user management; create the owner
 account on first load.

@@ -31,6 +31,24 @@ if manifest_ok '. + {minHolaVersion: "next"}'; then fail "malformed floor accept
 if manifest_ok '. + {minHolaVersion: "0.12"}'; then fail "two-part floor accepted"; fi
 if manifest_ok '.ingress += {largeUploads: "yes"}'; then fail "non-boolean largeUploads accepted"; fi
 
+# Capability contracts (ADR 0004 §2, try-hola/hola#466): acceptance is declared,
+# never derived from the block — for auth@1 and push@1 exactly as for backup@1.
+# The base manifest carries a forward-auth block AND accepts auth@1.
+push_block='[{id: "data", label: "Data", path: "data"}]'
+manifest_ok '.' || fail "auth block declared together with auth@1 rejected"
+if manifest_ok '.accepts -= ["auth@1"]'; then fail "auth block without auth@1 in accepts accepted"; fi
+if manifest_ok 'del(.auth)'; then fail "auth@1 accepted without an auth block"; fi
+manifest_ok 'del(.auth) | .accepts -= ["auth@1"]' || fail "app with neither an auth block nor auth@1 rejected"
+manifest_ok ".push = $push_block | .accepts += [\"push@1\"]" || fail "push block declared together with push@1 rejected"
+if manifest_ok ".push = $push_block"; then fail "push block without push@1 in accepts accepted"; fi
+if manifest_ok '.accepts += ["push@1"]'; then fail "push@1 accepted without a push block"; fi
+if manifest_ok '.backup = {} | .accepts -= ["backup@1"]'; then fail "backup block without backup@1 in accepts accepted"; fi
+# auth.mode "none" without a fallback provisions nothing: it is neither a reason
+# to accept auth@1 nor a block to keep without it — the app omits the block.
+if manifest_ok '.auth = {mode: "none"}'; then fail "auth@1 accepted for auth.mode none without a fallback"; fi
+if manifest_ok '.auth = {mode: "none"} | .accepts -= ["auth@1"]'; then fail "auth.mode none block without auth@1 accepted"; fi
+manifest_ok '.auth = {mode: "none", fallback: "forward-auth"}' || fail "auth@1 with mode none behind a forward-auth fallback rejected"
+
 # Compose profiles (try-hola/hola#162): the manifest's `profiles` and the
 # services' `profiles:` in compose.yaml must agree. A minimal two-service app.
 mkdir -p "$WORK/prof"

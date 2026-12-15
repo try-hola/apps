@@ -1,6 +1,6 @@
 {
   "name": "webtop",
-  "version": "1.1.5",
+  "version": "1.1.6",
   "title": "Ubuntu Webtop",
   "description": "Ubuntu desktop environment in your browser",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/webtop.svg",
@@ -60,6 +60,6 @@
       }
     ]
   },
-  "accepts": ["backup@1"],
+  "accepts": ["backup@1", "auth@1"],
   "multiInstance": true
 }

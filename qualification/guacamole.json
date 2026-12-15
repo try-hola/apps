@@ -5,16 +5,7 @@
   "level": "community",
   "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
   "flagship": false,
-  "limitations": [
-    {
-      "id": "contract-rollup",
-      "severity": "informational",
-      "issues": [
-        "https://github.com/try-hola/hola/issues/466"
-      ],
-      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
-    }
-  ],
+  "limitations": [],
   "upgradeAudit": {
     "datastores": [
       "postgres:postgres"

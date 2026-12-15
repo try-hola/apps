@@ -148,8 +148,8 @@ what is known not to work.
   "levelReason": "Why this level, in a sentence or two.",
   "flagship": true,                       // true exactly for the eight flagship apps
   "limitations": [
-    { "id": "contract-rollup", "summary": "What the operator will notice.", "severity": "informational",
-      "issues": ["https://github.com/try-hola/hola/issues/466"], "mitigation": "optional" }
+    { "id": "url-default-placeholder", "summary": "What the operator will notice.", "severity": "informational",
+      "issues": ["https://github.com/try-hola/apps/issues/84"], "mitigation": "optional" }
   ],
   "upgradeAudit": {                       // hazard taxonomy H1–H8: try-hola/hola#284
     "datastores": ["postgres:immich-postgres"], "hazards": ["H1", "H3"],
