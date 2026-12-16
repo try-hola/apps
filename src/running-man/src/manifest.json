@@ -1,6 +1,6 @@
 {
   "name": "running-man",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "title": "Running Man",
   "description": "Provision and manage pools of self-hosted GitHub Actions runners",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/running-man.svg",
@@ -49,7 +49,7 @@
   "auth": {
     "mode": "forward-auth"
   },
-  "accepts": ["backup@1"],
+  "accepts": ["backup@1", "auth@1"],
   "security": {
     "elevated": [
       {

@@ -17,14 +17,6 @@
       "severity": "informational",
       "issues": [],
       "summary": "ghcr.io/get2knowio/running-man is published for linux/amd64 only; the app does not run on arm64 hosts."
-    },
-    {
-      "id": "contract-rollup",
-      "severity": "informational",
-      "issues": [
-        "https://github.com/try-hola/hola/issues/466"
-      ],
-      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
     }
   ],
   "upgradeAudit": {

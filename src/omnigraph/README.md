@@ -155,7 +155,7 @@ Host header Traefik forwards.
 
 ## Auth
 
-`none`, meaning Hola puts no SSO gate in front. The server enforces its own bearer auth on every
+None — the manifest declares no `auth` block, so Hola puts no SSO gate in front. The server enforces its own bearer auth on every
 route except `/healthz`, `/readyz` and `/openapi.json`, and it won't start without a credential
 source. There is no web page to sign in to, and the CLI, SDK and MCP clients can't complete a
 browser SSO login, so a forward-auth gate would block them and protect nothing extra.

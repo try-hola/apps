@@ -95,7 +95,7 @@ rejects uptime-kuma '.backupCoverage.accepts = false' 'accepts backup@1' 'backup
 rejects immich '.lockstep[0].companion |= sub("bcf6"; "0000")' 'must run with' 'a compose whose companion image left the lockstep pin'
 rejects immich 'del(.lockstep)' 'must pin the' 'an immich record without its lockstep pin'
 rejects uptime-kuma '.upgradeAudit.metadata = "partial" | .upgradeAudit.notes = "" | .upgradeAudit.issues = []' 'needs notes or issues' 'a partial upgrade audit with nothing explaining it'
-rejects uptime-kuma '.limitations += [.limitations[0]]' 'is used twice' 'a repeated limitation id'
+rejects uptime-kuma '.limitations = [{id: "dup", summary: "A repeated limitation.", severity: "informational", issues: ["https://github.com/try-hola/apps/issues/84"]}] | .limitations += [.limitations[0]]' 'is used twice' 'a repeated limitation id'
 rejects uptime-kuma '.app = "other"' 'does not match its file name' 'a record named for another app'
 
 # --- Renovate ---------------------------------------------------------------

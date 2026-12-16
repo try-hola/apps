@@ -21,5 +21,6 @@
   },
   "auth": {
     "mode": "forward-auth"
-  }
+  },
+  "accepts": ["auth@1"]
 }

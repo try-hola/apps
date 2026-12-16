@@ -15,14 +15,6 @@
       ],
       "summary": "CPU and memory graphs are blank: container-logs@1 does not allow /containers/{id}/stats, and Dozzle logs a warning per container every 30 seconds. Logs, grouping and streaming work.",
       "mitigation": "Ignore the stats warnings in Dozzle's own log; the decision to widen the grant is open in hola#547."
-    },
-    {
-      "id": "contract-rollup",
-      "severity": "informational",
-      "issues": [
-        "https://github.com/try-hola/hola/issues/466"
-      ],
-      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
     }
   ],
   "upgradeAudit": {

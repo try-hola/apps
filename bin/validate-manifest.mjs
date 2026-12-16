@@ -234,26 +234,34 @@ function checkBackupHooks(app, manifest, manifestPath, issues) {
  * an acceptor's details live in, and whether acceptance means anything without it.
  */
 const CONTRACTS = {
-  // Acceptance IS the auth block: `accepts: ["auth@1"]` with no mode declared
-  // asks Hola to provision nothing, and a manifest carrying an `auth` block is
-  // unambiguously participating. auth@1 and push@1 are pre-existing integrations
-  // that ADR 0004 §8 re-labelled as contracts without changing their behavior,
-  // so their blocks stay self-declaring and the catalog needs no churn.
-  'auth@1': { block: 'auth', blockRequired: true, appProvided: false, impliedByBlock: true },
+  // auth@1 and push@1 are pre-existing integrations that ADR 0004 §8 re-labelled
+  // as contracts. Their blocks are required (`accepts: ["auth@1"]` with no mode
+  // declared asks Hola to provision nothing), but they are NOT self-declaring:
+  // the server builds contract participation from `accepts` alone and warns on
+  // a block without its declaration (try-hola/hola#466), so every contract here
+  // follows the one rule of ADR 0004 §2 — acceptance is declared, never derived
+  // from the block.
+  //
+  // `auth.mode: "none"` with no `fallback` provisions nothing, which is not
+  // participation; such an app omits the `auth` block instead (the server reads
+  // an absent block as `none`), so it is neither warned about nor listed as an
+  // auth@1 acceptor. See checkContracts.
+  'auth@1': { block: 'auth', blockRequired: true, appProvided: false },
   // backup@1 is the one where the block can't carry the fact. `blockRequired` is
   // deliberately false: a hook-free app (SQLite, flat-file) accepting backup@1
   // with no block is the positive claim "safe to copy as it sits", which has to
   // be distinguishable from an app nobody considered. That third state is why
   // acceptance must be declared here and can't be derived (ADR 0004 §2).
-  'backup@1': { block: 'backup', blockRequired: false, appProvided: true, impliedByBlock: false },
-  // Same as auth: the declared targets are the participation.
-  'push@1': { block: 'push', blockRequired: true, appProvided: false, impliedByBlock: true },
+  'backup@1': { block: 'backup', blockRequired: false, appProvided: true },
+  // Same as auth: the declared targets are HOW the app participates, and
+  // accepts[] still says WHETHER it does.
+  'push@1': { block: 'push', blockRequired: true, appProvided: false },
   // The one contract with no acceptor side at all (ADR 0004 §11): a log
   // collector reads from underneath every app via the platform-injected Docker
   // façade, so there is nothing for a subject to opt into or implement. The
   // server drops an `accepts` naming it with a warning; here it is an error, so
   // a manifest saying something meaningless fails CI rather than deploying.
-  'container-logs@1': { block: null, blockRequired: false, appProvided: true, impliedByBlock: false, acceptable: false },
+  'container-logs@1': { block: null, blockRequired: false, appProvided: true, acceptable: false },
   // The acceptor side (`accepts: ["restore@1"]` + the top-level `restore` block)
   // is exactly Hola spec 007 (restore-on-install) and is untouched by the note
   // below — an app that only accepts being restored declares nothing new.
@@ -272,8 +280,18 @@ const CONTRACTS = {
   // said so) — see try-hola/hola specs/008-restore-provider/contracts/manifest.md
   // §0 for the provider-side shape, and §3 for why this flag and the schema's
   // `appProvidedContractRef` enum must change together (FR-058).
-  'restore@1': { block: 'restore', blockRequired: false, appProvided: true, impliedByBlock: false },
+  'restore@1': { block: 'restore', blockRequired: false, appProvided: true },
 };
+
+/**
+ * An `auth` block that asks Hola for no SSO at all: mode "none" without a
+ * forward-auth fallback. Mirrors the early return in try-hola/hola
+ * RealDeploymentService.provisionAuth, which provisions nothing for it — the
+ * same as for an absent block.
+ */
+function authProvisionsNothing(auth) {
+  return auth?.mode === 'none' && auth?.fallback !== 'forward-auth';
+}
 
 /** Manifest fields that take a bare string or an array of them. */
 function refList(raw) {
@@ -402,6 +420,15 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
     }
   }
 
+  // An auth block that provisions nothing. The server skips provisioning for
+  // mode "none" unless a forward-auth fallback gates the app, so accepting
+  // auth@1 there would list the app as an SSO participant it isn't.
+  if (accepts.includes('auth@1') && authProvisionsNothing(manifest?.auth)) {
+    issues.push(
+      `${app}/accepts: "auth@1" with auth.mode "none" and no fallback declares participation the app can't deliver — Hola provisions no SSO for it. Remove both the auth block and "auth@1".`
+    );
+  }
+
   for (const ref of provides) {
     const def = CONTRACTS[ref];
     if (!def) {
@@ -417,16 +444,21 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
     }
   }
 
-  // A typed block without the declaration, for the contracts where the block
-  // can't stand in for it. Reported rather than repaired: inferring acceptance
-  // from the block is exactly the derivation ADR 0004 §2 rejects, and opting an
-  // app into a contract on its author's behalf is the opposite of what the
-  // declaration is for.
+  // A typed block without the declaration — for every contract with a block,
+  // auth@1 and push@1 included. Reported rather than repaired: inferring
+  // acceptance from the block is exactly the derivation ADR 0004 §2 rejects, and
+  // opting an app into a contract on its author's behalf is the opposite of what
+  // the declaration is for. The server keys its own warning on the block's
+  // presence alone (findUndeclaredAcceptorBlocks in try-hola/hola), whatever the
+  // block says, so this does too.
   for (const [ref, def] of Object.entries(CONTRACTS)) {
-    if (def.impliedByBlock || !def.block) continue;
+    if (!def.block) continue;
     if (manifest?.[def.block] !== undefined && !accepts.includes(ref)) {
+      const hint = ref === 'auth@1' && authProvisionsNothing(manifest.auth)
+        ? ' — auth.mode "none" with no fallback provisions nothing, so remove the auth block instead'
+        : ' — the block says HOW the app participates, accepts[] says WHETHER it does';
       issues.push(
-        `${app}/accepts: a "${def.block}" block is declared but "${ref}" is missing from accepts[] — the block says HOW the app participates, accepts[] says WHETHER it does`
+        `${app}/accepts: a "${def.block}" block is declared but "${ref}" is missing from accepts[]${hint}`
       );
     }
   }

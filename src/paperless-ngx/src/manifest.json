@@ -1,6 +1,6 @@
 {
   "name": "paperless-ngx",
-  "version": "3.0.4",
+  "version": "3.0.5",
   "title": "Paperless-ngx",
   "description": "Self-hosted document management system: scan, index, and archive your documents",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/paperless-ngx.svg",
@@ -101,5 +101,5 @@
     "preUpgradeBackup": "required",
     "upgradeNotesUrl": "https://docs.paperless-ngx.com/migration-v3/"
   },
-  "accepts": ["backup@1", "restore@1"]
+  "accepts": ["backup@1", "restore@1", "auth@1"]
 }

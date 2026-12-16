@@ -11,14 +11,6 @@
       "severity": "informational",
       "issues": [],
       "summary": "The bundled Gitea Actions runner runs in a privileged Docker-in-Docker sidecar. Install asks you to approve the privilege; anything that runs in that engine is not isolated from the host the way an ordinary app container is."
-    },
-    {
-      "id": "contract-rollup",
-      "severity": "informational",
-      "issues": [
-        "https://github.com/try-hola/hola/issues/466"
-      ],
-      "summary": "The manifest declares SSO through its auth block but does not list auth@1 in accepts. The server reports contract participation from accepts only, so the dashboard may not show this app as taking part in auth@1 until the catalog and server agree (hola#466)."
     }
   ],
   "upgradeAudit": {

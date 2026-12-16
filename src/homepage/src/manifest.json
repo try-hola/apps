@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "title": "Homepage",
   "description": "A highly customizable application dashboard / start page",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/homepage.svg",
@@ -26,7 +26,7 @@
   "auth": {
     "mode": "forward-auth"
   },
-  "accepts": ["backup@1"],
+  "accepts": ["backup@1", "auth@1"],
   "upgrade": {
     "breaking": false,
     "upgradeNotesUrl": "https://github.com/gethomepage/homepage/releases/tag/v2.0.0",
