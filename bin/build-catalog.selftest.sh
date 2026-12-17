@@ -231,4 +231,20 @@ build || fail "build with an unnamed platform release failed"
 [ "$(q '.apps[0].qualification | [.level, .declaredLevel]')" = '["community","verified"]' ] \
   || fail "a run on an unnamed release published Verified: $(q '.apps[0].qualification')"
 
+# 16. A bundle declaring `mcp` (try-hola/hola spec 002) is gated by its floor like any
+#     other floored release: it is listed ONLY under gatedVersions, never in versions[],
+#     so a host that cannot read the block is never offered it.
+write_app 1.5.0 0.11.0
+jq '. + {accepts: ["mcp@1"], defaultEnv: [{key: "APP_MCP_TOKEN", value: "", isSecret: true}],
+        mcp: [{id: "default", transport: "streamable-http", service: "demo", port: 3000, path: "/mcp/",
+               auth: {mode: "bearer", secretEnv: "APP_MCP_TOKEN"}}]}' "$WORK/src/demo/src/manifest.json" > "$WORK/m.json" \
+  && mv "$WORK/m.json" "$WORK/src/demo/src/manifest.json"
+build || fail "build of an mcp-declaring bundle failed"
+[ "$(q '[.apps[0].gatedVersions[] | select(.version == "1.5.0") | .minHolaVersion]')" = '["0.11.0"]' ] \
+  || fail "mcp bundle not gated by its floor: $(q '.apps[0].gatedVersions')"
+[ "$(q '[.apps[0].versions[] | select(.version == "1.5.0")] | length')" = '0' ] \
+  || fail "mcp bundle listed in versions[]: $(q '.apps[0].versions')"
+# The index never carries a bundle's `mcp` block: it is read from the bundle, not the catalog.
+[ "$(q '[.. | objects | select(has("mcp"))] | length')" = '0' ] || fail "catalog.json carries an mcp block"
+
 echo "build-catalog selftest: OK"

@@ -88,6 +88,76 @@ if profile_ok '.'; then fail "always-on long-form dependency on a profiled servi
 write_compose $'    depends_on:\n      sidecar:\n        condition: service_started\n        required: false'
 profile_ok '.' || fail "required: false dependency on a profiled service rejected"
 
+# MCP endpoints (try-hola/hola spec 002, slice 02): the schema checks the shape;
+# these are the rules it cannot express, mirroring coerceManifestMcp and
+# resolveMcpEndpoints. A minimal single-service app with a token and a bank.
+mkdir -p "$WORK/mcp"
+mbase="$WORK/mcp-base.json"
+jq '. + {
+  ingress: {service: "web", port: 8080},
+  minHolaVersion: "0.11.0",
+  defaultEnv: [
+    {key: "APP_MCP_TOKEN", value: "", isSecret: true, generate: {kind: "hex", length: 32}},
+    {key: "APP_BANK", value: "default", isSecret: false, type: "string"}
+  ],
+  mcp: [{id: "default", transport: "streamable-http", service: "web", port: 3000, path: "/mcp/{bank}/",
+         params: {bank: {env: "APP_BANK"}}, auth: {mode: "bearer", secretEnv: "APP_MCP_TOKEN"}}]
+} | .accepts += ["mcp@1"]' "$base" > "$mbase"
+write_mcp_compose() { printf 'services:\n  web:\n    image: example/web:1.0.0\n%s\n' "${1:-    expose: [\"8080\"]}" > "$WORK/mcp/compose.yaml"; }
+mcp_ok() { # mcp_ok <jq filter>
+  jq "$1" "$mbase" > "$WORK/mcp/manifest.json"
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/mcp/manifest.json" >/dev/null 2>&1
+}
+
+write_mcp_compose
+mcp_ok '.' || fail "valid mcp block rejected"
+mcp_ok '.mcp[0].auth = {mode: "none"}' || fail "mcp auth none rejected"
+mcp_ok '.minHolaVersion = "0.12.0"' || fail "mcp with a higher floor rejected"
+if mcp_ok '.accepts -= ["mcp@1"]'; then fail "mcp block without mcp@1 in accepts accepted"; fi
+if mcp_ok 'del(.mcp)'; then fail "mcp@1 accepted without an mcp block"; fi
+if mcp_ok '.provides = ["mcp@1"]'; then fail "provides mcp@1 accepted (the platform provides it)"; fi
+if mcp_ok '.mcp = .mcp[0]'; then fail "a singular mcp object accepted"; fi
+if mcp_ok '.mcp = []'; then fail "an empty mcp list accepted"; fi
+if mcp_ok '.mcp += [.mcp[0]]'; then fail "a duplicate mcp endpoint id accepted"; fi
+if mcp_ok '.mcp[0].url = "http://x/"'; then fail "a url key on an mcp endpoint accepted"; fi
+if mcp_ok '.mcp[0].transport = "sse"'; then fail "a non-streamable-http transport accepted"; fi
+if mcp_ok '.mcp[0].path = "/mcp/%2e%2e/"'; then fail "an escaped path accepted"; fi
+if mcp_ok '.mcp[0].path = "/mcp/../x"'; then fail "a traversal path accepted"; fi
+if mcp_ok '.mcp[0].path = "/mcp?x=1"'; then fail "a path with a query accepted"; fi
+if mcp_ok '.mcp[0].path = "/mcp/{other}/"'; then fail "a placeholder without a param accepted"; fi
+if mcp_ok '.mcp[0].path = "/mcp/"'; then fail "a param without a placeholder accepted"; fi
+if mcp_ok '.mcp[0].params.bank.env = "APP_MCP_TOKEN"'; then fail "a param bound to a secret accepted"; fi
+if mcp_ok '.mcp[0].params.bank.env = "NOT_THERE"'; then fail "a param bound to an unknown env key accepted"; fi
+if mcp_ok '.defaultEnv[1].value = "a/b"'; then fail "a param default that is not path-safe accepted"; fi
+if mcp_ok '.mcp[0].auth.secretEnv = "APP_BANK"'; then fail "a bearer secret that is not isSecret accepted"; fi
+if mcp_ok '.mcp[0].auth.secretEnv = "NOT_THERE"'; then fail "a bearer secret naming no env key accepted"; fi
+if mcp_ok '.mcp[0].service = "other"'; then fail "an mcp service not in compose accepted"; fi
+if mcp_ok '.mcp[0].port = 0'; then fail "port 0 accepted"; fi
+if mcp_ok 'del(.minHolaVersion)'; then fail "mcp without a floor accepted"; fi
+if mcp_ok '.minHolaVersion = "0.10.0"'; then fail "mcp below the first honouring release accepted"; fi
+write_mcp_compose $'    deploy:\n      replicas: 2'
+if mcp_ok '.'; then fail "a multi-replica mcp service accepted"; fi
+write_mcp_compose $'    deploy:\n      replicas: 1'
+mcp_ok '.' || fail "a single-replica mcp service rejected"
+write_mcp_compose '    scale: 3'
+if mcp_ok '.'; then fail "a scaled mcp service accepted"; fi
+write_mcp_compose '    network_mode: host'
+if mcp_ok '.'; then fail "a network_mode mcp service accepted"; fi
+write_mcp_compose $'    networks:\n      - other'
+if mcp_ok '.'; then fail "an mcp service off the default network accepted"; fi
+write_mcp_compose $'    networks:\n      - default\n      - other'
+mcp_ok '.' || fail "an mcp service on the default network among others rejected"
+
+# Held guard (try-hola/hola spec 002): this change is held until the Hola release that
+# honours mcp@1, so no shipped bundle may declare `mcp` yet. Slice 06 (the first bundles)
+# removes this guard in the same change that adds one.
+for m in "$REPO_ROOT"/src/*/src/manifest.json "$REPO_ROOT"/examples/*/src/manifest.json; do
+  [ -f "$m" ] || continue
+  if jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$m" >/dev/null; then
+    fail "$m declares mcp or mcp@1 before the Hola release that honours it"
+  fi
+done
+
 catalog_ok() { # catalog_ok <json>
   printf '%s\n' "$1" > "$WORK/catalog.json"
   node "$SCRIPT_DIR/validate-catalog.mjs" "$WORK/catalog.json" >/dev/null 2>&1
