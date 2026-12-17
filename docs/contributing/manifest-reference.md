@@ -122,6 +122,26 @@ The acceptor side of `restore@1`, per backup participation: how a restored copy 
 Directories the app accepts bulk data into with `hola app data push` (an ebook library, a
 media tree). Omit unless the app has one.
 
+### `mcp`
+
+> **Not shipped yet.** No Hola release reads this block today, and this repository holds it
+> until the Hola release that honours `mcp@1` (try-hola/hola spec 002). No bundle may declare
+> it before then; CI fails one that does.
+
+Internal MCP endpoints the app offers to the platform's aggregate endpoint. An array of
+1 to 8 entries (a single object is not accepted); each names a compose `service`, a `port`, a
+canonical `path` and an `auth` mode (`none`, or `bearer` with `secretEnv` naming an
+`isSecret` `defaultEnv` entry). A `{name}` segment of `path` is filled from a non-secret
+`defaultEnv` entry named in `params` (at most two). `transport` is `streamable-http`. There is
+no URL, host, network, alias, header or policy key. Requires `mcp@1` in `accepts` (and
+`provides` may not name it) and a `minHolaVersion` floor at or above the first release that
+honours it.
+
+Declaring exposes nothing: the operator enables MCP per deployment and consents to each
+endpoint, and Hola reaches the service over the app's own network. The service must be a
+single container (no `deploy.replicas` or `scale` above 1), have no `network_mode`, and be on
+the default network.
+
 ### `profiles`
 
 Optional Compose profiles the operator can enable at install, each gating a heavy,

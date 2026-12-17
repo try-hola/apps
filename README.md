@@ -243,6 +243,7 @@ one line of manifest, and everything else is injected.
 | `backup@1` | app | declared | brokered | read-only mount of every app's data |
 | `push@1` | platform | declared | brokered | — |
 | `container-logs@1` | app | **implicit** | provisioned | a redacting, read-only Docker API façade |
+| `mcp@1` | platform | declared | provisioned | — (consent per endpoint; **not shipped**: held until the Hola release that honours it) |
 
 CI (`bin/validate-manifest.mjs`) enforces the parts a schema can't:
 
@@ -257,6 +258,7 @@ CI (`bin/validate-manifest.mjs`) enforces the parts a schema can't:
 | **warn** | The app runs a database server, accepts `backup@1`, and declares no hooks — the snapshot will copy live database files. |
 | **warn** | A database service no participation's `preHook` names — that one database is copied live while the rest of the app is quiesced. |
 | **error** | A plural `backup` participation with a missing, empty or duplicate `id`. |
+| **error** | An `mcp` endpoint that breaks a rule the schema cannot express: a duplicate `id`, a `{placeholder}` without a `params` entry (or the reverse), a `secretEnv` that is not an `isSecret` `defaultEnv` entry, a param bound to a secret, a service that is missing, scaled, off the default network or on `network_mode`, or a `minHolaVersion` below the first release that honours `mcp@1`. Held: no bundle may declare `mcp` until that release. |
 
 Warnings don't fail the build; whether an app is backed up is the author's call to
 make, but it shouldn't be made by accident.

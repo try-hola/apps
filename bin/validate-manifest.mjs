@@ -281,6 +281,11 @@ const CONTRACTS = {
   // §0 for the provider-side shape, and §3 for why this flag and the schema's
   // `appProvidedContractRef` enum must change together (FR-058).
   'restore@1': { block: 'restore', blockRequired: false, appProvided: true },
+  // MCP aggregation (try-hola/hola spec 002): provided by the platform, never by
+  // an app. The `mcp` block names the internal endpoints; accepts[] says whether
+  // the app offers them at all, and declaring exposes nothing (the operator
+  // enables and consents per deployment). Both halves are required.
+  'mcp@1': { block: 'mcp', blockRequired: true, appProvided: false },
 };
 
 /**
@@ -731,6 +736,14 @@ const HOLA_VERSION_RE = /^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 //   { path: ['auth', 'someNewMode'], since: '0.13.0' },
 const REQUIRED_FEATURES_SINCE = [];
 
+// The first Hola release that honours `mcp@1` (try-hola/hola spec 002, slice 02).
+// A bundle declaring `mcp` needs a floor at least this high or an older host
+// would run it with its endpoints unread. An ERROR, not a warning (unlike the
+// table above): a host that cannot read the block cannot offer the endpoint,
+// and nothing about the bundle tells the operator why. Set this to the release
+// that ships slice 02 before the first bundle declares `mcp`.
+const MCP_MIN_HOLA_VERSION = '0.11.0';
+
 /** Semver precedence (prerelease below its release), like compareVersions in hola. */
 function compareHolaVersions(a, b) {
   const parse = (v) => {
@@ -764,6 +777,125 @@ function hasPath(obj, path) {
     cur = cur[key];
   }
   return cur !== undefined;
+}
+
+// --- MCP endpoints (try-hola/hola spec 002; contracts/mcp-manifest-block.md) ---
+//
+// Mirrors coerceManifestMcp / resolveMcpEndpoints in try-hola/hola
+// packages/server/src/services/core/manifest-mcp.ts: the server DROPS an entry
+// that breaks one of these rules (and finalize marks a compose problem
+// `invalid`, which is never consentable); here each is an error, so a bundle
+// that would register nothing fails CI instead. The schema already enforces
+// every shape; these are the rules it cannot express.
+
+const MCP_PARAM_VALUE_RE = /^[A-Za-z0-9_~-][A-Za-z0-9._~-]{0,63}$/;
+
+function mcpPlaceholders(path) {
+  return [...String(path).matchAll(/\{([a-z][a-z0-9]{0,15})\}/g)].map((m) => m[1]);
+}
+
+/** The compose facts the server judges an endpoint's service by, read line by line. */
+function mcpComposeFacts(lines) {
+  const facts = { scaled: false, networkMode: false, onDefault: true };
+  const scalar = (key) => {
+    const l = lines.find((x) => new RegExp(`^ {4}${key}:`).test(x));
+    return l === undefined ? undefined : unquote(l.replace(new RegExp(`^ {4}${key}:`), '').replace(/\s+#.*$/, ''));
+  };
+  const count = (v) => {
+    if (v === undefined || v === '') return false;
+    return !(/^\d+$/.test(v) && Number(v) <= 1);
+  };
+  facts.scaled = count(scalar('scale'));
+  const deploy = nestedUnder(lines, 'deploy');
+  const replicas = deploy?.nested.map((l) => l.match(/^\s+replicas:\s*(.*?)\s*(#.*)?$/)).find(Boolean);
+  if (replicas && count(unquote(replicas[1]))) facts.scaled = true;
+  facts.networkMode = scalar('network_mode') !== undefined;
+  const networks = nestedUnder(lines, 'networks');
+  if (networks) {
+    const names = networks.inline.startsWith('[')
+      ? networks.inline.replace(/^\[|\]$/g, '').split(',').map(unquote)
+      : networks.nested
+          .filter((l) => indentOf(l) === 6)
+          .map((l) => unquote(l.trim().replace(/^-\s*/, '').replace(/:.*$/, '')));
+    facts.onDefault = names.includes('default');
+  }
+  return facts;
+}
+
+function checkMcp(app, manifest, manifestPath, issues) {
+  const block = manifest?.mcp;
+  if (block === undefined) return;
+  if (!Array.isArray(block)) return; // a non-array is an ajv failure already
+
+  const env = new Map(
+    (Array.isArray(manifest.defaultEnv) ? manifest.defaultEnv : []).filter((e) => e && typeof e.key === 'string').map((e) => [e.key, e])
+  );
+  const seen = new Set();
+  let blocks;
+  let composeRead = false;
+
+  for (const [i, ep] of block.entries()) {
+    if (!ep || typeof ep !== 'object') continue; // ajv reports the shape
+    const at = `${app}/mcp[${i}]`;
+
+    if (typeof ep.id === 'string') {
+      if (seen.has(ep.id)) issues.push(`${at}.id: duplicate MCP endpoint id "${ep.id}" — Hola keeps the first and drops this one`);
+      seen.add(ep.id);
+    }
+
+    const placeholders = typeof ep.path === 'string' ? mcpPlaceholders(ep.path) : [];
+    const params = ep.params && typeof ep.params === 'object' ? Object.keys(ep.params) : [];
+    for (const name of new Set(placeholders)) {
+      if (!params.includes(name)) issues.push(`${at}.path: placeholder "{${name}}" has no entry in params`);
+    }
+    for (const name of params) {
+      if (!placeholders.includes(name)) issues.push(`${at}.params.${name}: no "{${name}}" placeholder in path`);
+    }
+    if (placeholders.length > 2) issues.push(`${at}.path: ${placeholders.length} placeholders; at most 2 are allowed`);
+
+    for (const name of params) {
+      const key = ep.params[name]?.env;
+      if (typeof key !== 'string') continue;
+      const entry = env.get(key);
+      if (!entry) issues.push(`${at}.params.${name}.env: "${key}" is not a defaultEnv key`);
+      else {
+        if (entry.isSecret === true) issues.push(`${at}.params.${name}.env: "${key}" is a secret; a path value is not a credential and may be logged`);
+        if (typeof entry.value === 'string' && entry.value !== '' && !MCP_PARAM_VALUE_RE.test(entry.value)) {
+          issues.push(`${at}.params.${name}.env: the default value of "${key}" is not a path-safe value (${MCP_PARAM_VALUE_RE})`);
+        }
+      }
+    }
+
+    if (ep.auth?.mode === 'bearer' && typeof ep.auth.secretEnv === 'string') {
+      const entry = env.get(ep.auth.secretEnv);
+      if (!entry) issues.push(`${at}.auth.secretEnv: "${ep.auth.secretEnv}" is not a defaultEnv key`);
+      else if (entry.isSecret !== true) issues.push(`${at}.auth.secretEnv: "${ep.auth.secretEnv}" must be a defaultEnv entry with isSecret: true`);
+    }
+
+    if (typeof ep.service === 'string') {
+      if (!composeRead) {
+        const composeText = readCompose(app, manifestPath, 'mcp', issues);
+        blocks = composeText === undefined ? undefined : composeServiceBlocks(composeText);
+        composeRead = true;
+      }
+      if (blocks === undefined) continue;
+      if (!blocks.has(ep.service)) {
+        issues.push(`${at}.service: "${ep.service}" does not name a service in compose.yaml`);
+        continue;
+      }
+      const facts = mcpComposeFacts(blocks.get(ep.service));
+      if (facts.scaled) issues.push(`${at}.service: "${ep.service}" may run more than one replica; an MCP endpoint is one container`);
+      if (facts.networkMode) issues.push(`${at}.service: "${ep.service}" sets network_mode, so it is not on the app's default network`);
+      if (!facts.onDefault) issues.push(`${at}.service: "${ep.service}" is not on the default network`);
+    }
+  }
+
+  const floor = manifest?.minHolaVersion;
+  if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor)) {
+    issues.push(`${app}/minHolaVersion: declares mcp but no readable floor — set minHolaVersion to at least ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours mcp@1`);
+  } else if (compareHolaVersions(floor, MCP_MIN_HOLA_VERSION) < 0) {
+    issues.push(`${app}/minHolaVersion: "${floor}" is below ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours mcp@1; an older host would run the bundle with its endpoints unread`);
+  }
 }
 
 function checkMinHolaVersion(app, manifest, issues, warnings, sinceTable = REQUIRED_FEATURES_SINCE) {
@@ -816,6 +948,7 @@ function validateManifest(manifestPath) {
   checkPush(app, manifest, manifestPath, issues);
   checkProfiles(app, manifest, manifestPath, issues, warnings);
   checkContracts(app, manifest, manifestPath, issues, warnings);
+  checkMcp(app, manifest, manifestPath, issues);
   checkMinHolaVersion(app, manifest, issues, warnings);
 
   return { issues, warnings };
