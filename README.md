@@ -457,10 +457,11 @@ How Hola uses it (try-hola/hola#162): the wizard sends the ticked keys, the CLI 
 gets the `default` profiles. The server intersects the request with the declared
 keys, stores the result on the deployment and sets `COMPOSE_PROFILES` on every
 Compose command it runs for the app (`up`, `down`, `pull`, `exec`, backup hooks).
-**The choice is made at install and kept for the life of the deployment**: there is
-no way to switch a profile on or off afterwards short of reinstalling, so say so in
-the app's README. A Hola without profile support ignores the block and never starts
-a profiled service, which is why `profiles` never needs a `minHolaVersion`.
+On Hola versions that support [post-install profile changes](https://github.com/try-hola/hola/pull/709),
+operators can change the selection in the deployment's **Profiles** card or with
+`hola profiles <deploymentId> --enable <key>` or `--disable <key>`. Older hosts with install-time
+profile support keep the original selection until reinstall. Hosts that predate profile support
+leave the optional services off, so `profiles` does not require a `minHolaVersion`.
 
 Rules (`bin/validate-manifest.mjs` checks them against `compose.yaml`):
 

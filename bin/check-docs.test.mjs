@@ -12,13 +12,15 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 function copy() {
   const dir = mkdtempSync(join(tmpdir(), 'check-docs-'));
-  for (const p of ['README.md', 'docs', 'schemas', 'src', 'examples']) cpSync(join(ROOT, p), join(dir, p), { recursive: true });
+  for (const p of ['README.md', 'docs', 'schemas', 'src', 'examples'])
+    cpSync(join(ROOT, p), join(dir, p), { recursive: true });
   return dir;
 }
 const edit = (dir, file, fn) => writeFileSync(join(dir, file), fn(readFileSync(join(dir, file), 'utf8')));
 
 test('tableNames strips the emoji and skips the header and rule', () => {
-  const md = '## Available apps\n\n| App | Description |\n| --- | --- |\n| 💰 Actual Budget | x |\n| 🛰️ Remo | y |\n\n## Next\n| Not | this |\n';
+  const md =
+    '## Available apps\n\n| App | Description |\n| --- | --- |\n| 💰 Actual Budget | x |\n| 🛰️ Remo | y |\n\n## Next\n| Not | this |\n';
   assert.deepEqual(tableNames(md, 'Available apps'), ['Actual Budget', 'Remo']);
   assert.equal(tableNames(md, 'Missing'), undefined);
 });

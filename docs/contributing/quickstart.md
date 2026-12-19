@@ -50,8 +50,9 @@ the [manifest reference](manifest-reference.md). At minimum: `name`, `version`, 
 
 Then, as they apply:
 
-- SSO: `auth` (`forward-auth` puts Hola's login in front of the app; `native-oidc` when the
-  app speaks OIDC itself; `none` when it has its own login).
+- SSO: declare `auth` and include `auth@1` in `accepts`. Use `forward-auth` to put Hola's
+  login in front of the app, or `native-oidc` when the app speaks OIDC. For apps with their
+  own login and no SSO, omit `auth`.
 - Data: `accepts: ["backup@1"]` for any app with data worth keeping, and a `backup` block
   with a pre-hook for each database service.
 - Elevated permissions: `security` — each is shown to the operator for consent.
@@ -87,6 +88,8 @@ run on a real Hola host ([qualification](../qualification.md)).
 ## 7. Run every check
 
 ```bash
+npm ci
+npm run format:check
 node bin/validate-manifest.mjs
 node bin/validate-qualification.mjs
 node bin/check-docs.mjs

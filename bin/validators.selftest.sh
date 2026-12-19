@@ -11,7 +11,10 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-fail() { echo "FAIL: $1" >&2; exit 1; }
+fail() {
+  echo "FAIL: $1" >&2
+  exit 1
+}
 
 # A real, valid manifest to perturb: uptime-kuma (with its compose.yaml).
 mkdir -p "$WORK/app"
@@ -20,7 +23,7 @@ base="$REPO_ROOT/src/uptime-kuma/src/manifest.json"
 
 manifest_ok() { # manifest_ok <jq filter>
   jq "$1" "$base" > "$WORK/app/manifest.json"
-  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" > /dev/null 2>&1
 }
 
 manifest_ok '.' || fail "unmodified manifest rejected"
@@ -62,7 +65,7 @@ write_compose() { # write_compose <web body lines> [sidecar body lines]
 }
 profile_ok() { # profile_ok <jq filter>
   jq "$1" "$pbase" > "$WORK/prof/manifest.json"
-  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/prof/manifest.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/prof/manifest.json" > /dev/null 2>&1
 }
 
 write_compose '    expose: ["8080"]'
@@ -106,7 +109,7 @@ jq '. + {
 write_mcp_compose() { printf 'services:\n  web:\n    image: example/web:1.0.0\n%s\n' "${1:-    expose: [\"8080\"]}" > "$WORK/mcp/compose.yaml"; }
 mcp_ok() { # mcp_ok <jq filter>
   jq "$1" "$mbase" > "$WORK/mcp/manifest.json"
-  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/mcp/manifest.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/mcp/manifest.json" > /dev/null 2>&1
 }
 
 write_mcp_compose
@@ -153,14 +156,14 @@ mcp_ok '.' || fail "an mcp service on the default network among others rejected"
 # removes this guard in the same change that adds one.
 for m in "$REPO_ROOT"/src/*/src/manifest.json "$REPO_ROOT"/examples/*/src/manifest.json; do
   [ -f "$m" ] || continue
-  if jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$m" >/dev/null; then
+  if jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$m" > /dev/null; then
     fail "$m declares mcp or mcp@1 before the Hola release that honours it"
   fi
 done
 
 catalog_ok() { # catalog_ok <json>
   printf '%s\n' "$1" > "$WORK/catalog.json"
-  node "$SCRIPT_DIR/validate-catalog.mjs" "$WORK/catalog.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-catalog.mjs" "$WORK/catalog.json" > /dev/null 2>&1
 }
 
 v() { printf '{"version":"%s","channel":"stable","refs":{"oci":"ghcr.io/try-hola/demo:%s"}%s}' "$1" "$1" "${2:+,\"minHolaVersion\":\"$2\"}"; }

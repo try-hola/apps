@@ -66,15 +66,18 @@ REGISTRY_PATH=$2
 REPOSITORY=${3:-}
 MOVING_TAG=${4:-latest}
 
-die() { echo "Error: $1" >&2; exit 1; }
+die() {
+  echo "Error: $1" >&2
+  exit 1
+}
 
 case "$MOVING_TAG" in
   latest | none) ;;
   *) die "unknown moving tag '$MOVING_TAG' (expected 'latest' or 'none')" ;;
 esac
 
-command -v oras >/dev/null 2>&1 || die "ORAS CLI not installed — https://oras.land/docs/installation"
-command -v jq >/dev/null 2>&1 || die "jq is required"
+command -v oras > /dev/null 2>&1 || die "ORAS CLI not installed — https://oras.land/docs/installation"
+command -v jq > /dev/null 2>&1 || die "jq is required"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -101,13 +104,13 @@ GITHUB_ORG=$(echo "$REGISTRY_PATH" | awk -F'/' '{print $2}')
 # the digest is a pure function of the content. An explicit SOURCE_DATE_EPOCH in
 # the environment still wins, for callers that want a fixed value.
 if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
-  CREATED=$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || true)
+  CREATED=$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ 2> /dev/null || true)
 else
   # Needs full history to be accurate — a shallow clone whose HEAD didn't touch
   # these paths falls back to HEAD, then to the epoch.
   CREATED=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ \
-    -- "$SRC_DIR" "$PKG_DIR/package.json" 2>/dev/null || true)
-  [ -n "$CREATED" ] || CREATED=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ 2>/dev/null || true)
+    -- "$SRC_DIR" "$PKG_DIR/package.json" 2> /dev/null || true)
+  [ -n "$CREATED" ] || CREATED=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ 2> /dev/null || true)
 fi
 [ -n "$CREATED" ] || CREATED="1970-01-01T00:00:00Z"
 
@@ -123,7 +126,7 @@ ANNOTATIONS=(
 if [ -n "$REPOSITORY" ] && [ -n "$GITHUB_ORG" ]; then
   ANNOTATIONS+=(--annotation "org.opencontainers.image.source=https://github.com/$GITHUB_ORG/$REPOSITORY")
 fi
-if jq -e '.oci.annotations' "$PKG_DIR/package.json" >/dev/null 2>&1; then
+if jq -e '.oci.annotations' "$PKG_DIR/package.json" > /dev/null 2>&1; then
   while IFS="=" read -r key value; do
     value=${value//\$\{npm_package_version\}/$VERSION}
     ANNOTATIONS+=(--annotation "$key=$value")
@@ -153,7 +156,7 @@ media_type() {
 cd "$SRC_DIR"
 LAYERS=()
 for f in *; do
-  [ -f "$f" ] || continue   # top-level files only (no build contexts — use prebuilt images)
+  [ -f "$f" ] || continue # top-level files only (no build contexts — use prebuilt images)
   LAYERS+=("$f:$(media_type "$f")")
 done
 [ "${#LAYERS[@]}" -gt 0 ] || die "no files to publish in $SRC_DIR"
@@ -167,7 +170,7 @@ LAYOUT="$(mktemp -d)"
 trap 'rm -rf "$LAYOUT"' EXIT
 
 # 1) Build the bundle locally (no network): the exact bytes a push would publish.
-oras push --oci-layout "$LAYOUT:$VERSION" "${LAYERS[@]}" "${ANNOTATIONS[@]}" --disable-path-validation >/dev/null
+oras push --oci-layout "$LAYOUT:$VERSION" "${LAYERS[@]}" "${ANNOTATIONS[@]}" --disable-path-validation > /dev/null
 LOCAL_DIGEST="$(oras resolve --oci-layout "$LAYOUT:$VERSION")"
 [[ "$LOCAL_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || die "could not resolve the locally built bundle ($LOCAL_DIGEST)"
 
@@ -178,7 +181,7 @@ LOCAL_DIGEST="$(oras resolve --oci-layout "$LAYOUT:$VERSION")"
 layer_set() { # layer_set <oras manifest fetch args...>
   local manifest
   manifest="$(oras manifest fetch "$@")" || return 1
-  jq -ce '[.layers[] | [.annotations["org.opencontainers.image.title"], .digest]] | sort | select(length > 0)' <<<"$manifest"
+  jq -ce '[.layers[] | [.annotations["org.opencontainers.image.title"], .digest]] | sort | select(length > 0)' <<< "$manifest"
 }
 
 # 2) What does the registry hold under this version?
@@ -202,7 +205,7 @@ report() { # report <digest>
 }
 
 if [ -z "$PUBLISHED" ]; then
-  oras cp --from-oci-layout "$LAYOUT:$VERSION" "$REF" >/dev/null
+  oras cp --from-oci-layout "$LAYOUT:$VERSION" "$REF" > /dev/null
   DIGEST="$LOCAL_DIGEST"
   echo "Published $REF at $DIGEST"
 elif [ "$PUBLISHED" = "$LOCAL_DIGEST" ]; then
@@ -210,7 +213,10 @@ elif [ "$PUBLISHED" = "$LOCAL_DIGEST" ]; then
   report "$PUBLISHED"
   exit 0
 else
-  REMOTE_SET="$(layer_set "$REF")" || { echo "Error: cannot determine what $REF holds: its manifest could not be read" >&2; exit 4; }
+  REMOTE_SET="$(layer_set "$REF")" || {
+    echo "Error: cannot determine what $REF holds: its manifest could not be read" >&2
+    exit 4
+  }
   LOCAL_SET="$(layer_set --oci-layout "$LAYOUT:$VERSION")" || die "could not read the locally built bundle's manifest"
   if [ "$REMOTE_SET" = "$LOCAL_SET" ]; then
     echo "identical files already published: $REF at $PUBLISHED (manifest encoded differently; nothing pushed)"
@@ -228,7 +234,7 @@ fi
 if [[ "$VERSION" == *-* ]]; then
   echo "Done: $REF (pre-release — :latest left untouched)"
 elif [ "$MOVING_TAG" = "latest" ]; then
-  oras tag "$REF" latest >/dev/null
+  oras tag "$REF" latest > /dev/null
   echo "Done: $REF (+ :latest)"
 else
   echo "Done: $REF (moving-tag=none — :latest left untouched)"

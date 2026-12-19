@@ -94,7 +94,10 @@ async function registryGet(fetchImpl, url, accept, tokens, key, sleep = defaultS
     const token = body.token ?? body.access_token;
     if (!token) return res;
     tokens.set(key, token);
-    res = await withRetry(() => fetchImpl(url, { headers: { Accept: accept, Authorization: `Bearer ${token}` } }), sleep);
+    res = await withRetry(
+      () => fetchImpl(url, { headers: { Accept: accept, Authorization: `Bearer ${token}` } }),
+      sleep,
+    );
   }
   return res;
 }
@@ -113,20 +116,43 @@ export async function resolveRef(ref, { fetchImpl = fetch, tokens = new Map(), s
   try {
     res = await registryGet(fetchImpl, `${base}/manifests/${reference}`, MANIFEST_ACCEPT, tokens, key, sleep);
   } catch (e) {
-    return { status: 'blocked', reason: `${host} unreachable from this machine: ${e?.cause?.code ?? e?.message ?? e}`, platforms: [] };
+    return {
+      status: 'blocked',
+      reason: `${host} unreachable from this machine: ${e?.cause?.code ?? e?.message ?? e}`,
+      platforms: [],
+    };
   }
-  if (res.status === 403 && /proxy|not allow/i.test(await res.clone().text().catch(() => ''))) {
+  if (
+    res.status === 403 &&
+    /proxy|not allow/i.test(
+      await res
+        .clone()
+        .text()
+        .catch(() => ''),
+    )
+  ) {
     return { status: 'blocked', reason: `${host} refused by this machine's network policy`, platforms: [] };
   }
-  if (res.status === 429) return { status: 'blocked', reason: `${host} rate-limited anonymous requests (HTTP 429) after retries`, platforms: [] };
-  if (!res.ok) return { status: 'fail', reason: `${host} answered HTTP ${res.status} for ${path}:${reference} without credentials`, platforms: [] };
+  if (res.status === 429)
+    return {
+      status: 'blocked',
+      reason: `${host} rate-limited anonymous requests (HTTP 429) after retries`,
+      platforms: [],
+    };
+  if (!res.ok)
+    return {
+      status: 'fail',
+      reason: `${host} answered HTTP ${res.status} for ${path}:${reference} without credentials`,
+      platforms: [],
+    };
   const digest = res.headers.get('docker-content-digest') ?? undefined;
   const body = await res.json();
   const platforms = [];
   if (Array.isArray(body.manifests)) {
     for (const m of body.manifests) {
       const p = m.platform;
-      if (p && p.os && p.architecture && p.os !== 'unknown') platforms.push(`${p.os}/${p.architecture}${p.variant ? `/${p.variant}` : ''}`);
+      if (p && p.os && p.architecture && p.os !== 'unknown')
+        platforms.push(`${p.os}/${p.architecture}${p.variant ? `/${p.variant}` : ''}`);
     }
   } else if (body.config?.digest && /image\.config|container\.image/.test(body.config.mediaType ?? '')) {
     try {
@@ -148,13 +174,26 @@ export function composeImages(text) {
   let inServices = false;
   let current;
   for (const line of text.split('\n')) {
-    if (/^services:\s*$/.test(line)) { inServices = true; continue; }
-    if (/^\S/.test(line)) { inServices = false; current = undefined; continue; }
+    if (/^services:\s*$/.test(line)) {
+      inServices = true;
+      continue;
+    }
+    if (/^\S/.test(line)) {
+      inServices = false;
+      current = undefined;
+      continue;
+    }
     if (!inServices) continue;
     const s = line.match(/^ {2}([A-Za-z0-9][A-Za-z0-9._-]*):\s*$/);
-    if (s) { current = s[1]; continue; }
+    if (s) {
+      current = s[1];
+      continue;
+    }
     const img = current && line.match(/^ {4}image:\s*["']?([^"'\s]+)["']?\s*$/);
-    if (img) { out.push({ service: current, image: img[1] }); current = undefined; }
+    if (img) {
+      out.push({ service: current, image: img[1] });
+      current = undefined;
+    }
   }
   return out;
 }
@@ -166,8 +205,17 @@ export async function checkApp({ app, version, org = 'try-hola', compose }, opts
   let bundle = await resolveRef(bundleRef, { ...opts, tokens });
   // A version bumped on a branch is published by CI only on merge: not yet in the
   // registry is not a defect of the bundle, and not a pass either.
-  if (bundle.status === 'fail' && /HTTP 404/.test(bundle.reason) && opts.publishedVersion && opts.publishedVersion !== version) {
-    bundle = { ...bundle, status: 'blocked', reason: `bundle ${version} is not published yet (catalog.json publishes ${opts.publishedVersion}); CI publishes it on merge` };
+  if (
+    bundle.status === 'fail' &&
+    /HTTP 404/.test(bundle.reason) &&
+    opts.publishedVersion &&
+    opts.publishedVersion !== version
+  ) {
+    bundle = {
+      ...bundle,
+      status: 'blocked',
+      reason: `bundle ${version} is not published yet (catalog.json publishes ${opts.publishedVersion}); CI publishes it on merge`,
+    };
   }
   // An app catalog.json has never listed has never been published, so its GHCR
   // package does not exist yet and GHCR answers 401 (or 404) to an anonymous
@@ -175,7 +223,11 @@ export async function checkApp({ app, version, org = 'try-hola', compose }, opts
   // ONLY then: an app catalog.json lists IS published, so a 401/403/404 for it
   // means the package cannot be pulled anonymously, which stays a `fail`.
   if (bundle.status === 'fail' && /HTTP 40[14] /.test(bundle.reason) && opts.neverPublished) {
-    bundle = { ...bundle, status: 'blocked', reason: `bundle ${bundleRef} is not published yet: ${app} is not in catalog.json, so CI has never published it (it does on merge); ${bundle.reason}` };
+    bundle = {
+      ...bundle,
+      status: 'blocked',
+      reason: `bundle ${bundleRef} is not published yet: ${app} is not in catalog.json, so CI has never published it (it does on merge); ${bundle.reason}`,
+    };
   }
   const images = [];
   for (const { service, image } of composeImages(compose)) {
@@ -204,14 +256,19 @@ export async function checkApp({ app, version, org = 'try-hola', compose }, opts
   const noArm64 = known.filter((i) => i.platforms.length && !i.platforms.some((p) => p.startsWith('linux/arm64')));
   let architecture;
   if (noAmd64.length) {
-    architecture = { status: 'fail', reason: `no linux/amd64: ${noAmd64.map((i) => i.image.split('@')[0]).join(', ')}` };
+    architecture = {
+      status: 'fail',
+      reason: `no linux/amd64: ${noAmd64.map((i) => i.image.split('@')[0]).join(', ')}`,
+    };
   } else if (unique.some((i) => i.status !== 'pass') || unknownArch.length) {
     // Architecture is a property of the images only; the bundle is an artifact.
     // An image that did not resolve (blocked, or refused: anonymous-pull fails it)
     // has no platforms to read, so "every image publishes linux/amd64" is unproven.
     const why = [
       ...unique.filter((i) => i.status === 'blocked').map((r) => r.reason),
-      ...unique.filter((i) => i.status === 'fail').map((i) => `platform of ${i.image.split('@')[0]} not readable: ${i.reason}`),
+      ...unique
+        .filter((i) => i.status === 'fail')
+        .map((i) => `platform of ${i.image.split('@')[0]} not readable: ${i.reason}`),
       ...unknownArch.map((i) => `platform of ${i.image.split('@')[0]} not readable`),
     ];
     architecture = { status: 'blocked', reason: why.join('; ') };
@@ -223,16 +280,35 @@ export async function checkApp({ app, version, org = 'try-hola', compose }, opts
         : 'all images publish linux/amd64 and linux/arm64',
     };
   }
-  return { app, version, bundleRef, bundle, images, cases: { 'anonymous-pull': anonymousPull, 'image-pins': imagePins, architecture } };
+  return {
+    app,
+    version,
+    bundleRef,
+    bundle,
+    images,
+    cases: { 'anonymous-pull': anonymousPull, 'image-pins': imagePins, architecture },
+  };
 }
 
-const NOT_RUN = 'needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run';
+const NOT_RUN =
+  'needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run';
 
 /** Build a `registry-api` Run for a record from a checkApp() result and the bundle's static facts. */
 export function registryRun({ result, manifest, date, harnessRef, description }) {
   const cases = {};
   const notRun = (reason = NOT_RUN) => ({ status: 'not-run', reason });
-  for (const c of ['install', 'ingress', 'initialization', 'persistence-restart', 'upgrade', 'uninstall-reinstall', 'backup', 'restore', 'resources', 'documentation']) {
+  for (const c of [
+    'install',
+    'ingress',
+    'initialization',
+    'persistence-restart',
+    'upgrade',
+    'uninstall-reinstall',
+    'backup',
+    'restore',
+    'resources',
+    'documentation',
+  ]) {
     cases[c] = notRun();
   }
   // SSO applies when the auth block puts Hola's login anywhere: a mode other than
@@ -240,18 +316,47 @@ export function registryRun({ result, manifest, date, harnessRef, description })
   const sso = manifest.auth && (manifest.auth.mode !== 'none' || manifest.auth.fallback);
   cases.auth = sso
     ? notRun()
-    : { status: 'not-applicable', reason: manifest.auth ? 'auth mode "none" with no fallback: the app keeps its own login and Hola SSO is not involved' : 'the manifest declares no auth block; the app keeps its own login' };
+    : {
+        status: 'not-applicable',
+        reason: manifest.auth
+          ? 'auth mode "none" with no fallback: the app keeps its own login and Hola SSO is not involved'
+          : 'the manifest declares no auth block; the app keeps its own login',
+      };
   const listed = (v) => (Array.isArray(v) ? v.length > 0 : typeof v === 'string' && v.length > 0);
   const elevated = Array.isArray(manifest.security?.elevated) && manifest.security.elevated.length > 0;
-  cases.privileges = elevated || listed(manifest.provides) || listed(manifest.consumes)
-    ? notRun()
-    : { status: 'not-applicable', reason: 'declares no elevated permission and provides or consumes no capability, so there is nothing to consent to' };
+  cases.privileges =
+    elevated || listed(manifest.provides) || listed(manifest.consumes)
+      ? notRun()
+      : {
+          status: 'not-applicable',
+          reason:
+            'declares no elevated permission and provides or consumes no capability, so there is nothing to consent to',
+        };
   const evidence = (r) => [`registry-api ${date}`];
   for (const c of ['anonymous-pull', 'image-pins', 'architecture']) {
     const r = result.cases[c];
-    cases[c] = r.status === 'pass' ? { status: 'pass', reason: r.reason, evidence: evidence(r) } : { status: r.status, reason: r.reason };
+    cases[c] =
+      r.status === 'pass'
+        ? { status: 'pass', reason: r.reason, evidence: evidence(r) }
+        : { status: r.status, reason: r.reason };
   }
-  const order = ['anonymous-pull', 'image-pins', 'install', 'ingress', 'auth', 'initialization', 'persistence-restart', 'upgrade', 'uninstall-reinstall', 'backup', 'restore', 'privileges', 'resources', 'architecture', 'documentation'];
+  const order = [
+    'anonymous-pull',
+    'image-pins',
+    'install',
+    'ingress',
+    'auth',
+    'initialization',
+    'persistence-restart',
+    'upgrade',
+    'uninstall-reinstall',
+    'backup',
+    'restore',
+    'privileges',
+    'resources',
+    'architecture',
+    'documentation',
+  ];
   return {
     id: `${date}-registry`,
     date,
@@ -279,17 +384,24 @@ function appsIn(root, only) {
 
 async function main() {
   const argv = process.argv.slice(2);
-  const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
+  const opt = (name) => {
+    const i = argv.indexOf(name);
+    return i >= 0 ? argv[i + 1] : undefined;
+  };
   const only = opt('--apps')?.split(',');
   const record = opt('--record');
   const harnessRef = opt('--harness-ref') ?? 'try-hola/apps (working tree)';
-  const description = opt('--environment') ?? 'devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon';
+  const description =
+    opt('--environment') ?? 'devcontainer (Linux), anonymous Docker Registry v2 API over HTTPS; no Docker daemon';
   const tokens = new Map();
   const results = [];
   const catalogPath = join(REPO_ROOT, 'catalog.json');
   const catalogApps = existsSync(catalogPath) ? JSON.parse(readFileSync(catalogPath, 'utf8')).apps : undefined;
   const published = new Map(
-    (catalogApps ?? []).map((a) => [a.id, (a.versions ?? []).find((v) => (v.channel ?? 'stable') === 'stable')?.version])
+    (catalogApps ?? []).map((a) => [
+      a.id,
+      (a.versions ?? []).find((v) => (v.channel ?? 'stable') === 'stable')?.version,
+    ]),
   );
   for (const app of appsIn(REPO_ROOT, only)) {
     const version = JSON.parse(readFileSync(join(REPO_ROOT, 'src', app, 'package.json'), 'utf8')).version;
@@ -302,11 +414,16 @@ async function main() {
     results.push(result);
     if (!argv.includes('--json')) {
       const c = result.cases;
-      console.log(`${app.padEnd(16)} pull=${c['anonymous-pull'].status.padEnd(7)} pins=${c['image-pins'].status.padEnd(4)} arch=${c.architecture.status.padEnd(7)} ${c.architecture.reason}`);
+      console.log(
+        `${app.padEnd(16)} pull=${c['anonymous-pull'].status.padEnd(7)} pins=${c['image-pins'].status.padEnd(4)} arch=${c.architecture.status.padEnd(7)} ${c.architecture.reason}`,
+      );
     }
     if (record) {
       const file = join(REPO_ROOT, 'qualification', `${app}.json`);
-      if (!existsSync(file)) { console.error(`skip ${app}: no qualification/${app}.json to record into`); continue; }
+      if (!existsSync(file)) {
+        console.error(`skip ${app}: no qualification/${app}.json to record into`);
+        continue;
+      }
       const rec = JSON.parse(readFileSync(file, 'utf8'));
       const manifest = JSON.parse(readFileSync(join(REPO_ROOT, 'src', app, 'src', 'manifest.json'), 'utf8'));
       const run = registryRun({ result, manifest, date: record, harnessRef, description });
@@ -318,5 +435,8 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main().catch((e) => { console.error(e); process.exitCode = 1; });
+  main().catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  });
 }

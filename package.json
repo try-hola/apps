@@ -1,0 +1,12 @@
+{
+  "name": "hola-catalog-tooling",
+  "private": true,
+  "scripts": {
+    "format": "prettier --plugin prettier-plugin-sh --write \"bin/*.{mjs,sh}\"",
+    "format:check": "prettier --plugin prettier-plugin-sh --check \"bin/*.{mjs,sh}\""
+  },
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "prettier-plugin-sh": "0.20.2"
+  }
+}

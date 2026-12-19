@@ -36,18 +36,8 @@ function appLabel(manifestPath) {
 function runAjv(manifestPath) {
   const result = spawnSync(
     'npx',
-    [
-      '--yes',
-      'ajv-cli',
-      'validate',
-      '-s',
-      SCHEMA_PATH,
-      '-d',
-      manifestPath,
-      '--spec=draft2020',
-      '--strict=false',
-    ],
-    { encoding: 'utf8' }
+    ['--yes', 'ajv-cli', 'validate', '-s', SCHEMA_PATH, '-d', manifestPath, '--spec=draft2020', '--strict=false'],
+    { encoding: 'utf8' },
   );
   const ok = result.status === 0;
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim();
@@ -70,7 +60,7 @@ function checkParamSpec(app, entry, issues) {
     const values = entry.options.map((o) => o.value);
     if (!values.includes(entry.value)) {
       issues.push(
-        `${path('value')}: default value "${entry.value}" is not one of options[].value (${values.join(', ')})`
+        `${path('value')}: default value "${entry.value}" is not one of options[].value (${values.join(', ')})`,
       );
     }
   }
@@ -79,14 +69,8 @@ function checkParamSpec(app, entry, issues) {
     issues.push(`${path('min')}: min (${entry.min}) is greater than max (${entry.max})`);
   }
 
-  if (
-    typeof entry.minLength === 'number' &&
-    typeof entry.maxLength === 'number' &&
-    entry.minLength > entry.maxLength
-  ) {
-    issues.push(
-      `${path('minLength')}: minLength (${entry.minLength}) is greater than maxLength (${entry.maxLength})`
-    );
+  if (typeof entry.minLength === 'number' && typeof entry.maxLength === 'number' && entry.minLength > entry.maxLength) {
+    issues.push(`${path('minLength')}: minLength (${entry.minLength}) is greater than maxLength (${entry.maxLength})`);
   }
 
   if (typeof entry.pattern === 'string') {
@@ -102,11 +86,7 @@ function checkParamSpec(app, entry, issues) {
     issues.push(`${path('generate')}: "generate" requires "isSecret": true`);
   }
 
-  if (
-    entry.trueValue != null &&
-    entry.falseValue != null &&
-    entry.trueValue === entry.falseValue
-  ) {
+  if (entry.trueValue != null && entry.falseValue != null && entry.trueValue === entry.falseValue) {
     issues.push(`${path('trueValue')}: trueValue and falseValue must differ`);
   }
 
@@ -115,7 +95,7 @@ function checkParamSpec(app, entry, issues) {
     const falseValue = entry.falseValue ?? 'false';
     if (entry.value !== trueValue && entry.value !== falseValue) {
       issues.push(
-        `${path('value')}: boolean default "${entry.value}" must equal trueValue ("${trueValue}") or falseValue ("${falseValue}")`
+        `${path('value')}: boolean default "${entry.value}" must equal trueValue ("${trueValue}") or falseValue ("${falseValue}")`,
       );
     }
   }
@@ -145,9 +125,7 @@ function checkIngressService(app, manifest, manifestPath, issues) {
   if (composeText === undefined) return;
 
   if (!serviceExists(composeText, service)) {
-    issues.push(
-      `${app}/ingress.service: "${service}" does not name a service in compose.yaml`
-    );
+    issues.push(`${app}/ingress.service: "${service}" does not name a service in compose.yaml`);
   }
 }
 
@@ -203,16 +181,20 @@ function checkBackupHooks(app, manifest, manifestPath, issues) {
         continue;
       }
       if (seen.has(part.id)) {
-        issues.push(`${app}/${participationField(part, 'id')}: duplicate participation id "${part.id}" — ids identify which database a hook failure was about`);
+        issues.push(
+          `${app}/${participationField(part, 'id')}: duplicate participation id "${part.id}" — ids identify which database a hook failure was about`,
+        );
       }
       seen.add(part.id);
     }
   }
 
-  const hooks = parts.flatMap((part) => [
-    [participationField(part, 'preHook.service'), part.preHook?.service],
-    [participationField(part, 'postHook.service'), part.postHook?.service],
-  ]).filter(([, service]) => typeof service === 'string' && service);
+  const hooks = parts
+    .flatMap((part) => [
+      [participationField(part, 'preHook.service'), part.preHook?.service],
+      [participationField(part, 'postHook.service'), part.postHook?.service],
+    ])
+    .filter(([, service]) => typeof service === 'string' && service);
   if (hooks.length === 0) return;
 
   const composeText = readCompose(app, manifestPath, 'backup', issues);
@@ -327,14 +309,40 @@ function refList(raw) {
  * below needs.
  */
 const DATABASE_IMAGE_FAMILIES = [
-  'postgres', 'postgresql', 'pgautoupgrade', 'pgvector', 'postgis', 'timescaledb',
-  'mysql', 'mariadb', 'percona', 'mongo', 'mongodb', 'mssql', 'cockroachdb', 'couchdb',
+  'postgres',
+  'postgresql',
+  'pgautoupgrade',
+  'pgvector',
+  'postgis',
+  'timescaledb',
+  'mysql',
+  'mariadb',
+  'percona',
+  'mongo',
+  'mongodb',
+  'mssql',
+  'cockroachdb',
+  'couchdb',
 ];
 
 /** Words that make a family name something that TALKS to a database, not one. */
 const COMPANION_ROLE_WORDS = new Set([
-  'adminer', 'admin', 'agent', 'backup', 'backups', 'cli', 'client', 'dump',
-  'exporter', 'express', 'init', 'operator', 'proxy', 'restore', 'ui', 'web',
+  'adminer',
+  'admin',
+  'agent',
+  'backup',
+  'backups',
+  'cli',
+  'client',
+  'dump',
+  'exporter',
+  'express',
+  'init',
+  'operator',
+  'proxy',
+  'restore',
+  'ui',
+  'web',
 ]);
 
 function namesACompanionRole(remainder) {
@@ -374,14 +382,27 @@ function composeServiceImages(composeText) {
   let inServices = false;
   let current;
   for (const line of composeText.split('\n')) {
-    if (/^services:\s*$/.test(line)) { inServices = true; continue; }
-    if (/^\S/.test(line)) { inServices = false; current = undefined; continue; }
+    if (/^services:\s*$/.test(line)) {
+      inServices = true;
+      continue;
+    }
+    if (/^\S/.test(line)) {
+      inServices = false;
+      current = undefined;
+      continue;
+    }
     if (!inServices) continue;
     const service = line.match(/^ {2}([A-Za-z0-9][A-Za-z0-9._-]*):\s*$/);
-    if (service) { current = service[1]; continue; }
+    if (service) {
+      current = service[1];
+      continue;
+    }
     if (!current) continue;
     const image = line.match(/^ {4}image:\s*["']?([^"'\s]+)["']?\s*$/);
-    if (image) { out.set(current, image[1]); current = undefined; }
+    if (image) {
+      out.set(current, image[1]);
+      current = undefined;
+    }
   }
   return out;
 }
@@ -407,20 +428,18 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
   for (const ref of accepts) {
     const def = CONTRACTS[ref];
     if (!def) {
-      issues.push(
-        `${app}/accepts: "${ref}" is not a known capability contract (${Object.keys(CONTRACTS).join(', ')})`
-      );
+      issues.push(`${app}/accepts: "${ref}" is not a known capability contract (${Object.keys(CONTRACTS).join(', ')})`);
       continue;
     }
     if (def.acceptable === false) {
       issues.push(
-        `${app}/accepts: "${ref}" has no acceptor side — every install is already a subject by virtue of running, so Hola drops this declaration. Remove it.`
+        `${app}/accepts: "${ref}" has no acceptor side — every install is already a subject by virtue of running, so Hola drops this declaration. Remove it.`,
       );
       continue;
     }
     if (def.blockRequired && manifest?.[def.block] === undefined) {
       issues.push(
-        `${app}/accepts: "${ref}" requires a "${def.block}" block — accepting it without one declares participation the app can't deliver`
+        `${app}/accepts: "${ref}" requires a "${def.block}" block — accepting it without one declares participation the app can't deliver`,
       );
     }
   }
@@ -430,7 +449,7 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
   // auth@1 there would list the app as an SSO participant it isn't.
   if (accepts.includes('auth@1') && authProvisionsNothing(manifest?.auth)) {
     issues.push(
-      `${app}/accepts: "auth@1" with auth.mode "none" and no fallback declares participation the app can't deliver — Hola provisions no SSO for it. Remove both the auth block and "auth@1".`
+      `${app}/accepts: "auth@1" with auth.mode "none" and no fallback declares participation the app can't deliver — Hola provisions no SSO for it. Remove both the auth block and "auth@1".`,
     );
   }
 
@@ -438,13 +457,13 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
     const def = CONTRACTS[ref];
     if (!def) {
       issues.push(
-        `${app}/provides: "${ref}" is not a known capability contract (${Object.keys(CONTRACTS).join(', ')})`
+        `${app}/provides: "${ref}" is not a known capability contract (${Object.keys(CONTRACTS).join(', ')})`,
       );
       continue;
     }
     if (!def.appProvided) {
       issues.push(
-        `${app}/provides: "${ref}" is provided by the Hola platform itself, not by a catalog app — remove it`
+        `${app}/provides: "${ref}" is provided by the Hola platform itself, not by a catalog app — remove it`,
       );
     }
   }
@@ -459,12 +478,11 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
   for (const [ref, def] of Object.entries(CONTRACTS)) {
     if (!def.block) continue;
     if (manifest?.[def.block] !== undefined && !accepts.includes(ref)) {
-      const hint = ref === 'auth@1' && authProvisionsNothing(manifest.auth)
-        ? ' — auth.mode "none" with no fallback provisions nothing, so remove the auth block instead'
-        : ' — the block says HOW the app participates, accepts[] says WHETHER it does';
-      issues.push(
-        `${app}/accepts: a "${def.block}" block is declared but "${ref}" is missing from accepts[]${hint}`
-      );
+      const hint =
+        ref === 'auth@1' && authProvisionsNothing(manifest.auth)
+          ? ' — auth.mode "none" with no fallback provisions nothing, so remove the auth block instead'
+          : ' — the block says HOW the app participates, accepts[] says WHETHER it does';
+      issues.push(`${app}/accepts: a "${def.block}" block is declared but "${ref}" is missing from accepts[]${hint}`);
     }
   }
 
@@ -479,7 +497,7 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
 
   if (!accepts.includes('backup@1')) {
     warnings.push(
-      `${app}/accepts: runs a database server (${databases.join(', ')}) but accepts nothing — Hola will report it as UNCOVERED. Declare "backup@1" (with hooks) or say why not.`
+      `${app}/accepts: runs a database server (${databases.join(', ')}) but accepts nothing — Hola will report it as UNCOVERED. Declare "backup@1" (with hooks) or say why not.`,
     );
     return;
   }
@@ -491,18 +509,18 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
   const quiesced = new Set(
     backupParticipations(manifest?.backup)
       .map((part) => part.preHook?.service)
-      .filter((service) => typeof service === 'string' && service)
+      .filter((service) => typeof service === 'string' && service),
   );
   const unquiesced = databases.filter((service) => !quiesced.has(service));
   if (unquiesced.length === 0) return;
 
   if (quiesced.size === 0) {
     warnings.push(
-      `${app}/backup: accepts "backup@1" and runs a database server (${unquiesced.join(', ')}), but declares no pre-hook for it — the snapshot will copy live database files, which is crash-consistent at best.`
+      `${app}/backup: accepts "backup@1" and runs a database server (${unquiesced.join(', ')}), but declares no pre-hook for it — the snapshot will copy live database files, which is crash-consistent at best.`,
     );
   } else {
     warnings.push(
-      `${app}/backup: no participation's preHook names ${unquiesced.map((s) => `"${s}"`).join(', ')} — that database is copied live while the rest of the app is quiesced. Hola renders this app as PARTIALLY covered. Add a participation for it.`
+      `${app}/backup: no participation's preHook names ${unquiesced.map((s) => `"${s}"`).join(', ')} — that database is copied live while the rest of the app is quiesced. Hola renders this app as PARTIALLY covered. Add a participation for it.`,
     );
   }
 }
@@ -578,11 +596,23 @@ function composeServiceBlocks(composeText) {
   let inServices = false;
   let current;
   for (const line of composeText.split('\n')) {
-    if (/^services:\s*(#.*)?$/.test(line)) { inServices = true; current = undefined; continue; }
-    if (/^\S/.test(line)) { inServices = false; current = undefined; continue; }
+    if (/^services:\s*(#.*)?$/.test(line)) {
+      inServices = true;
+      current = undefined;
+      continue;
+    }
+    if (/^\S/.test(line)) {
+      inServices = false;
+      current = undefined;
+      continue;
+    }
     if (!inServices) continue;
     const service = line.match(/^ {2}([A-Za-z0-9][A-Za-z0-9._-]*):\s*(#.*)?$/);
-    if (service) { current = service[1]; out.set(current, []); continue; }
+    if (service) {
+      current = service[1];
+      out.set(current, []);
+      continue;
+    }
     if (current && /^ {4}/.test(line)) out.get(current).push(line);
   }
   return out;
@@ -596,7 +626,10 @@ const isContent = (line) => line.trim() !== '' && !line.trim().startsWith('#');
 function nestedUnder(lines, key) {
   const at = lines.findIndex((l) => new RegExp(`^ {4}${key}:`).test(l));
   if (at < 0) return undefined;
-  const inline = lines[at].replace(new RegExp(`^ {4}${key}:`), '').replace(/\s+#.*$/, '').trim();
+  const inline = lines[at]
+    .replace(new RegExp(`^ {4}${key}:`), '')
+    .replace(/\s+#.*$/, '')
+    .trim();
   const nested = [];
   for (const line of lines.slice(at + 1)) {
     if (!isContent(line)) continue;
@@ -611,7 +644,11 @@ function serviceList(lines, key) {
   const found = nestedUnder(lines, key);
   if (!found) return [];
   if (found.inline.startsWith('[')) {
-    return found.inline.replace(/^\[|\]$/g, '').split(',').map(unquote).filter(Boolean);
+    return found.inline
+      .replace(/^\[|\]$/g, '')
+      .split(',')
+      .map(unquote)
+      .filter(Boolean);
   }
   return found.nested.filter((l) => /^\s+- /.test(l)).map((l) => unquote(l.replace(/^\s+- /, '')));
 }
@@ -631,9 +668,17 @@ function serviceDependencies(lines) {
   let current;
   for (const line of found.nested) {
     const item = line.match(/^ {6}- (.+)$/);
-    if (item) { deps.push({ service: unquote(item[1]), required: true }); current = undefined; continue; }
+    if (item) {
+      deps.push({ service: unquote(item[1]), required: true });
+      current = undefined;
+      continue;
+    }
     const key = line.match(/^ {6}([A-Za-z0-9][A-Za-z0-9._-]*):\s*(#.*)?$/);
-    if (key) { current = { service: key[1], required: true }; deps.push(current); continue; }
+    if (key) {
+      current = { service: key[1], required: true };
+      deps.push(current);
+      continue;
+    }
     if (current && /^ {8}required:\s*false\s*(#.*)?$/.test(line)) current.required = false;
   }
   return deps;
@@ -677,15 +722,21 @@ function checkProfiles(app, manifest, manifestPath, issues, warnings) {
   for (const [i, entry] of declared.entries()) {
     const key = entry?.key;
     if (typeof key !== 'string' || !key) continue; // ajv reports the shape
-    if (keys.has(key)) issues.push(`${app}/profiles[${i}].key: duplicate profile "${key}" — Hola keeps the first and drops this one`);
+    if (keys.has(key))
+      issues.push(`${app}/profiles[${i}].key: duplicate profile "${key}" — Hola keeps the first and drops this one`);
     keys.add(key);
-    if (!used.has(key)) issues.push(`${app}/profiles[${i}].key: "${key}" is not named by any service's profiles: in compose.yaml, so enabling it changes nothing`);
+    if (!used.has(key))
+      issues.push(
+        `${app}/profiles[${i}].key: "${key}" is not named by any service's profiles: in compose.yaml, so enabling it changes nothing`,
+      );
   }
 
   for (const [service, profiles] of profilesOf) {
     for (const profile of profiles) {
       if (!keys.has(profile)) {
-        issues.push(`${app}/profiles: compose service "${service}" is in profile "${profile}", which the manifest does not declare — Hola never activates an undeclared profile, so the service would never start`);
+        issues.push(
+          `${app}/profiles: compose service "${service}" is in profile "${profile}", which the manifest does not declare — Hola never activates an undeclared profile, so the service would never start`,
+        );
       }
     }
   }
@@ -693,14 +744,18 @@ function checkProfiles(app, manifest, manifestPath, issues, warnings) {
   const profiled = (service) => (profilesOf.get(service) ?? []).length > 0;
   const ingress = manifest?.ingress?.service;
   if (typeof ingress === 'string' && profiled(ingress)) {
-    issues.push(`${app}/ingress.service: "${ingress}" is in a Compose profile, so the app has no front door while the profile is off`);
+    issues.push(
+      `${app}/ingress.service: "${ingress}" is in a Compose profile, so the app has no front door while the profile is off`,
+    );
   }
 
   for (const [service, lines] of blocks) {
     if (profiled(service)) continue;
     for (const dep of serviceDependencies(lines)) {
       if (dep.required && profiled(dep.service)) {
-        issues.push(`${app}/profiles: always-started service "${service}" depends on "${dep.service}", which is in a profile — Compose refuses the project while that profile is off. Drop the dependency or give it \`required: false\``);
+        issues.push(
+          `${app}/profiles: always-started service "${service}" depends on "${dep.service}", which is in a profile — Compose refuses the project while that profile is off. Drop the dependency or give it \`required: false\``,
+        );
       }
     }
   }
@@ -710,11 +765,16 @@ function checkProfiles(app, manifest, manifestPath, issues, warnings) {
       [participationField(part, 'preHook.service'), part.preHook?.service],
       [participationField(part, 'postHook.service'), part.postHook?.service],
     ]),
-    ['auth.oidc.setup.service', manifest?.auth?.oidc?.setup ? (manifest.auth.oidc.setup.service ?? manifest?.name) : undefined],
+    [
+      'auth.oidc.setup.service',
+      manifest?.auth?.oidc?.setup ? (manifest.auth.oidc.setup.service ?? manifest?.name) : undefined,
+    ],
   ];
   for (const [field, service] of hookServices) {
     if (typeof service === 'string' && profiled(service)) {
-      warnings.push(`${app}/${field}: "${service}" is in a Compose profile, so this command fails on installs that leave the profile off`);
+      warnings.push(
+        `${app}/${field}: "${service}" is in a Compose profile, so this command fails on installs that leave the profile off`,
+      );
     }
   }
 }
@@ -813,7 +873,10 @@ function mcpComposeFacts(lines) {
   const networks = nestedUnder(lines, 'networks');
   if (networks) {
     const names = networks.inline.startsWith('[')
-      ? networks.inline.replace(/^\[|\]$/g, '').split(',').map(unquote)
+      ? networks.inline
+          .replace(/^\[|\]$/g, '')
+          .split(',')
+          .map(unquote)
       : networks.nested
           .filter((l) => indentOf(l) === 6)
           .map((l) => unquote(l.trim().replace(/^-\s*/, '').replace(/:.*$/, '')));
@@ -828,7 +891,9 @@ function checkMcp(app, manifest, manifestPath, issues) {
   if (!Array.isArray(block)) return; // a non-array is an ajv failure already
 
   const env = new Map(
-    (Array.isArray(manifest.defaultEnv) ? manifest.defaultEnv : []).filter((e) => e && typeof e.key === 'string').map((e) => [e.key, e])
+    (Array.isArray(manifest.defaultEnv) ? manifest.defaultEnv : [])
+      .filter((e) => e && typeof e.key === 'string')
+      .map((e) => [e.key, e]),
   );
   const seen = new Set();
   let blocks;
@@ -839,7 +904,8 @@ function checkMcp(app, manifest, manifestPath, issues) {
     const at = `${app}/mcp[${i}]`;
 
     if (typeof ep.id === 'string') {
-      if (seen.has(ep.id)) issues.push(`${at}.id: duplicate MCP endpoint id "${ep.id}" — Hola keeps the first and drops this one`);
+      if (seen.has(ep.id))
+        issues.push(`${at}.id: duplicate MCP endpoint id "${ep.id}" — Hola keeps the first and drops this one`);
       seen.add(ep.id);
     }
 
@@ -859,9 +925,14 @@ function checkMcp(app, manifest, manifestPath, issues) {
       const entry = env.get(key);
       if (!entry) issues.push(`${at}.params.${name}.env: "${key}" is not a defaultEnv key`);
       else {
-        if (entry.isSecret === true) issues.push(`${at}.params.${name}.env: "${key}" is a secret; a path value is not a credential and may be logged`);
+        if (entry.isSecret === true)
+          issues.push(
+            `${at}.params.${name}.env: "${key}" is a secret; a path value is not a credential and may be logged`,
+          );
         if (typeof entry.value === 'string' && entry.value !== '' && !MCP_PARAM_VALUE_RE.test(entry.value)) {
-          issues.push(`${at}.params.${name}.env: the default value of "${key}" is not a path-safe value (${MCP_PARAM_VALUE_RE})`);
+          issues.push(
+            `${at}.params.${name}.env: the default value of "${key}" is not a path-safe value (${MCP_PARAM_VALUE_RE})`,
+          );
         }
       }
     }
@@ -869,7 +940,8 @@ function checkMcp(app, manifest, manifestPath, issues) {
     if (ep.auth?.mode === 'bearer' && typeof ep.auth.secretEnv === 'string') {
       const entry = env.get(ep.auth.secretEnv);
       if (!entry) issues.push(`${at}.auth.secretEnv: "${ep.auth.secretEnv}" is not a defaultEnv key`);
-      else if (entry.isSecret !== true) issues.push(`${at}.auth.secretEnv: "${ep.auth.secretEnv}" must be a defaultEnv entry with isSecret: true`);
+      else if (entry.isSecret !== true)
+        issues.push(`${at}.auth.secretEnv: "${ep.auth.secretEnv}" must be a defaultEnv entry with isSecret: true`);
     }
 
     if (typeof ep.service === 'string') {
@@ -884,17 +956,23 @@ function checkMcp(app, manifest, manifestPath, issues) {
         continue;
       }
       const facts = mcpComposeFacts(blocks.get(ep.service));
-      if (facts.scaled) issues.push(`${at}.service: "${ep.service}" may run more than one replica; an MCP endpoint is one container`);
-      if (facts.networkMode) issues.push(`${at}.service: "${ep.service}" sets network_mode, so it is not on the app's default network`);
+      if (facts.scaled)
+        issues.push(`${at}.service: "${ep.service}" may run more than one replica; an MCP endpoint is one container`);
+      if (facts.networkMode)
+        issues.push(`${at}.service: "${ep.service}" sets network_mode, so it is not on the app's default network`);
       if (!facts.onDefault) issues.push(`${at}.service: "${ep.service}" is not on the default network`);
     }
   }
 
   const floor = manifest?.minHolaVersion;
   if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor)) {
-    issues.push(`${app}/minHolaVersion: declares mcp but no readable floor — set minHolaVersion to at least ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours mcp@1`);
+    issues.push(
+      `${app}/minHolaVersion: declares mcp but no readable floor — set minHolaVersion to at least ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours mcp@1`,
+    );
   } else if (compareHolaVersions(floor, MCP_MIN_HOLA_VERSION) < 0) {
-    issues.push(`${app}/minHolaVersion: "${floor}" is below ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours mcp@1; an older host would run the bundle with its endpoints unread`);
+    issues.push(
+      `${app}/minHolaVersion: "${floor}" is below ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours mcp@1; an older host would run the bundle with its endpoints unread`,
+    );
   }
 }
 
@@ -902,7 +980,7 @@ function checkMinHolaVersion(app, manifest, issues, warnings, sinceTable = REQUI
   const floor = manifest?.minHolaVersion;
   if (floor !== undefined && (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor))) {
     issues.push(
-      `${app}/minHolaVersion: "${floor}" is not a version ([v]major.minor.patch[-prerelease]) — Hola refuses to install a bundle whose floor it cannot read`
+      `${app}/minHolaVersion: "${floor}" is not a version ([v]major.minor.patch[-prerelease]) — Hola refuses to install a bundle whose floor it cannot read`,
     );
     return;
   }
@@ -910,7 +988,7 @@ function checkMinHolaVersion(app, manifest, issues, warnings, sinceTable = REQUI
     if (!hasPath(manifest, path)) continue;
     if (floor === undefined || compareHolaVersions(floor, since) < 0) {
       warnings.push(
-        `${app}/minHolaVersion: uses ${path.join('.')} (honoured from Hola ${since}) but declares ${floor === undefined ? 'no floor' : `floor ${floor}`} — older hosts would run it without that feature. Set minHolaVersion to at least ${since}.`
+        `${app}/minHolaVersion: uses ${path.join('.')} (honoured from Hola ${since}) but declares ${floor === undefined ? 'no floor' : `floor ${floor}`} — older hosts would run it without that feature. Set minHolaVersion to at least ${since}.`,
       );
     }
   }

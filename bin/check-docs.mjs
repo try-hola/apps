@@ -85,7 +85,13 @@ export function checkDocs(root) {
   // Manifest reference ⇔ schema top-level properties.
   if (existsSync(join(root, 'docs/contributing/manifest-reference.md'))) {
     const schema = JSON.parse(read('schemas/manifest.schema.json'));
-    errors.push(...diff('docs/contributing/manifest-reference.md', Object.keys(schema.properties ?? {}), codeHeadings(read('docs/contributing/manifest-reference.md'))));
+    errors.push(
+      ...diff(
+        'docs/contributing/manifest-reference.md',
+        Object.keys(schema.properties ?? {}),
+        codeHeadings(read('docs/contributing/manifest-reference.md')),
+      ),
+    );
   }
 
   // Qualification criteria ⇔ the validator's cases.
@@ -100,7 +106,8 @@ function main() {
   const root = i > 0 ? resolve(process.argv[i + 1]) : REPO_ROOT;
   const errors = checkDocs(root);
   for (const e of errors) console.error(`FAIL ${e}`);
-  if (errors.length === 0) console.log('OK   contributor docs agree with src/, the manifest schema and the qualification cases');
+  if (errors.length === 0)
+    console.log('OK   contributor docs agree with src/, the manifest schema and the qualification cases');
   process.exitCode = errors.length ? 1 : 0;
 }
 

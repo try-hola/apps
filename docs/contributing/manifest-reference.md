@@ -67,6 +67,8 @@ SSO integration. `mode`: `forward-auth` (Hola's login in front of the app), `nat
 (the app speaks OIDC; Hola registers a client and injects the issuer, client id and secret
 through `oidc.env`), `native-ldap`, or `none` (the app keeps its own login). `fallback:
 "forward-auth"` puts Hola's login in front of a `native-oidc` or `none` app as well.
+Declare `auth@1` in `accepts` when using SSO. For an app with its own login and no
+fallback, omit the `auth` block and `auth@1`.
 
 ### `consumes`
 
@@ -120,7 +122,7 @@ The acceptor side of `restore@1`, per backup participation: how a restored copy 
 ### `push`
 
 Directories the app accepts bulk data into with `hola app data push` (an ebook library, a
-media tree). Omit unless the app has one.
+media tree). Requires `push@1` in `accepts`.
 
 ### `mcp`
 
@@ -147,9 +149,10 @@ the default network.
 Optional Compose profiles the operator can enable at install, each gating a heavy,
 opt-in service (`profiles: [<key>]` in `compose.yaml`) — a local model server next to a
 chat UI, for example. `key` is the profile name; `label`/`description` drive the wizard
-checkbox; `default: true` pre-selects it. The choice is fixed for the life of the
-deployment. Every key must gate a service, every profiled service must be declared, and
-the ingress service must not be profiled. See the README's "Compose profiles".
+checkbox; `default: true` pre-selects it. On Hola versions with post-install profile changes,
+operators can update the selection on an existing deployment. Every key must gate a service,
+every profiled service must be declared, and the ingress service must run without a profile.
+See [Compose profiles](../../README.md#compose-profiles-profiles).
 
 ### `security`
 

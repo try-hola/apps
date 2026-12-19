@@ -28,9 +28,21 @@ const REPO_ROOT = dirname(SCRIPT_DIR);
 const SCHEMA_PATH = join(REPO_ROOT, 'schemas', 'qualification.schema.json');
 
 export const CASES = [
-  'anonymous-pull', 'image-pins', 'install', 'ingress', 'auth', 'initialization',
-  'persistence-restart', 'upgrade', 'uninstall-reinstall', 'backup', 'restore',
-  'privileges', 'resources', 'architecture', 'documentation',
+  'anonymous-pull',
+  'image-pins',
+  'install',
+  'ingress',
+  'auth',
+  'initialization',
+  'persistence-restart',
+  'upgrade',
+  'uninstall-reinstall',
+  'backup',
+  'restore',
+  'privileges',
+  'resources',
+  'architecture',
+  'documentation',
 ];
 
 /** The eight apps the launch narrative leans on (readiness task 28). */
@@ -48,7 +60,7 @@ function runAjv(recordPath) {
   const result = spawnSync(
     'npx',
     ['--yes', 'ajv-cli', 'validate', '-s', SCHEMA_PATH, '-d', recordPath, '--spec=draft2020', '--strict=false'],
-    { encoding: 'utf8' }
+    { encoding: 'utf8' },
   );
   return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}`.trim() };
 }
@@ -63,7 +75,8 @@ export function dayNumber(date) {
   if (!m) return undefined;
   const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   const d = new Date(t);
-  if (d.getUTCFullYear() !== Number(m[1]) || d.getUTCMonth() !== Number(m[2]) - 1 || d.getUTCDate() !== Number(m[3])) return undefined;
+  if (d.getUTCFullYear() !== Number(m[1]) || d.getUTCMonth() !== Number(m[2]) - 1 || d.getUTCDate() !== Number(m[3]))
+    return undefined;
   return Math.floor(t / 86_400_000);
 }
 
@@ -83,8 +96,17 @@ export function latestRun(runs) {
  * signing in, keeping data or restoring it (spec 017 clarifications).
  */
 export const HOST_CASES = [
-  'install', 'ingress', 'auth', 'initialization', 'persistence-restart', 'upgrade',
-  'uninstall-reinstall', 'backup', 'restore', 'privileges', 'resources',
+  'install',
+  'ingress',
+  'auth',
+  'initialization',
+  'persistence-restart',
+  'upgrade',
+  'uninstall-reinstall',
+  'backup',
+  'restore',
+  'privileges',
+  'resources',
 ];
 const HOSTLESS_ENVIRONMENTS = ['registry-api', 'desk-review'];
 
@@ -147,17 +169,25 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
     if (runIds.has(run.id)) err(`${where}: run id is used twice`);
     runIds.add(run.id);
     checkDate(where, run.date);
-    if (run.bundleDigest === null && !run.bundleDigestReason) err(`${where}: bundleDigest is null without bundleDigestReason`);
-    if (run.platform && run.platform.release === null && !run.platform.reason) err(`${where}: platform.release is null without platform.reason`);
+    if (run.bundleDigest === null && !run.bundleDigestReason)
+      err(`${where}: bundleDigest is null without bundleDigestReason`);
+    if (run.platform && run.platform.release === null && !run.platform.reason)
+      err(`${where}: platform.release is null without platform.reason`);
     for (const c of CASES) {
       const res = run.cases?.[c];
-      if (!res) { err(`${where}: case "${c}" has no status`); continue; }
-      if (res.status !== 'pass' && !(res.reason ?? '').trim()) err(`${where}/${c}: status "${res.status}" needs a reason`);
+      if (!res) {
+        err(`${where}: case "${c}" has no status`);
+        continue;
+      }
+      if (res.status !== 'pass' && !(res.reason ?? '').trim())
+        err(`${where}/${c}: status "${res.status}" needs a reason`);
       if (res.status === 'fail' && !res.limitation && !(res.issues ?? []).length) {
         err(`${where}/${c}: a failed case must name a limitation or an issue`);
       }
-      if (res.limitation && !limitationIds.has(res.limitation)) err(`${where}/${c}: names unknown limitation "${res.limitation}"`);
-      if (res.status === 'pass' && run.environment?.kind === 'dry-run') err(`${where}/${c}: a dry run cannot pass a case`);
+      if (res.limitation && !limitationIds.has(res.limitation))
+        err(`${where}/${c}: names unknown limitation "${res.limitation}"`);
+      if (res.status === 'pass' && run.environment?.kind === 'dry-run')
+        err(`${where}/${c}: a dry run cannot pass a case`);
       if (res.status === 'pass' && HOSTLESS_ENVIRONMENTS.includes(run.environment?.kind) && HOST_CASES.includes(c)) {
         err(`${where}/${c}: a ${run.environment.kind} run cannot pass a case that needs a running Hola host`);
       }
@@ -169,7 +199,8 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
     const where = `scenario ${s.id}`;
     checkDate(where, s.date);
     if (s.status !== 'pass' && !(s.reason ?? '').trim()) err(`${where}: status "${s.status}" needs a reason`);
-    if (s.status === 'fail' && !s.limitation && !(s.issues ?? []).length) err(`${where}: a failed scenario must name a limitation or an issue`);
+    if (s.status === 'fail' && !s.limitation && !(s.issues ?? []).length)
+      err(`${where}: a failed scenario must name a limitation or an issue`);
     if (s.limitation && !limitationIds.has(s.limitation)) err(`${where}: names unknown limitation "${s.limitation}"`);
     if (s.status === 'pass' && s.dependsOn && !s.dependencyEvidence) {
       err(`${where}: depends on readiness task ${s.dependsOn} and cannot pass without dependencyEvidence`);
@@ -179,7 +210,8 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
   // --- flagship -----------------------------------------------------------
   const shouldBeFlagship = FLAGSHIP.includes(record.app);
   if (bundleDir && file && basename(file) !== 'qualification.json') {
-    if (record.flagship !== shouldBeFlagship) err(`flagship must be ${shouldBeFlagship} (flagship apps: ${FLAGSHIP.join(', ')})`);
+    if (record.flagship !== shouldBeFlagship)
+      err(`flagship must be ${shouldBeFlagship} (flagship apps: ${FLAGSHIP.join(', ')})`);
   }
   if (record.flagship) {
     const areas = new Set((record.scenarios ?? []).map((s) => s.area));
@@ -191,7 +223,10 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
   const latestFailed = latest ? CASES.some((c) => latest.cases?.[c]?.status === 'fail') : false;
   const qualifying = (record.runs ?? []).filter(isQualifyingRun);
   if (record.level === 'verified') {
-    if (qualifying.length === 0) err('level "verified" needs a qualifying run: environment vm, digest, platform release, os, arch, and every case pass or not-applicable');
+    if (qualifying.length === 0)
+      err(
+        'level "verified" needs a qualifying run: environment vm, digest, platform release, os, arch, and every case pass or not-applicable',
+      );
     if ((record.scenarios ?? []).some((s) => s.status !== 'pass')) err('level "verified" needs every scenario to pass');
     if (latestFailed) err(`level "verified" but the latest run (${latest.id}) has a failed case`);
   }
@@ -200,7 +235,9 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
     err(`the latest run (${latest.id}) has a failed case, so the level must be "experimental", not "community"`);
   }
   if (blocking.length > 0 && record.level !== 'experimental') {
-    err(`a blocking limitation (${blocking.map((l) => l.id).join(', ')}) means the level must be "experimental", not "${record.level}"`);
+    err(
+      `a blocking limitation (${blocking.map((l) => l.id).join(', ')}) means the level must be "experimental", not "${record.level}"`,
+    );
   }
   if (record.level === 'experimental' && (record.limitations ?? []).length === 0 && !latestFailed) {
     err('level "experimental" needs a limitation or a failed case in the latest run to say why');
@@ -208,7 +245,11 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
 
   // --- upgrade audit ------------------------------------------------------
   const ua = record.upgradeAudit ?? {};
-  if ((ua.metadata === 'partial' || ua.metadata === 'missing') && !(ua.issues ?? []).length && !(ua.notes ?? '').trim()) {
+  if (
+    (ua.metadata === 'partial' || ua.metadata === 'missing') &&
+    !(ua.issues ?? []).length &&
+    !(ua.notes ?? '').trim()
+  ) {
     err(`upgradeAudit.metadata "${ua.metadata}" needs notes or issues explaining the gap`);
   }
 
@@ -226,16 +267,29 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
 
       const accepts = Array.isArray(manifest.accepts) && manifest.accepts.includes('backup@1');
       const bc = record.backupCoverage ?? {};
-      if (bc.accepts !== accepts) err(`backupCoverage.accepts is ${bc.accepts} but the manifest ${accepts ? 'accepts' : 'does not accept'} backup@1`);
-      const hooked = [...new Set(backupParticipations(manifest.backup).map((p) => p.preHook?.service).filter(Boolean))].sort();
+      if (bc.accepts !== accepts)
+        err(
+          `backupCoverage.accepts is ${bc.accepts} but the manifest ${accepts ? 'accepts' : 'does not accept'} backup@1`,
+        );
+      const hooked = [
+        ...new Set(
+          backupParticipations(manifest.backup)
+            .map((p) => p.preHook?.service)
+            .filter(Boolean),
+        ),
+      ].sort();
       const recordedHooked = [...new Set(bc.hookedServices ?? [])].sort();
       if (JSON.stringify(hooked) !== JSON.stringify(recordedHooked)) {
-        err(`backupCoverage.hookedServices ${JSON.stringify(recordedHooked)} disagrees with the manifest's preHook services ${JSON.stringify(hooked)}`);
+        err(
+          `backupCoverage.hookedServices ${JSON.stringify(recordedHooked)} disagrees with the manifest's preHook services ${JSON.stringify(hooked)}`,
+        );
       }
       const dbs = databaseServices(compose).sort();
       const recordedDbs = [...new Set(bc.databaseServices ?? [])].sort();
       if (JSON.stringify(dbs) !== JSON.stringify(recordedDbs)) {
-        err(`backupCoverage.databaseServices ${JSON.stringify(recordedDbs)} disagrees with the compose's database services ${JSON.stringify(dbs)}`);
+        err(
+          `backupCoverage.databaseServices ${JSON.stringify(recordedDbs)} disagrees with the compose's database services ${JSON.stringify(dbs)}`,
+        );
       }
       for (const db of dbs) {
         if (!hooked.includes(db) && !(bc.gaps ?? []).some((g) => g.startsWith(`${db}:`))) {
@@ -259,28 +313,38 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
         }
       }
       for (const [primary, companion] of Object.entries(LOCKSTEP)) {
-        if (images.some((i) => imageRepo(i) === primary) && !(record.lockstep ?? []).some((p) => imageRepo(p.primary) === primary)) {
-          err(`lockstep: the compose runs ${primary}, so the record must pin the ${companion} image upstream ships with it`);
+        if (
+          images.some((i) => imageRepo(i) === primary) &&
+          !(record.lockstep ?? []).some((p) => imageRepo(p.primary) === primary)
+        ) {
+          err(
+            `lockstep: the compose runs ${primary}, so the record must pin the ${companion} image upstream ships with it`,
+          );
         }
       }
       for (const repo of new Set((record.lockstep ?? []).map((p) => imageRepo(p.primary)))) {
         const present = images.find((i) => imageRepo(i) === repo);
         if (present && !(record.lockstep ?? []).some((p) => p.primary === present.split('@')[0])) {
-          err(`lockstep: no pin is recorded for ${present.split('@')[0]} — record the companion image upstream pins for this release`);
+          err(
+            `lockstep: no pin is recorded for ${present.split('@')[0]} — record the companion image upstream pins for this release`,
+          );
         }
       }
       if (renovate) {
         for (const pin of record.lockstep ?? []) {
           const repo = imageRepo(pin.companion);
           const disabled = (renovate.packageRules ?? []).some(
-            (r) => r.enabled === false && (r.matchPackageNames ?? []).includes(repo)
+            (r) => r.enabled === false && (r.matchPackageNames ?? []).includes(repo),
           );
-          if (!disabled) err(`lockstep companion ${repo} must be Renovate-disabled (it moves only with ${imageRepo(pin.primary)})`);
+          if (!disabled)
+            err(`lockstep companion ${repo} must be Renovate-disabled (it moves only with ${imageRepo(pin.primary)})`);
         }
       }
 
       if (version && record.level === 'verified' && !qualifying.some((r) => r.bundleVersion === version)) {
-        warn(`declared verified, but no qualifying run is at the current bundle version ${version}; the catalog will publish it as community`);
+        warn(
+          `declared verified, but no qualifying run is at the current bundle version ${version}; the catalog will publish it as community`,
+        );
       }
     }
   }
@@ -291,10 +355,12 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
 /** Renovate must stay notify-only: the upstream-update policy depends on a human bumping the bundle. */
 export function checkRenovatePolicy(renovate) {
   const errors = [];
-  if (renovate.dependencyDashboardApproval !== true) errors.push('renovate.json: dependencyDashboardApproval must be true (notify-only)');
+  if (renovate.dependencyDashboardApproval !== true)
+    errors.push('renovate.json: dependencyDashboardApproval must be true (notify-only)');
   const walk = (node, path) => {
     if (!node || typeof node !== 'object') return;
-    if (node.automerge === true) errors.push(`renovate.json: automerge is true at ${path || '(root)'} — updates must never merge themselves`);
+    if (node.automerge === true)
+      errors.push(`renovate.json: automerge is true at ${path || '(root)'} — updates must never merge themselves`);
     for (const [k, v] of Object.entries(node)) walk(v, path ? `${path}.${k}` : k);
   };
   walk(renovate, '');
@@ -309,7 +375,10 @@ function parseArgs(argv) {
     else if (a === '--bundle') out.bundle = argv[++i];
     else if (a === '--today') out.today = argv[++i];
     else if (a === '--root') out.root = resolve(argv[++i]);
-    else { console.error(`unknown argument: ${a}`); process.exit(2); }
+    else {
+      console.error(`unknown argument: ${a}`);
+      process.exit(2);
+    }
   }
   return out;
 }
@@ -327,7 +396,10 @@ function main() {
 
   const check = (file, bundleDir) => {
     const schema = runAjv(file);
-    if (!schema.ok) { errors.push(`${basename(file)}: schema\n${schema.output}`); return; }
+    if (!schema.ok) {
+      errors.push(`${basename(file)}: schema\n${schema.output}`);
+      return;
+    }
     const res = checkRecord(readJson(file), { file, bundleDir, today, renovate });
     errors.push(...res.errors);
     warnings.push(...res.warnings);
@@ -344,13 +416,18 @@ function main() {
     // merge — a pull request adding an app must be able to add its record too.
     const srcDir = join(root, 'src');
     const advertised = new Set(
-      readdirSync(srcDir).filter((d) => ['package.json', 'src/compose.yaml', 'src/manifest.json'].every((f) => existsSync(join(srcDir, d, f))))
+      readdirSync(srcDir).filter((d) =>
+        ['package.json', 'src/compose.yaml', 'src/manifest.json'].every((f) => existsSync(join(srcDir, d, f))),
+      ),
     );
     const qdir = join(root, 'qualification');
     const records = existsSync(qdir) ? readdirSync(qdir).filter((f) => f.endsWith('.json')) : [];
     const recorded = new Set(records.map((f) => f.slice(0, -5)));
-    for (const id of advertised) if (!recorded.has(id)) errors.push(`${id}: src/${id} is a catalog bundle but has no qualification/${id}.json`);
-    for (const id of recorded) if (!advertised.has(id)) errors.push(`${id}: qualification/${id}.json exists but there is no bundle at src/${id}`);
+    for (const id of advertised)
+      if (!recorded.has(id)) errors.push(`${id}: src/${id} is a catalog bundle but has no qualification/${id}.json`);
+    for (const id of recorded)
+      if (!advertised.has(id))
+        errors.push(`${id}: qualification/${id}.json exists but there is no bundle at src/${id}`);
     for (const f of records) {
       const id = f.slice(0, -5);
       check(join(qdir, f), join(root, 'src', id));
@@ -358,7 +435,9 @@ function main() {
     if (errors.length === 0) {
       const levels = records.map((f) => readJson(join(qdir, f)).level);
       const count = (l) => levels.filter((x) => x === l).length;
-      console.log(`OK   ${records.length} qualification record(s): ${count('verified')} verified, ${count('community')} community, ${count('experimental')} experimental`);
+      console.log(
+        `OK   ${records.length} qualification record(s): ${count('verified')} verified, ${count('community')} community, ${count('experimental')} experimental`,
+      );
     }
   }
 
