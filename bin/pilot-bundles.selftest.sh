@@ -184,6 +184,12 @@ sleep 2
 http_status() { # http_status <container> <path>
   docker exec "$1" wget -q -S -O /dev/null "http://127.0.0.1:8080$2" 2>&1 | sed -n 's/^ *HTTP\/[0-9.]* \([0-9]*\).*/\1/p' | head -1
 }
+raw() { # raw <container> <path>: one HTTP/1.0 request with the path exactly as given
+  # The sleep keeps nc's input open until nginx has answered (busybox nc stops reading at input EOF).
+  docker exec "$1" sh -c "(printf 'GET %s HTTP/1.0\\r\\nHost: app.example.test\\r\\n\\r\\n' '$2'; sleep 0.5) | nc -w 3 127.0.0.1 8080" 2>/dev/null
+}
+raw_status() { raw "$1" "$2" | head -1 | sed -n 's/^HTTP\/[0-9.]* \([0-9]*\).*/\1/p'; }
+raw_body() { raw "$1" "$2" | tr -d '\r' | sed '1,/^$/d' | head -1; }
 for mode in gateway-only direct "" Direct "direct " bogus; do
   conf="$WORK/nginx-$RANDOM.conf"
   nginx_conf "$mode" > "$conf"
@@ -198,6 +204,15 @@ for mode in gateway-only direct "" Direct "direct " bogus; do
   [ "$(http_status "$name" /v1/default/banks)" = "200" ] || fail "mode '$mode': /v1/ changed"
   [ "$(http_status "$name" /)" = "200" ] || fail "mode '$mode': / (UI) changed"
   [ "$(http_status "$name" /healthz)" = "200" ] || fail "mode '$mode': /healthz changed"
+  # Spellings that must not reach the API's /mcp around the closed location: nginx matches on the
+  # decoded, dot-resolved, slash-merged path, so each of these is /mcp... (closed) or another location.
+  # Sent byte-for-byte with nc so no client normalizes them first.
+  for p in /mcpX "//mcp/bank1/" /./mcp/ /%6Dcp/bank1/ /v1/../mcp/bank1/ /v1/%2e%2e/mcp/bank1/ /v1/..%2Fmcp/bank1/ /v1%2F..%2Fmcp/ "/mcp;x"; do
+    got="$(raw_status "$name" "$p")"
+    [ "$got" = "$want_mcp" ] || fail "mode '$mode': $p answered $got (want $want_mcp, the /mcp location)"
+  done
+  # Case differs: not the /mcp location at all. It lands on the UI (behind forward-auth in Hola), never on the API.
+  [ "$(raw_body "$name" /MCP/bank1/)" = "ui:/MCP/bank1/" ] || fail "mode '$mode': /MCP/bank1/ did not land on the UI"
   docker rm -f "$name" >/dev/null
 done
 

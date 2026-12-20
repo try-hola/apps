@@ -134,7 +134,7 @@ Two routes, one per audience.
 **Through Hola's MCP gateway (recommended).** The package declares an `mcp@1` endpoint named
 `graphs`. Once the gateway is enabled and an operator has consented to the endpoint, agents reach it
 through Hola's single MCP address with Hola's own sign-in, and the gateway presents the app a
-separate **MCP Token**. That token belongs to the actor `hola-mcp`, not to the admin actor.
+separate **MCP Gateway Token**. That token belongs to the actor `hola-mcp`, not to the admin actor.
 
 - `hola-mcp` is **not** in the cluster policy. It holds no cluster right: it cannot list graphs or
   change configuration.
@@ -160,12 +160,14 @@ rules:
   granted them; grant them deliberately.
 
 **Directly, with the Admin Token.** Whether the app's own `/mcp` is also reachable on its public
-host is the *MCP direct route* setting:
+host is the *MCP access* setting:
 
 - `gateway-only` (the default for new installs): the public host cannot reach `/mcp` (it answers
   `403`); the CLI, SDK and REST API are unaffected.
 - `direct` (what upgraded installs keep, so existing clients continue): `/mcp` answers on the public
-  host with the Admin Token. The gateway still works in this mode.
+  host with the Admin Token (the app accepts any of its own tokens there, the MCP Gateway Token
+  included). Hola's gateway does not protect that route; only the app's tokens do. The gateway
+  still works in this mode.
 
 ```sh
 claude mcp add --transport http omnigraph https://<app-host>/mcp \
@@ -176,9 +178,9 @@ MCP tools run under the same policy as the HTTP API. A tool can appear in the li
 refused. The server refuses MCP requests that carry a browser `Origin` header, so browser-based MCP
 clients can't connect. Native clients don't send one.
 
-**Rotation.** Change *MCP Token* in the app's configuration and redeploy. The old token is refused
-by the app immediately. Hola rewrites the gateway's copy; the gateway picks it up with its next
-configuration generation.
+**Rotation.** Change *MCP Gateway Token* in the app's configuration and redeploy. The old token is
+refused by the app immediately. Hola rewrites the gateway's copy and the gateway reads it without a
+restart (measured on a local Docker stack: about 0.3 s).
 
 **Tested with:** `modernrelay/omnigraph-server` v0.16.0 (the pinned digest in `compose.yaml`) and
 Hola's pinned gateway image, on a local Docker stack. Not run on a disposable Hola host: install,
@@ -207,7 +209,7 @@ Anyone with the Admin Token can change the cluster's configuration, including it
 the token like a root password. To rotate it, change *Admin Token* in the app's configuration and
 redeploy. The actor stays `hola-admin`, so no policy needs editing.
 
-This package has two tokens, one per actor: *Admin Token* (`hola-admin`) and *MCP Token*
+This package has two tokens, one per actor: *Admin Token* (`hola-admin`) and *MCP Gateway Token*
 (`hola-mcp`). Upstream supports one token per actor, which lets each actor have its own policy; a
 separate actor per graph is not exposed.
 

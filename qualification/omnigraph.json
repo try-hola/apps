@@ -26,10 +26,11 @@
       "mitigation": "Add hola-mcp to the policy of each graph an agent should reach, with the actions it needs, and keep it out of the cluster policy."
     },
     {
-      "id": "gateway-needs-gateway-only",
+      "id": "direct-route-open-in-direct-mode",
       "severity": "informational",
       "issues": [],
-      "summary": "Hola's gateway reaches the app only while OMNIGRAPH_MCP_DIRECT_ROUTE is gateway-only. In direct mode the app's own /mcp is also open on the public host, with the app's existing credential."
+      "summary": "Hola's gateway reaches the app in both modes of OMNIGRAPH_MCP_DIRECT_ROUTE. In direct mode (what an upgraded install keeps) the app's own /mcp is also open on the public host to any token the app accepts; Hola's gateway does not protect that route.",
+      "mitigation": "Switch the setting to gateway-only once no client uses the direct route."
     },
     {
       "id": "per-graph-actors-deferred",
