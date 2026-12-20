@@ -45,6 +45,9 @@ on:
       - 'examples/**'
       - 'docs/**'
       - 'README.md'
+      - 'CONTRIBUTING.md'
+      - '.prettierrc.json'
+      - 'package*.json'
       - 'renovate.json'
       - '.github/workflows/build-and-publish.yml'
   workflow_dispatch:
@@ -385,6 +388,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
+
+      - name: Install formatting tools
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
 
       # No arguments: validate-manifest.mjs discovers every src/*/src/manifest.json.
       - name: Validate every manifest against the schema

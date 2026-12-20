@@ -13,5 +13,12 @@ Thanks for helping. This repository holds the official app catalog for
    versions, Renovate, and qualification.
 5. [Qualification](docs/qualification.md): the qualification levels and how to record a run.
 
+## Formatting catalog tooling
+
+Use `npm ci` to install the pinned formatter. Run `npm run format` to format JavaScript
+and shell scripts in `bin/`, and `npm run format:check` to run the same check as CI.
+Changes to published bundle files under `src/` follow the bundle versioning policy,
+including whitespace changes to OCI layers.
+
 By taking part, you agree to the [code of conduct](CODE_OF_CONDUCT.md). Report security
 problems as [SECURITY.md](SECURITY.md) describes, never in a public issue.

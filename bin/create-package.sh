@@ -6,17 +6,23 @@ set -euo pipefail
 #
 # Usage: ./bin/create-package.sh <package-name>
 
-[ -n "${1:-}" ] || { echo "Usage: $0 <package-name>" >&2; exit 1; }
+[ -n "${1:-}" ] || {
+  echo "Usage: $0 <package-name>" >&2
+  exit 1
+}
 
 NAME="$1"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 DIR="$REPO_ROOT/src/$NAME"
 
-[ -d "$DIR" ] && { echo "Error: package '$NAME' already exists at $DIR" >&2; exit 1; }
+[ -d "$DIR" ] && {
+  echo "Error: package '$NAME' already exists at $DIR" >&2
+  exit 1
+}
 mkdir -p "$DIR/src"
 
-cat > "$DIR/package.json" <<EOF
+cat > "$DIR/package.json" << EOF
 {
   "name": "$NAME",
   "version": "0.1.0",
@@ -34,7 +40,7 @@ EOF
 
 # Hola-friendly compose: prebuilt image, NO host ports (Traefik-only ingress),
 # named volumes declared at the top level.
-cat > "$DIR/src/compose.yaml" <<EOF
+cat > "$DIR/src/compose.yaml" << EOF
 services:
   $NAME:
     image: nginx:1.27
@@ -45,7 +51,7 @@ volumes:
   ${NAME}-data:
 EOF
 
-cat > "$DIR/src/manifest.json" <<EOF
+cat > "$DIR/src/manifest.json" << EOF
 {
   "name": "$NAME",
   "version": "0.1.0",
@@ -61,7 +67,7 @@ cat > "$DIR/src/manifest.json" <<EOF
 }
 EOF
 
-cat > "$DIR/README.md" <<EOF
+cat > "$DIR/README.md" << EOF
 # $NAME
 
 Hola app package. Publish with:

@@ -28,18 +28,8 @@ const HOLA_VERSION_RE = /^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 function runAjv(catalogPath) {
   const result = spawnSync(
     'npx',
-    [
-      '--yes',
-      'ajv-cli',
-      'validate',
-      '-s',
-      SCHEMA_PATH,
-      '-d',
-      catalogPath,
-      '--spec=draft2020',
-      '--strict=false',
-    ],
-    { encoding: 'utf8' }
+    ['--yes', 'ajv-cli', 'validate', '-s', SCHEMA_PATH, '-d', catalogPath, '--spec=draft2020', '--strict=false'],
+    { encoding: 'utf8' },
   );
   const ok = result.status === 0;
   const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim();
@@ -78,7 +68,7 @@ function checkApp(app, index, issues) {
     if (channel === null || channel === undefined || channel === STABLE_CHANNEL) {
       if (typeof version === 'string' && version.includes('-')) {
         issues.push(
-          `${path('channel')}: pre-release version listed on '${STABLE_CHANNEL}' — stable is the floor every channel is offered, so this would make a pre-release the default for every install`
+          `${path('channel')}: pre-release version listed on '${STABLE_CHANNEL}' — stable is the floor every channel is offered, so this would make a pre-release the default for every install`,
         );
       }
     } else if (typeof channel === 'string' && !CHANNEL_NAME_RE.test(channel)) {
@@ -107,12 +97,16 @@ function checkApp(app, index, issues) {
     const version = entry?.version ?? '(missing version)';
     const path = (field) => `${label}/gatedVersions[${version}].${field}`;
     if (seen.has(version)) {
-      issues.push(`${path('version')}: also listed in versions[] — a floored version must appear only under gatedVersions, or hosts without floor enforcement will install it`);
+      issues.push(
+        `${path('version')}: also listed in versions[] — a floored version must appear only under gatedVersions, or hosts without floor enforcement will install it`,
+      );
     }
     if (gatedSeen.has(version)) issues.push(`${path('version')}: listed more than once`);
     gatedSeen.add(version);
     if (typeof entry?.minHolaVersion !== 'string' || !HOLA_VERSION_RE.test(entry.minHolaVersion)) {
-      issues.push(`${path('minHolaVersion')}: '${entry?.minHolaVersion}' is not a version — enforcing hosts refuse a malformed floor`);
+      issues.push(
+        `${path('minHolaVersion')}: '${entry?.minHolaVersion}' is not a version — enforcing hosts refuse a malformed floor`,
+      );
     }
     const oci = entry?.refs?.oci;
     if (typeof oci === 'string' && typeof version === 'string') {
