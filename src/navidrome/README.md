@@ -45,7 +45,7 @@ Two layers:
    password once, at warning level, to the container log. Anyone who can read the
    app's logs on the host can read it there until you change it.
 
-   **Installed before 0.1.1?** The setting does nothing on an existing database: your
+   **Installed before 0.2.0?** The setting does nothing on an existing database: your
    administrator is still the account created on first visit, and the generated
    password belongs to no account.
 
