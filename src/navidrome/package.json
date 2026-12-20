@@ -1,6 +1,6 @@
 {
   "name": "navidrome",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Navidrome — music server and streamer, compatible with Subsonic clients (Hola app package)",
   "license": "GPL-3.0",
   "oci": {
