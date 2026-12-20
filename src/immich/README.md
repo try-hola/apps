@@ -51,8 +51,10 @@ upstream's recommended dump inside `immich-postgres`:
 pg_dump --clean --if-exists --dbname=immich --username=immich -f /backups/immich.sql
 ```
 
-`/backups` is `${HOLA_APP_DATA}/backups`, so the dump lands inside the data root the
-snapshot captures; the `postHook` removes it afterwards. Copying
+It runs under `umask 077` after removing any stale dump, so the file is readable only by
+its owner (mode `0600`) while it exists. `/backups` is `${HOLA_APP_DATA}/backups`, so the
+dump lands inside the data root the snapshot captures; the `postHook` removes it
+afterwards. Copying
 `${HOLA_APP_DATA}/postgres` while Postgres is running is crash-consistent at best,
 so **`immich.sql` is the restorable copy of the database** — the library files
 under `${HOLA_APP_DATA}/library` restore directly.

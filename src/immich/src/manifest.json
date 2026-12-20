@@ -1,6 +1,6 @@
 {
   "name": "immich",
-  "version": "2.1.5",
+  "version": "2.1.6",
   "title": "Immich",
   "description": "Self-hosted photo and video management solution",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/immich.svg",
@@ -65,7 +65,7 @@
       "command": [
         "sh",
         "-c",
-        "pg_dump --clean --if-exists --dbname=immich --username=immich -f /backups/immich.sql"
+        "set -eu; umask 077; rm -f /backups/immich.sql; pg_dump --clean --if-exists --dbname=immich --username=immich -f /backups/immich.sql"
       ]
     },
     "postHook": {

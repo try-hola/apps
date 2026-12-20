@@ -105,6 +105,8 @@ paperless-ngx's Postgres hooks:
 - **preHook** (in `bookstack-db`):
   `mariadb-dump --single-transaction --no-tablespaces … --result-file=/backups/bookstack.sql bookstack`
   — a transaction-consistent dump inside the data root, so the snapshot captures it.
+  It runs under `umask 077` after removing any stale dump, so the file is readable only
+  by its owner (mode `0600`) while it exists.
 - **postHook**: removes the dump.
 - **restore**: discards the restored `mysql/` directory (a file copy of a live
   database is only crash-consistent), lets MariaDB initialise an empty database with
