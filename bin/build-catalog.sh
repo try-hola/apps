@@ -93,6 +93,12 @@ set -euo pipefail
 # `verified` whose qualifying VM run is for an older bundle is published as
 # `community`, with `declaredLevel` and an `invalidated` reason, so the badge
 # drops the moment a new bundle merges, before anyone re-runs the matrix.
+# It also applies bin/validate-qualification.mjs's level rules itself, because
+# that validator runs only on pull requests while this runs on every push to
+# main (try-hola/apps#257): a `blocking` limitation or a failed case in the
+# latest run publishes `experimental`, and a `verified` record with a scenario
+# that has not passed publishes `community`, each with `declaredLevel` and an
+# `invalidated` reason. Lowering only: a level is never raised.
 # `assessed*`/`platform` come from that qualifying run when the level stands,
 # else from the latest run. No record → no key (CI's
 # bin/validate-qualification.mjs fails first; the generator stays tolerant).
@@ -405,7 +411,22 @@ for pkg_dir in src/*/; do
           and all(cases[]; ($r.cases[.].status // "") as $s | $s == "pass" or $s == "not-applicable");
       (.runs | map(select(qualifying))) as $qualifying
       | ($qualifying | map(select(.bundleVersion == $version))) as $current
-      | (if .level == "verified" and ($current | length) > 0 then
+      # The level rules of bin/validate-qualification.mjs, applied here too: that
+      # validator runs only on pull requests, this on every push to main.
+      | ([.limitations[]? | select(.severity == "blocking") | .id]) as $blocking
+      | (if (.runs | length) > 0 then (.runs | latest) else null end) as $latest
+      | ($latest != null and any(cases[]; ($latest.cases[.].status // "") == "fail")) as $latest_failed
+      | ([.scenarios[]? | select(.status != "pass") | .id]) as $unpassed
+      | (if .level != "experimental" and ($blocking | length) > 0 then
+           { level: "experimental", declaredLevel: .level, run: $latest,
+             invalidated: "Declared \(.level), but it lists a blocking limitation (\($blocking | join(", ")))" }
+         elif .level != "experimental" and $latest_failed then
+           { level: "experimental", declaredLevel: .level, run: $latest,
+             invalidated: "Declared \(.level), but the latest run (\($latest.id)) has a failed case" }
+         elif .level == "verified" and ($unpassed | length) > 0 then
+           { level: "community", declaredLevel: "verified", run: $latest,
+             invalidated: "Declared verified, but scenario\(if ($unpassed | length) > 1 then "s" else "" end) \($unpassed | join(", ")) \(if ($unpassed | length) > 1 then "have" else "has" end) not passed" }
+         elif .level == "verified" and ($current | length) > 0 then
            { level: "verified", run: ($current | latest) }
          elif .level == "verified" then
            { level: "community", declaredLevel: "verified", run: (.runs | latest),

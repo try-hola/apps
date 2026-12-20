@@ -1,6 +1,6 @@
 {
   "name": "navidrome",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "title": "Navidrome",
   "description": "Music server and streamer, compatible with Subsonic clients",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/navidrome.svg",
@@ -11,6 +11,15 @@
     "port": 4533
   },
   "defaultEnv": [
+    {
+      "key": "NAVIDROME_ADMIN_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "generate": { "kind": "hex", "length": 16 },
+      "label": "Administrator password",
+      "description": "Password of the Navidrome administrator `admin`, created at install before the app accepts any connection. Reveal it in the app's Configuration tab. Used once, on first start: changing it later does not change the account's password; do that in Navidrome (Settings → Users → admin)."
+    },
     {
       "key": "ND_ENABLEINSIGHTSCOLLECTOR",
       "value": "true",

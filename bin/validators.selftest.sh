@@ -81,6 +81,19 @@ if profile_ok '.profiles += [{key: "extra", label: "Again"}]'; then fail "duplic
 if profile_ok '.profiles += [{key: "unused", label: "Unused"}]'; then fail "profile no service uses accepted"; fi
 if profile_ok 'del(.profiles)'; then fail "undeclared compose profile accepted"; fi
 
+# Two keys that map to the same HOLA_PROFILE_<KEY> variable (try-hola/hola#702):
+# Hola refuses the manifest, so the validator must too.
+write_compose '    expose: ["8080"]' '    profiles: ["gpu.cuda", "gpu-cuda"]'
+if profile_ok '.profiles = [{key: "gpu.cuda"}, {key: "gpu-cuda"}]'; then
+  fail "profile keys mapping to the same HOLA_PROFILE_ variable accepted"
+fi
+write_compose '    expose: ["8080"]' '    profiles: ["gpu", "GPU"]'
+if profile_ok '.profiles = [{key: "gpu"}, {key: "GPU"}]'; then
+  fail "profile keys differing only in case accepted (same HOLA_PROFILE_ variable)"
+fi
+write_compose '    expose: ["8080"]' '    profiles: ["gpu-cuda", "gpu-cuda2"]'
+profile_ok '.profiles = [{key: "gpu-cuda"}, {key: "gpu-cuda2"}]' || fail "distinct profile variables rejected"
+
 write_compose '    profiles: ["extra"]'
 if profile_ok '.'; then fail "profiled ingress service accepted"; fi
 
@@ -160,6 +173,42 @@ for m in "$REPO_ROOT"/src/*/src/manifest.json "$REPO_ROOT"/examples/*/src/manife
     fail "$m declares mcp or mcp@1 before the Hola release that honours it"
   fi
 done
+
+# generate.kind "base64-standard" (try-hola/hola#707): standard base64 with `=`
+# padding. The schema accepts it; a bundle that uses it needs a floor at or above
+# the first Hola release that mints it, and while no release does, every use is
+# refused with that reason (not as a schema typo).
+gen_filter='.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base64-standard"}}]'
+manifest_ok '.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base64", length: 32}}]' \
+  || fail "generate.kind base64 rejected"
+if manifest_ok '.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base32"}}]'; then
+  fail "unknown generate.kind accepted"
+fi
+jq "$gen_filter | .minHolaVersion = \"99.0.0\"" "$base" > "$WORK/app/manifest.json"
+if gen_out="$(node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" 2>&1)"; then
+  fail "base64-standard accepted before any Hola release mints it"
+fi
+case "$gen_out" in
+  *"schema validation failed"*) fail "schema rejects generate.kind base64-standard: $gen_out" ;;
+  *"base64-standard"*"no released Hola"*) ;;
+  *) fail "base64-standard refused without naming the missing release: $gen_out" ;;
+esac
+gen_check() { # gen_check <floor|""> <since> — exits 0 when checkGenerateKinds reports nothing
+  jq "$gen_filter | if \$f == \"\" then del(.minHolaVersion) else .minHolaVersion = \$f end" --arg f "$1" "$base" \
+    > "$WORK/gen.json"
+  node --input-type=module -e "
+    import { readFileSync } from 'node:fs';
+    import { checkGenerateKinds } from '$SCRIPT_DIR/validate-manifest.mjs';
+    const issues = [];
+    checkGenerateKinds('gen', JSON.parse(readFileSync('$WORK/gen.json', 'utf8')), issues, '$2');
+    process.exitCode = issues.length === 0 ? 0 : 1;
+  "
+}
+gen_check 0.12.0 0.12.0 || fail "base64-standard at the first minting release rejected"
+gen_check 0.13.0 0.12.0 || fail "base64-standard above the first minting release rejected"
+if gen_check 0.11.0 0.12.0; then fail "base64-standard below the first minting release accepted"; fi
+if gen_check 0.12.0-rc.1 0.12.0; then fail "base64-standard on a prerelease of the minting release accepted"; fi
+if gen_check "" 0.12.0; then fail "base64-standard without a floor accepted"; fi
 
 catalog_ok() { # catalog_ok <json>
   printf '%s\n' "$1" > "$WORK/catalog.json"

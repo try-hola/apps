@@ -684,6 +684,17 @@ function serviceDependencies(lines) {
   return deps;
 }
 
+/**
+ * The Compose variable that says whether profile `key` is selected, exactly as
+ * profileEnvName in hola's manifest-profiles.ts (try-hola/hola#702): the key
+ * uppercased, every character outside [A-Z0-9] replaced by `_`, after
+ * `HOLA_PROFILE_`. Two different keys with the same name (`gpu.cuda` and
+ * `gpu-cuda`) make Hola refuse the manifest.
+ */
+function profileEnvName(key) {
+  return `HOLA_PROFILE_${key.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
+}
+
 /** Service name -> the Compose profiles it belongs to (empty: always started). */
 function composeServiceProfiles(composeText) {
   const out = new Map();
@@ -696,7 +707,8 @@ function composeServiceProfiles(composeText) {
  * declares, so the two files have to agree:
  *   - every declared key gates at least one service (otherwise the wizard
  *     offers a checkbox that does nothing), and is unique (the server keeps the
- *     first and silently drops the rest);
+ *     first and silently drops the rest), and no two keys share a
+ *     HOLA_PROFILE_<KEY> variable (the server refuses the manifest);
  *   - every profile a service names is declared (otherwise that service can
  *     never start);
  *   - the ingress service is never profiled (the app would be unreachable with
@@ -719,12 +731,22 @@ function checkProfiles(app, manifest, manifestPath, issues, warnings) {
   const used = new Set([...profilesOf.values()].flat());
 
   const keys = new Set();
+  const envOwner = new Map();
   for (const [i, entry] of declared.entries()) {
     const key = entry?.key;
     if (typeof key !== 'string' || !key) continue; // ajv reports the shape
-    if (keys.has(key))
+    if (keys.has(key)) {
       issues.push(`${app}/profiles[${i}].key: duplicate profile "${key}" — Hola keeps the first and drops this one`);
+      continue;
+    }
     keys.add(key);
+    const envName = profileEnvName(key);
+    const owner = envOwner.get(envName);
+    if (owner !== undefined)
+      issues.push(
+        `${app}/profiles[${i}].key: "${owner}" and "${key}" both map to the variable ${envName} — Hola refuses the manifest; rename one of them`,
+      );
+    else envOwner.set(envName, key);
     if (!used.has(key))
       issues.push(
         `${app}/profiles[${i}].key: "${key}" is not named by any service's profiles: in compose.yaml, so enabling it changes nothing`,
@@ -803,6 +825,14 @@ const REQUIRED_FEATURES_SINCE = [];
 // and nothing about the bundle tells the operator why. Set this to the release
 // that ships slice 02 before the first bundle declares `mcp`.
 const MCP_MIN_HOLA_VERSION = '0.11.0';
+
+// The first Hola release whose secret generator mints `generate.kind:
+// "base64-standard"` (standard base64 with `=` padding, try-hola/hola#707). An
+// older host does not know the kind, so it cannot fill the secret the bundle
+// needs: an ERROR, like the mcp floor. `null` means no Hola release mints it
+// yet, and every use is refused. Set it to that release's version in the change
+// that lets the first bundle use the kind.
+const BASE64_STANDARD_MIN_HOLA_VERSION = null;
 
 /** Semver precedence (prerelease below its release), like compareVersions in hola. */
 function compareHolaVersions(a, b) {
@@ -976,6 +1006,33 @@ function checkMcp(app, manifest, manifestPath, issues) {
   }
 }
 
+/**
+ * A `defaultEnv` entry generating `base64-standard` needs a readable floor at or
+ * above `since`, the first Hola release that mints that kind; while `since` is
+ * null no release does and the entry is refused outright.
+ */
+function checkGenerateKinds(app, manifest, issues, since = BASE64_STANDARD_MIN_HOLA_VERSION) {
+  if (!Array.isArray(manifest?.defaultEnv)) return;
+  const floor = manifest.minHolaVersion;
+  for (const [i, entry] of manifest.defaultEnv.entries()) {
+    if (entry?.generate?.kind !== 'base64-standard') continue;
+    const at = `${app}/defaultEnv[${i}].generate.kind`;
+    if (since === null) {
+      issues.push(
+        `${at}: base64-standard is minted by no released Hola yet (try-hola/hola#707) — use hex, base64 or fernet until the release that ships it`,
+      );
+    } else if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor)) {
+      issues.push(
+        `${at}: base64-standard needs minHolaVersion at least ${since}, the first Hola release that mints it; an older host could not fill this secret`,
+      );
+    } else if (compareHolaVersions(floor, since) < 0) {
+      issues.push(
+        `${at}: base64-standard needs minHolaVersion at least ${since}, the first Hola release that mints it; "${floor}" is below that`,
+      );
+    }
+  }
+}
+
 function checkMinHolaVersion(app, manifest, issues, warnings, sinceTable = REQUIRED_FEATURES_SINCE) {
   const floor = manifest?.minHolaVersion;
   if (floor !== undefined && (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor))) {
@@ -1027,6 +1084,7 @@ function validateManifest(manifestPath) {
   checkProfiles(app, manifest, manifestPath, issues, warnings);
   checkContracts(app, manifest, manifestPath, issues, warnings);
   checkMcp(app, manifest, manifestPath, issues);
+  checkGenerateKinds(app, manifest, issues);
   checkMinHolaVersion(app, manifest, issues, warnings);
 
   return { issues, warnings };
@@ -1082,4 +1140,11 @@ function main() {
 // helpers below so the two validators judge "database service" identically.
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
 
-export { backupParticipations, composeServiceImages, composeServiceProfiles, databaseServices, isDatabaseImage };
+export {
+  backupParticipations,
+  checkGenerateKinds,
+  composeServiceImages,
+  composeServiceProfiles,
+  databaseServices,
+  isDatabaseImage,
+};

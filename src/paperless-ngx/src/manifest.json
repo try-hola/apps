@@ -1,6 +1,6 @@
 {
   "name": "paperless-ngx",
-  "version": "3.0.5",
+  "version": "3.0.6",
   "title": "Paperless-ngx",
   "description": "Self-hosted document management system: scan, index, and archive your documents",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/paperless-ngx.svg",
@@ -69,7 +69,7 @@
       "command": [
         "sh",
         "-c",
-        "pg_dump -U paperless -d paperless -f /backups/paperless.sql"
+        "set -eu; umask 077; rm -f /backups/paperless.sql; pg_dump -U paperless -d paperless -f /backups/paperless.sql"
       ]
     },
     "postHook": {

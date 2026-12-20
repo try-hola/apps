@@ -51,6 +51,16 @@ services:
       #
       # Upstream's anonymous usage statistics (on by default upstream).
       ND_ENABLEINSIGHTSCOLLECTOR: ${ND_ENABLEINSIGHTSCOLLECTOR}
+      #
+      # The administrator, created at install. On an empty database Navidrome's
+      # initial setup creates the admin user `admin` with this password before
+      # its HTTP listener opens, so no visitor ever sees the "create the first
+      # admin" page (which would otherwise make whoever reaches the port first
+      # the administrator). Upstream reads it only during that initial setup:
+      # on an existing database it does nothing. Upstream files the option under
+      # its Dev* flags, and that setup step logs the password once, at warning
+      # level, to the container log (README.md, "Sign-in").
+      ND_DEVAUTOCREATEADMINPASSWORD: ${NAVIDROME_ADMIN_PASSWORD}
     volumes:
       # Database (navidrome.db), cache, plugins and navidrome.toml.
       - ${HOLA_APP_DATA}/data:/data

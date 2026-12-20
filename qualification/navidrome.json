@@ -14,11 +14,13 @@
       "mitigation": "Create Navidrome accounts with the same names as Hola users; Subsonic clients use the Navidrome password."
     },
     {
-      "id": "first-visitor-admin",
+      "id": "admin-password-in-log",
       "severity": "informational",
-      "issues": [],
-      "summary": "Navidrome makes the first account created its administrator. Behind the gate, whichever Hola user opens the app first creates it.",
-      "mitigation": "Open the app yourself right after installing."
+      "issues": [
+        "https://github.com/try-hola/apps/issues/260"
+      ],
+      "summary": "Since bundle 0.2.0 the administrator `admin` is created at install with a generated password, through upstream's ND_DEVAUTOCREATEADMINPASSWORD (filed under its development flags). Navidrome writes that password once to the container log. Installs made before 0.2.0 keep the administrator their first visitor created.",
+      "mitigation": "Change the admin password after the first sign-in (Settings → Users)."
     },
     {
       "id": "backup-includes-music",
@@ -37,7 +39,7 @@
       "H7"
     ],
     "metadata": "partial",
-    "notes": "navidrome.db (SQLite) is migrated forward on start (H1); some upstream releases force a full library rescan after upgrading (H5), which has no manifest field. The upgrade block recommends, not requires, a pre-upgrade backup (H7), because the snapshot includes the music folder. First bundle version, so no upgrade has been exercised.",
+    "notes": "navidrome.db (SQLite) is migrated forward on start (H1); some upstream releases force a full library rescan after upgrading (H5), which has no manifest field. The upgrade block recommends, not requires, a pre-upgrade backup (H7), because the snapshot includes the music folder. First bundle version, so no upgrade has been exercised. Since 0.2.0 the administrator is bootstrapped through upstream's ND_DEVAUTOCREATEADMINPASSWORD, a development flag: on each upstream bump, check the release notes that it still exists, or a fresh install would offer the first-visitor admin page again.",
     "issues": []
   },
   "backupCoverage": {

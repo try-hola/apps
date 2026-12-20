@@ -21,7 +21,7 @@ Criteria version: **1** (`criteriaVersion` in every record). Changing a rule bel
 | --- | --- | --- |
 | **Verified** | Installed, used, upgraded, backed up and restored on a real Hola host, at this bundle version, with nothing failing. | A *qualifying run* (below) at the current bundle version, every flagship scenario `pass`, the latest run has no `fail`, no `blocking` limitation. |
 | **Community** | Packaged to the catalog's standards and checked mechanically, but not yet proved end to end on a host. The level every bundle starts at. | A valid record. |
-| **Experimental** | Known to break in a way an operator will hit. | A `blocking` limitation, or a `fail` in the latest run. Either one forces Experimental. |
+| **Experimental** | Known to break in a way an operator will hit. | A `blocking` limitation, or a `fail` in the latest run. Either one forces Experimental. A maintainer may also declare it for a `degraded` limitation; an `informational` one alone is not a reason. |
 
 **A qualifying run** is one with `environment.kind` `vm` (a disposable host running a real
 Hola release), a recorded `bundleDigest`, a `platform.release` that names a Hola release
@@ -37,6 +37,11 @@ The level a host shows is never higher than the evidence supports *for what it i
   as `community` when its qualifying run is for an older bundle version, with
   `declaredLevel: "verified"` and `invalidated: "Verified at 1.3.0; bundle 1.4.0 has not
   been qualified"`. The badge drops the moment the new bundle merges.
+- **Evidence that contradicts the declared level.** `bin/build-catalog.sh` applies the
+  level rules above itself, not only the pull-request validator: a `blocking` limitation
+  or a `fail` in the latest run publishes `experimental`, and a `verified` record with a
+  scenario that has not passed publishes `community`, each with `declaredLevel` and an
+  `invalidated` reason.
 - **A different Hola release.** A Hola server shows a Verified app as Community when the
   run's `platform` major.minor is not the one it is running, or when it cannot tell what
   it is running, and says it was Verified.
@@ -201,6 +206,9 @@ checks the compose runs exactly that pair, and the companion stays Renovate-disa
 node bin/check-registry.mjs                      # report only
 node bin/check-registry.mjs --record 2026-12-15  # append a run to every record
 ```
+
+Recording twice on the same day appends a second run (`2026-12-15-registry-2`); an
+existing run is never replaced.
 
 A bundle version that is merged but not yet published reports `blocked`, not `fail`:
 CI publishes it on merge.

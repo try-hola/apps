@@ -28,9 +28,26 @@ Two layers:
 
 1. **Hola's SSO gate** (`forward-auth`) in front of the web UI. Only people who can sign
    in to your Hola host reach Navidrome at all.
-2. **Navidrome's own login** behind it. On first visit Navidrome asks you to create the
-   **administrator** account (the first account is always an admin). Use any username and
-   password; this is the password your music apps will use too.
+2. **Navidrome's own login** behind it. The **administrator** account is created at
+   install, before Navidrome accepts any connection:
+   - **Username:** `admin` (fixed by Navidrome).
+   - **Password:** `NAVIDROME_ADMIN_PASSWORD`, generated at install. Reveal it in the
+     app's **Configuration** tab.
+
+   Navidrome's "create the first administrator" page is therefore never offered, so
+   nobody who reaches the app (or, on a host in the legacy network mode, its published
+   port) can claim the administrator account. Change the password after your first
+   sign-in (**Settings → Users → admin**); the setting is read only on first start, so
+   changing it in Hola later does nothing.
+
+   Navidrome files this option under its development flags
+   (`ND_DEVAUTOCREATEADMINPASSWORD`), and the step that uses it writes the generated
+   password once, at warning level, to the container log. Anyone who can read the
+   app's logs on the host can read it there until you change it.
+
+   **Installed before 0.2.0?** The setting does nothing on an existing database: your
+   administrator is still the account created on first visit, and the generated
+   password belongs to no account.
 
 Two paths are exempt from the gate (`auth.forwardAuth.bypassPaths`), and Navidrome
 enforces its own credentials on both:
@@ -56,9 +73,7 @@ setup.
 
 Hola's answer to that problem is `auth.forwardAuth.identitySecretEnv`: a per-install secret
 that only the gated route carries. Navidrome has no option to check one, so this package
-leaves header login **off**. The cost is a second sign-in (Hola, then Navidrome). Since
-the gate decides who reaches the app, any Hola user who gets there first could create the
-administrator account: open the app yourself right after installing it.
+leaves header login **off**. The cost is a second sign-in (Hola, then Navidrome).
 
 To add other people, create accounts for them in Navidrome (**Settings → Users**).
 
@@ -98,6 +113,7 @@ Navidrome has no web upload for music; push is the way in.
 
 | Setting | Default | Notes |
 | --- | --- | --- |
+| Administrator password | generated | Password of `admin`. Used once, at first start. Reveal it in the Configuration tab. |
 | Send anonymous usage statistics | on | Advanced. Navidrome's Anonymous Data Collection (`ND_ENABLEINSIGHTSCOLLECTOR`); upstream's default. Turn off to send nothing. |
 | User ID / Group ID | `1000` / `1000` | Advanced. Owner of `data` and the top of `music`. |
 
@@ -131,7 +147,8 @@ releases trigger a full rescan.
 ## Known limitations
 
 - Two sign-ins (Hola, then Navidrome); no SSO into Navidrome accounts (see [Sign-in](#sign-in)).
-- Whichever Hola user opens the app first creates the Navidrome administrator.
+- The generated administrator password appears once in the container log (Navidrome
+  logs it when it creates the account); change it after your first sign-in.
 - Backups include the music folder.
 - Not yet run on a Hola host: the qualification record is Community. Nothing in this
   package has been exercised on a running Hola server.
