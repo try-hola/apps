@@ -762,12 +762,16 @@ const HOLA_VERSION_RE = /^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 //   { path: ['auth', 'someNewMode'], since: '0.13.0' },
 const REQUIRED_FEATURES_SINCE = [];
 
-// The first Hola release that honours `mcp@1` (try-hola/hola spec 002, slice 02).
-// A bundle declaring `mcp` needs a floor at least this high or an older host
-// would run it with its endpoints unread. An ERROR, not a warning (unlike the
-// table above): a host that cannot read the block cannot offer the endpoint,
-// and nothing about the bundle tells the operator why. Set this to the release
-// that ships slice 02 before the first bundle declares `mcp`.
+// The first Hola release that honours `mcp@1` and carries the platform changes the pilot bundles need
+// (try-hola/hola spec 002, slices 02 and 06: the gateway sets each target's Host, and `defaultEnv`
+// `upgradeValue`). A bundle declaring `mcp` needs a floor at least this high or an older host would run
+// it with its endpoints unread. An ERROR, not a warning (unlike the table above): a host that cannot read
+// the block cannot offer the endpoint, and nothing about the bundle tells the operator why.
+//
+// MERGE BLOCKER (T726): `0.11.0` is a placeholder above the newest release candidate, so no released
+// Hola accepts a pilot bundle yet. The pull request that adds the pilot bundles stays a draft; before it
+// merges, this value and both pilot bundles' `minHolaVersion` are set to the first Hola release that
+// ships those changes. Never a guessed version.
 const MCP_MIN_HOLA_VERSION = '0.11.0';
 
 /** Semver precedence (prerelease below its release), like compareVersions in hola. */

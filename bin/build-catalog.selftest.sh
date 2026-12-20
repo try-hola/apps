@@ -247,4 +247,28 @@ build || fail "build of an mcp-declaring bundle failed"
 # The index never carries a bundle's `mcp` block: it is read from the bundle, not the catalog.
 [ "$(q '[.. | objects | select(has("mcp"))] | length')" = '0' ] || fail "catalog.json carries an mcp block"
 
+# 17. The two MCP pilot bundles (try-hola/hola spec 002, slice 06), built from the REAL bundles against the
+#     committed index: each pilot version is listed ONLY under gatedVersions with its floor, the previous
+#     versions (Omnigraph 0.1.1, Hindsight 0.2.1) stay in versions[] for older hosts, and the index carries
+#     no `mcp` block (that field is tracked separately, try-hola/apps#761).
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+P="$WORK/pilot"
+mkdir -p "$P/bin" "$P/src"
+cp "$SCRIPT_DIR/build-catalog.sh" "$P/bin/"
+for app in omnigraph hindsight; do cp -R "$REPO_ROOT/src/$app" "$P/src/$app"; done
+[ -d "$REPO_ROOT/qualification" ] && cp -R "$REPO_ROOT/qualification" "$P/qualification"
+jq '{apps: [.apps[] | select(.id == "omnigraph" or .id == "hindsight")]}' "$REPO_ROOT/catalog.json" > "$P/catalog.json"
+pq() { jq -c "$1" "$P/catalog.json"; }
+CATALOG_PRERELEASES=skip bash "$P/bin/build-catalog.sh" try-hola "$P/catalog.json" >/dev/null 2>&1 || fail "build of the pilot bundles failed"
+for spec in omnigraph:0.2.0:0.1.1 hindsight:0.3.0:0.2.1; do
+  app="${spec%%:*}"; rest="${spec#*:}"; new="${rest%%:*}"; old="${rest#*:}"
+  [ "$(pq "[.apps[] | select(.id == \"$app\") | .gatedVersions[] | select(.version == \"$new\") | .minHolaVersion] | length")" = '1' ] \
+    || fail "$app $new is not listed under gatedVersions with a floor: $(pq ".apps[] | select(.id == \"$app\")")"
+  [ "$(pq "[.apps[] | select(.id == \"$app\") | .versions[] | select(.version == \"$new\")] | length")" = '0' ] \
+    || fail "$app $new is listed in versions[] (an older host would be offered it)"
+  [ "$(pq "[.apps[] | select(.id == \"$app\") | .versions[] | select(.version == \"$old\")] | length")" = '1' ] \
+    || fail "$app $old (the previous release) is no longer offered to older hosts"
+done
+[ "$(pq '[.. | objects | select(has("mcp"))] | length')" = '0' ] || fail "the pilot catalog carries an mcp block"
+
 echo "build-catalog selftest: OK"

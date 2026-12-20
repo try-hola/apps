@@ -181,15 +181,37 @@ if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "st
 if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", required: true, upgradeValue: ""}] | .minHolaVersion = "0.12.0"'; then fail "an empty upgradeValue on a required key accepted"; fi
 if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", maxLength: 2, upgradeValue: "abc"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue longer than maxLength accepted"; fi
 
-# Held guard (try-hola/hola spec 002): this change is held until the Hola release that
-# honours mcp@1, so no shipped bundle may declare `mcp` yet. Slice 06 (the first bundles)
-# removes this guard in the same change that adds one.
-for m in "$REPO_ROOT"/src/*/src/manifest.json "$REPO_ROOT"/examples/*/src/manifest.json; do
-  [ -f "$m" ] || continue
-  if jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$m" >/dev/null; then
-    fail "$m declares mcp or mcp@1 before the Hola release that honours it"
-  fi
+# Held guard (try-hola/hola spec 002, slice 06): `mcp` stays held for every bundle and example except the
+# two pilot bundles, omnigraph and hindsight. A third bundle (or an example) that declares `mcp` or
+# `mcp@1` fails here until its own slice adds it to this allow-list.
+PILOT_MCP_BUNDLES="omnigraph hindsight"
+declares_mcp() { jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$1" >/dev/null; }
+held_guard_offenders() { # held_guard_offenders <manifest>...  → prints each manifest outside the allow-list that declares mcp
+  local m app
+  for m in "$@"; do
+    [ -f "$m" ] || continue
+    app="$(basename "$(dirname "$(dirname "$m")")")"
+    case " $PILOT_MCP_BUNDLES " in *" $app "*) [ "$(basename "$(dirname "$(dirname "$(dirname "$m")")")")" = "src" ] && continue ;; esac
+    if declares_mcp "$m"; then echo "$m"; fi
+  done
+}
+offenders="$(held_guard_offenders "$REPO_ROOT"/src/*/src/manifest.json "$REPO_ROOT"/examples/*/src/manifest.json)"
+[ -z "$offenders" ] || fail "declares mcp or mcp@1 outside the pilot allow-list ($PILOT_MCP_BUNDLES): $offenders"
+for pilot in omnigraph hindsight; do
+  declares_mcp "$REPO_ROOT/src/$pilot/src/manifest.json" || fail "pilot bundle $pilot does not declare mcp"
 done
+# A third bundle under src/ and an example that declare mcp are caught; a pilot name under examples/ is not exempt.
+mkdir -p "$WORK/held/src/third/src" "$WORK/held/src/omnigraph/src" "$WORK/held/examples/omnigraph/src"
+printf '{"name":"third","mcp":[{"id":"a"}],"accepts":["mcp@1"]}\n' > "$WORK/held/src/third/src/manifest.json"
+printf '{"name":"omnigraph","mcp":[{"id":"a"}],"accepts":["mcp@1"]}\n' > "$WORK/held/src/omnigraph/src/manifest.json"
+printf '{"name":"omnigraph","mcp":[{"id":"a"}],"accepts":["mcp@1"]}\n' > "$WORK/held/examples/omnigraph/src/manifest.json"
+printf '%s\n' "$(held_guard_offenders "$WORK"/held/src/*/src/manifest.json "$WORK"/held/examples/*/src/manifest.json)" > "$WORK/held/out"
+grep -q "held/src/third/" "$WORK/held/out" || fail "the held guard missed a third bundle declaring mcp"
+grep -q "held/examples/omnigraph/" "$WORK/held/out" || fail "the held guard exempted an example named like a pilot bundle"
+if grep -q "held/src/omnigraph/" "$WORK/held/out"; then fail "the held guard flagged a pilot bundle"; fi
+# accepts alone (no block) is also caught for a non-pilot bundle.
+printf '{"name":"third","accepts":["mcp@1"]}\n' > "$WORK/held/src/third/src/manifest.json"
+grep -q "held/src/third/" <<<"$(held_guard_offenders "$WORK/held/src/third/src/manifest.json")" || fail "the held guard missed mcp@1 in accepts alone"
 
 catalog_ok() { # catalog_ok <json>
   printf '%s\n' "$1" > "$WORK/catalog.json"

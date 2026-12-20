@@ -132,9 +132,10 @@ media tree). Omit unless the app has one.
 
 ### `mcp`
 
-> **Not shipped yet.** No Hola release reads this block today, and this repository holds it
-> until the Hola release that honours `mcp@1` (try-hola/hola spec 002). No bundle may declare
-> it before then; CI fails one that does.
+> **Not shipped yet.** No Hola release reads this block today. Only the two pilot bundles,
+> Omnigraph and Hindsight, declare it; they are floored at the Hola release that honours
+> `mcp@1` and stay unmerged until it ships (see [MCP pilot rollout](../mcp-pilot-rollout.md)).
+> CI fails any other bundle or example that declares it (try-hola/hola spec 002).
 
 Internal MCP endpoints the app offers to the platform's aggregate endpoint. An array of
 1 to 8 entries (a single object is not accepted); each names a compose `service`, a `port`, a
