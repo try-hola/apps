@@ -684,6 +684,17 @@ function serviceDependencies(lines) {
   return deps;
 }
 
+/**
+ * The Compose variable that says whether profile `key` is selected, exactly as
+ * profileEnvName in hola's manifest-profiles.ts (try-hola/hola#702): the key
+ * uppercased, every character outside [A-Z0-9] replaced by `_`, after
+ * `HOLA_PROFILE_`. Two different keys with the same name (`gpu.cuda` and
+ * `gpu-cuda`) make Hola refuse the manifest.
+ */
+function profileEnvName(key) {
+  return `HOLA_PROFILE_${key.toUpperCase().replace(/[^A-Z0-9]/g, '_')}`;
+}
+
 /** Service name -> the Compose profiles it belongs to (empty: always started). */
 function composeServiceProfiles(composeText) {
   const out = new Map();
@@ -696,7 +707,8 @@ function composeServiceProfiles(composeText) {
  * declares, so the two files have to agree:
  *   - every declared key gates at least one service (otherwise the wizard
  *     offers a checkbox that does nothing), and is unique (the server keeps the
- *     first and silently drops the rest);
+ *     first and silently drops the rest), and no two keys share a
+ *     HOLA_PROFILE_<KEY> variable (the server refuses the manifest);
  *   - every profile a service names is declared (otherwise that service can
  *     never start);
  *   - the ingress service is never profiled (the app would be unreachable with
@@ -719,12 +731,22 @@ function checkProfiles(app, manifest, manifestPath, issues, warnings) {
   const used = new Set([...profilesOf.values()].flat());
 
   const keys = new Set();
+  const envOwner = new Map();
   for (const [i, entry] of declared.entries()) {
     const key = entry?.key;
     if (typeof key !== 'string' || !key) continue; // ajv reports the shape
-    if (keys.has(key))
+    if (keys.has(key)) {
       issues.push(`${app}/profiles[${i}].key: duplicate profile "${key}" — Hola keeps the first and drops this one`);
+      continue;
+    }
     keys.add(key);
+    const envName = profileEnvName(key);
+    const owner = envOwner.get(envName);
+    if (owner !== undefined)
+      issues.push(
+        `${app}/profiles[${i}].key: "${owner}" and "${key}" both map to the variable ${envName} — Hola refuses the manifest; rename one of them`,
+      );
+    else envOwner.set(envName, key);
     if (!used.has(key))
       issues.push(
         `${app}/profiles[${i}].key: "${key}" is not named by any service's profiles: in compose.yaml, so enabling it changes nothing`,

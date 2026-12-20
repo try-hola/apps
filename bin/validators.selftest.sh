@@ -81,6 +81,19 @@ if profile_ok '.profiles += [{key: "extra", label: "Again"}]'; then fail "duplic
 if profile_ok '.profiles += [{key: "unused", label: "Unused"}]'; then fail "profile no service uses accepted"; fi
 if profile_ok 'del(.profiles)'; then fail "undeclared compose profile accepted"; fi
 
+# Two keys that map to the same HOLA_PROFILE_<KEY> variable (try-hola/hola#702):
+# Hola refuses the manifest, so the validator must too.
+write_compose '    expose: ["8080"]' '    profiles: ["gpu.cuda", "gpu-cuda"]'
+if profile_ok '.profiles = [{key: "gpu.cuda"}, {key: "gpu-cuda"}]'; then
+  fail "profile keys mapping to the same HOLA_PROFILE_ variable accepted"
+fi
+write_compose '    expose: ["8080"]' '    profiles: ["gpu", "GPU"]'
+if profile_ok '.profiles = [{key: "gpu"}, {key: "GPU"}]'; then
+  fail "profile keys differing only in case accepted (same HOLA_PROFILE_ variable)"
+fi
+write_compose '    expose: ["8080"]' '    profiles: ["gpu-cuda", "gpu-cuda2"]'
+profile_ok '.profiles = [{key: "gpu-cuda"}, {key: "gpu-cuda2"}]' || fail "distinct profile variables rejected"
+
 write_compose '    profiles: ["extra"]'
 if profile_ok '.'; then fail "profiled ingress service accepted"; fi
 
