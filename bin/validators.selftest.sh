@@ -148,6 +148,27 @@ if mcp_ok '.'; then fail "an mcp service off the default network accepted"; fi
 write_mcp_compose $'    networks:\n      - default\n      - other'
 mcp_ok '.' || fail "an mcp service on the default network among others rejected"
 
+# upgradeValue (try-hola/hola spec 002 slice 06, Pending 12 (A)): the value an upgrade gives a key the
+# running release did not declare. It must be a valid value of its own key, is never on a secret, and
+# needs a floor at least as high as the release that honours it.
+mkdir -p "$WORK/uv"
+cp "$REPO_ROOT/src/uptime-kuma/src/compose.yaml" "$WORK/uv/compose.yaml"
+uv_ok() { # uv_ok <jq filter>
+  jq "$1" "$base" > "$WORK/uv/manifest.json"
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/uv/manifest.json" >/dev/null 2>&1
+}
+uv_row='{key: "APP_MODE", value: "gateway-only", isSecret: false, type: "enum", advanced: true,
+         options: [{value: "gateway-only"}, {value: "direct"}], upgradeValue: "direct"}'
+uv_ok ".defaultEnv = [$uv_row] | .minHolaVersion = \"0.12.0\"" || fail "a valid upgradeValue rejected"
+if uv_ok ".defaultEnv = [$uv_row | .upgradeValue = \"open\"] | .minHolaVersion = \"0.12.0\""; then fail "an upgradeValue outside the enum options accepted"; fi
+if uv_ok ".defaultEnv = [$uv_row | .upgradeValue = 3] | .minHolaVersion = \"0.12.0\""; then fail "a non-string upgradeValue accepted"; fi
+if uv_ok ".defaultEnv = [$uv_row] | del(.minHolaVersion)"; then fail "an upgradeValue without a floor accepted"; fi
+if uv_ok ".defaultEnv = [$uv_row] | .minHolaVersion = \"0.10.0\""; then fail "an upgradeValue below the first honouring release accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_PW", value: "", isSecret: true, generate: {kind: "hex", length: 16}, upgradeValue: "x"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue on a secret accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", pattern: "^[a-z]+$", upgradeValue: "ABC"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue failing its key's pattern accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", required: true, upgradeValue: ""}] | .minHolaVersion = "0.12.0"'; then fail "an empty upgradeValue on a required key accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", maxLength: 2, upgradeValue: "abc"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue longer than maxLength accepted"; fi
+
 # Held guard (try-hola/hola spec 002): this change is held until the Hola release that
 # honours mcp@1, so no shipped bundle may declare `mcp` yet. Slice 06 (the first bundles)
 # removes this guard in the same change that adds one.

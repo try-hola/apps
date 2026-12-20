@@ -56,6 +56,14 @@ Typed environment variables the install wizard shows: each with a key, a type, a
 a generator (for secrets), and whether it is required. Defaults may use platform tokens such
 as `${HOLA_APP_HOST}` only once the Hola release you target resolves them.
 
+`upgradeValue` (optional string) is the value an **upgrade** gives a key the running release
+did not declare; a fresh install gets `value`. Use it when a setting you add would otherwise
+change what an existing install does (for example a new access setting that closes a route a
+fresh install should not have, while existing installs keep it). It must be a valid value of
+its own key (an enum option, matching `pattern` and length, non-empty when `required`), is
+never allowed on a secret, and needs a `minHolaVersion` at or above the Hola release that
+honours it (the same release as `mcp@1`). A key the running release declared keeps its value.
+
 ### `defaults`
 
 Install-time defaults: `ports` (container ports, never host-published by Hola) and

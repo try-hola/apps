@@ -102,6 +102,32 @@ function checkParamSpec(app, entry, issues) {
     issues.push(`${path('generate')}: "generate" requires "isSecret": true`);
   }
 
+  if (typeof entry.upgradeValue === 'string') {
+    // The value an upgrade assigns must be one Hola would accept for this key (mirrors validateParamValue).
+    const uv = entry.upgradeValue;
+    const bad = (why) => issues.push(`${path('upgradeValue')}: "${uv}" is not a valid value of ${key} (${why})`);
+    if (entry.isSecret === true) {
+      issues.push(`${path('upgradeValue')}: not allowed on a secret (a manifest never stores a secret)`);
+    } else if (uv === '') {
+      const required = entry.required ?? entry.isSecret;
+      if (required === true) bad('the key is required');
+    } else {
+      if (Array.isArray(entry.options) && entry.options.length > 0 && !entry.options.some((o) => o?.value === uv)) {
+        bad(`not one of options[].value: ${entry.options.map((o) => o?.value).join(', ')}`);
+      }
+      if (typeof entry.pattern === 'string') {
+        try {
+          if (!new RegExp(entry.pattern).test(uv)) bad(`does not match pattern ${entry.pattern}`);
+        } catch {
+          // an uncompilable pattern is reported above
+        }
+      }
+      if (typeof entry.minLength === 'number' && uv.length < entry.minLength) bad(`shorter than minLength ${entry.minLength}`);
+      if (typeof entry.maxLength === 'number' && uv.length > entry.maxLength) bad(`longer than maxLength ${entry.maxLength}`);
+      if (entry.type === 'boolean' && uv !== (entry.trueValue ?? 'true') && uv !== (entry.falseValue ?? 'false')) bad('neither trueValue nor falseValue');
+    }
+  }
+
   if (
     entry.trueValue != null &&
     entry.falseValue != null &&
@@ -898,6 +924,22 @@ function checkMcp(app, manifest, manifestPath, issues) {
   }
 }
 
+/**
+ * `defaultEnv[].upgradeValue` is honoured only by a Hola that carries it (the same release as `mcp@1`, spec 002
+ * slice 06): an older host would assign the fresh-install default on upgrade, silently changing an existing
+ * install. An ERROR, like the mcp floor, for that reason.
+ */
+function checkUpgradeValueFloor(app, manifest, issues) {
+  const uses = (Array.isArray(manifest?.defaultEnv) ? manifest.defaultEnv : []).filter((e) => e && e.upgradeValue !== undefined);
+  if (uses.length === 0) return;
+  const floor = manifest?.minHolaVersion;
+  if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor)) {
+    issues.push(`${app}/minHolaVersion: uses defaultEnv upgradeValue (${uses.map((e) => e.key).join(', ')}) but declares no readable floor — set minHolaVersion to at least ${MCP_MIN_HOLA_VERSION}`);
+  } else if (compareHolaVersions(floor, MCP_MIN_HOLA_VERSION) < 0) {
+    issues.push(`${app}/minHolaVersion: "${floor}" is below ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours defaultEnv upgradeValue; an older host would give an upgraded install the fresh-install default`);
+  }
+}
+
 function checkMinHolaVersion(app, manifest, issues, warnings, sinceTable = REQUIRED_FEATURES_SINCE) {
   const floor = manifest?.minHolaVersion;
   if (floor !== undefined && (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor))) {
@@ -949,6 +991,7 @@ function validateManifest(manifestPath) {
   checkProfiles(app, manifest, manifestPath, issues, warnings);
   checkContracts(app, manifest, manifestPath, issues, warnings);
   checkMcp(app, manifest, manifestPath, issues);
+  checkUpgradeValueFloor(app, manifest, issues);
   checkMinHolaVersion(app, manifest, issues, warnings);
 
   return { issues, warnings };
