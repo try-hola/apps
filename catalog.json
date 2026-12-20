@@ -123,10 +123,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.0",
+          "version": "0.1.1",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/bookstack:0.1.0"
+            "oci": "ghcr.io/try-hola/bookstack:0.1.1"
           }
         }
       ],
@@ -405,10 +405,10 @@
       "tags": [],
       "versions": [
         {
-          "version": "2.0.5",
+          "version": "2.0.6",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/guacamole:2.0.5"
+            "oci": "ghcr.io/try-hola/guacamole:2.0.6"
           }
         }
       ],
@@ -519,10 +519,10 @@
       "tags": [],
       "versions": [
         {
-          "version": "2.1.5",
+          "version": "2.1.6",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/immich:2.1.5"
+            "oci": "ghcr.io/try-hola/immich:2.1.6"
           }
         }
       ],
@@ -669,10 +669,10 @@
       "tags": [],
       "versions": [
         {
-          "version": "2.0.6",
+          "version": "2.0.7",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/mealie:2.0.6"
+            "oci": "ghcr.io/try-hola/mealie:2.0.7"
           }
         }
       ],
@@ -728,10 +728,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.0",
+          "version": "0.2.0",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/navidrome:0.1.0"
+            "oci": "ghcr.io/try-hola/navidrome:0.2.0"
           }
         }
       ],
@@ -749,9 +749,11 @@
             "issues": []
           },
           {
-            "summary": "Navidrome makes the first account created its administrator. Behind the gate, whichever Hola user opens the app first creates it.",
+            "summary": "Since bundle 0.2.0 the administrator `admin` is created at install with a generated password, through upstream's ND_DEVAUTOCREATEADMINPASSWORD (filed under its development flags). Navidrome writes that password once to the container log. Installs made before 0.2.0 keep the administrator their first visitor created.",
             "severity": "informational",
-            "issues": []
+            "issues": [
+              "https://github.com/try-hola/apps/issues/260"
+            ]
           },
           {
             "summary": "Hola backups and pre-upgrade snapshots copy the whole data root, so the music folder is included and a large collection makes every snapshot as large. backup@1 has no way to exclude a folder.",
@@ -778,10 +780,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.0",
+          "version": "0.1.1",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/nextcloud:0.1.0"
+            "oci": "ghcr.io/try-hola/nextcloud:0.1.1"
           }
         }
       ],
@@ -937,10 +939,10 @@
       "tags": [],
       "versions": [
         {
-          "version": "3.0.5",
+          "version": "3.0.6",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/paperless-ngx:3.0.5"
+            "oci": "ghcr.io/try-hola/paperless-ngx:3.0.6"
           }
         }
       ],
@@ -964,10 +966,10 @@
       "tags": [],
       "versions": [
         {
-          "version": "2.2.3",
+          "version": "2.2.4",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/postiz:2.2.3"
+            "oci": "ghcr.io/try-hola/postiz:2.2.4"
           }
         }
       ],
