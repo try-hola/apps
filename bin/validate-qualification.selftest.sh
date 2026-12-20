@@ -63,7 +63,14 @@ rejects uptime-kuma ".runs += [$VM_RUN, ($VM_RUN | .id = \"later\" | .cases.rest
   'the latest run (later) has a failed case' 'verified whose latest run failed'
 rejects immich ".runs += [$VM_RUN] | .level = \"verified\"" 'needs every scenario to pass' 'verified with scenarios not run'
 rejects postiz '.level = "community"' 'must be "experimental"' 'a blocking limitation outside experimental'
-rejects uptime-kuma '.level = "experimental" | .limitations = []' 'needs a limitation or a failed case' 'experimental without a reason'
+rejects uptime-kuma '.level = "experimental" | .limitations = []' 'needs a degraded or blocking limitation or a failed case' 'experimental without a reason'
+rejects uptime-kuma '.level = "experimental" | .limitations = [{id: "note", summary: "Worth knowing.", severity: "informational", issues: []}]' \
+  'needs a degraded or blocking limitation or a failed case' 'experimental justified by an informational limitation alone'
+record_ok uptime-kuma '.level = "experimental" | .limitations = [{id: "broken", summary: "A feature breaks.", severity: "degraded", issues: []}]' \
+  || {
+    cat "$WORK/out" >&2
+    fail "experimental with a degraded limitation was rejected"
+  }
 rejects uptime-kuma ".runs += [$VM_RUN | .platform.release = \"local\"] | .level = \"verified\"" \
   'needs a qualifying run' 'verified on a run that names no Hola release'
 rejects uptime-kuma '.runs[0].cases.install = {status: "fail", reason: "x", issues: ["https://github.com/try-hola/apps/issues/1"]}' \
