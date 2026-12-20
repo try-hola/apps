@@ -826,6 +826,14 @@ const REQUIRED_FEATURES_SINCE = [];
 // that ships slice 02 before the first bundle declares `mcp`.
 const MCP_MIN_HOLA_VERSION = '0.11.0';
 
+// The first Hola release whose secret generator mints `generate.kind:
+// "base64-standard"` (standard base64 with `=` padding, try-hola/hola#707). An
+// older host does not know the kind, so it cannot fill the secret the bundle
+// needs: an ERROR, like the mcp floor. `null` means no Hola release mints it
+// yet, and every use is refused. Set it to that release's version in the change
+// that lets the first bundle use the kind.
+const BASE64_STANDARD_MIN_HOLA_VERSION = null;
+
 /** Semver precedence (prerelease below its release), like compareVersions in hola. */
 function compareHolaVersions(a, b) {
   const parse = (v) => {
@@ -998,6 +1006,33 @@ function checkMcp(app, manifest, manifestPath, issues) {
   }
 }
 
+/**
+ * A `defaultEnv` entry generating `base64-standard` needs a readable floor at or
+ * above `since`, the first Hola release that mints that kind; while `since` is
+ * null no release does and the entry is refused outright.
+ */
+function checkGenerateKinds(app, manifest, issues, since = BASE64_STANDARD_MIN_HOLA_VERSION) {
+  if (!Array.isArray(manifest?.defaultEnv)) return;
+  const floor = manifest.minHolaVersion;
+  for (const [i, entry] of manifest.defaultEnv.entries()) {
+    if (entry?.generate?.kind !== 'base64-standard') continue;
+    const at = `${app}/defaultEnv[${i}].generate.kind`;
+    if (since === null) {
+      issues.push(
+        `${at}: base64-standard is minted by no released Hola yet (try-hola/hola#707) — use hex, base64 or fernet until the release that ships it`,
+      );
+    } else if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor)) {
+      issues.push(
+        `${at}: base64-standard needs minHolaVersion at least ${since}, the first Hola release that mints it; an older host could not fill this secret`,
+      );
+    } else if (compareHolaVersions(floor, since) < 0) {
+      issues.push(
+        `${at}: base64-standard needs minHolaVersion at least ${since}, the first Hola release that mints it; "${floor}" is below that`,
+      );
+    }
+  }
+}
+
 function checkMinHolaVersion(app, manifest, issues, warnings, sinceTable = REQUIRED_FEATURES_SINCE) {
   const floor = manifest?.minHolaVersion;
   if (floor !== undefined && (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor))) {
@@ -1049,6 +1084,7 @@ function validateManifest(manifestPath) {
   checkProfiles(app, manifest, manifestPath, issues, warnings);
   checkContracts(app, manifest, manifestPath, issues, warnings);
   checkMcp(app, manifest, manifestPath, issues);
+  checkGenerateKinds(app, manifest, issues);
   checkMinHolaVersion(app, manifest, issues, warnings);
 
   return { issues, warnings };
@@ -1104,4 +1140,11 @@ function main() {
 // helpers below so the two validators judge "database service" identically.
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
 
-export { backupParticipations, composeServiceImages, composeServiceProfiles, databaseServices, isDatabaseImage };
+export {
+  backupParticipations,
+  checkGenerateKinds,
+  composeServiceImages,
+  composeServiceProfiles,
+  databaseServices,
+  isDatabaseImage,
+};

@@ -56,6 +56,14 @@ Typed environment variables the install wizard shows: each with a key, a type, a
 a generator (for secrets), and whether it is required. Defaults may use platform tokens such
 as `${HOLA_APP_HOST}` only once the Hola release you target resolves them.
 
+A generator (`generate`, only with `isSecret: true`) is a `kind` and an optional `length` in
+bytes (default 32): `hex` (lowercase hex), `base64` (urlsafe base64 without padding),
+`base64-standard` (standard base64 with `=` padding, the part after `base64:` in a
+Laravel-style `APP_KEY`) or `fernet` (a Fernet key, always 32 bytes). `base64-standard` needs
+a `minHolaVersion` at or above the first Hola release that mints it (try-hola/hola#707); no
+release does yet, so CI refuses a bundle that uses it until the validator records that
+release.
+
 ### `defaults`
 
 Install-time defaults: `ports` (container ports, never host-published by Hola) and

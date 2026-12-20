@@ -791,8 +791,10 @@
           "enum": [
             "hex",
             "base64",
+            "base64-standard",
             "fernet"
-          ]
+          ],
+          "description": "hex: lowercase hex. base64: urlsafe base64 without padding (base64url). base64-standard: standard base64 (+, /) with = padding, e.g. the part after base64: in a Laravel APP_KEY; needs a minHolaVersion at or above the first Hola release that mints it (bin/validate-manifest.mjs enforces this). fernet: a Fernet key (always 32 bytes)."
         },
         "length": {
           "type": "integer",
