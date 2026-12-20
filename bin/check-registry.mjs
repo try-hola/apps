@@ -16,7 +16,8 @@
 // Usage:
 //   node bin/check-registry.mjs [--apps a,b] [--json]
 //   node bin/check-registry.mjs --record 2026-12-15 [--harness-ref <ref>]
-//        appends one `registry-api` run to each qualification/<app>.json
+//        appends one `registry-api` run to each qualification/<app>.json (never
+//        replaces one: a same-day re-run gets the id <date>-registry-2, -3, …)
 //
 // Uses the global fetch; set NODE_USE_ENV_PROXY=1 behind an HTTPS proxy.
 
@@ -373,6 +374,19 @@ export function registryRun({ result, manifest, date, harnessRef, description })
   };
 }
 
+/**
+ * Append `run` to a record's runs. Runs are append-only (docs/qualification.md):
+ * an existing run is never replaced, so a second run recorded the same day gets
+ * a distinct id (`<date>-registry-2`, `-3`, …). The latest run of a same-day tie
+ * is the last one in the array, which this one is.
+ */
+export function appendRun(runs, run) {
+  const ids = new Set((runs ?? []).map((r) => r.id));
+  let id = run.id;
+  for (let n = 2; ids.has(id); n++) id = `${run.id}-${n}`;
+  return [...(runs ?? []), { ...run, id }];
+}
+
 function appsIn(root, only) {
   const src = join(root, 'src');
   return readdirSync(src, { withFileTypes: true })
@@ -427,7 +441,7 @@ async function main() {
       const rec = JSON.parse(readFileSync(file, 'utf8'));
       const manifest = JSON.parse(readFileSync(join(REPO_ROOT, 'src', app, 'src', 'manifest.json'), 'utf8'));
       const run = registryRun({ result, manifest, date: record, harnessRef, description });
-      rec.runs = [...(rec.runs ?? []).filter((r) => r.id !== run.id), run];
+      rec.runs = appendRun(rec.runs, run);
       writeFileSync(file, `${JSON.stringify(rec, null, 2)}\n`);
     }
   }

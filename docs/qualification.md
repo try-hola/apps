@@ -207,6 +207,9 @@ node bin/check-registry.mjs                      # report only
 node bin/check-registry.mjs --record 2026-12-15  # append a run to every record
 ```
 
+Recording twice on the same day appends a second run (`2026-12-15-registry-2`); an
+existing run is never replaced.
+
 A bundle version that is merged but not yet published reports `blocked`, not `fail`:
 CI publishes it on merge.
 
