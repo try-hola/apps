@@ -17,6 +17,25 @@
       "severity": "informational",
       "issues": [],
       "summary": "The private-ingress (tailnet) demo depends on readiness task 14, real-tailnet validation, which has not happened; until it does, only the public ingress path is claimed."
+    },
+    {
+      "id": "mcp-actor-needs-graph-policy",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Hola's MCP gateway authenticates as the actor hola-mcp, which is not in the cluster policy. It reaches only graphs whose graph policy names it; a graph without such a rule is refused, and so are the graph listing and every cluster action.",
+      "mitigation": "Add hola-mcp to the policy of each graph an agent should reach, with the actions it needs, and keep it out of the cluster policy."
+    },
+    {
+      "id": "gateway-needs-gateway-only",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Hola's gateway reaches the app only while OMNIGRAPH_MCP_DIRECT_ROUTE is gateway-only. In direct mode the app's own /mcp is also open on the public host, with the app's existing credential."
+    },
+    {
+      "id": "per-graph-actors-deferred",
+      "severity": "informational",
+      "issues": [],
+      "summary": "One MCP actor serves every graph it is granted; there is no per-graph actor, so a gateway profile cannot narrow access below the set of graphs the actor can reach."
     }
   ],
   "upgradeAudit": {
@@ -81,6 +100,38 @@
       "date": "2026-12-15",
       "reason": "needs readiness task 14 (real-tailnet validation), which has not happened",
       "dependsOn": "14"
+    },
+    {
+      "id": "mcp-gateway-read-write",
+      "title": "An agent reads and writes a granted graph through the Hola MCP gateway",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-20",
+      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+    },
+    {
+      "id": "mcp-ungranted-graph-refused",
+      "title": "A graph whose policy does not name hola-mcp, the graph listing and cluster actions are refused through the gateway",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-20",
+      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+    },
+    {
+      "id": "mcp-direct-route-closed",
+      "title": "On a new install the public /mcp is closed and REST still answers; upgraded installs keep it open",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-20",
+      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+    },
+    {
+      "id": "mcp-token-rotation",
+      "title": "Rotating the MCP token refuses the old one and the gateway continues once the credential file is rewritten",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-20",
+      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
     }
   ],
   "runs": [

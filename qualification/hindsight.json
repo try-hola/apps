@@ -5,7 +5,39 @@
   "level": "community",
   "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
   "flagship": false,
-  "limitations": [],
+  "limitations": [
+    {
+      "id": "shared-mcp-token-reaches-every-bank",
+      "severity": "degraded",
+      "issues": [],
+      "summary": "Hindsight has one MCP token for every memory bank; there is no per-bank key. Whoever holds it reaches every bank over MCP. Hola's gateway narrows a profile by endpoint (bank1 to bank3), not by credential.",
+      "mitigation": "Treat the MCP token as access to all banks; grant gateway profiles only the bank endpoints they need."
+    },
+    {
+      "id": "mcp-token-labelled-legacy",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Upstream labels the MCP-only token as legacy. It is re-checked on every version bump."
+    },
+    {
+      "id": "gateway-needs-gateway-only",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Hola's gateway works only while HINDSIGHT_MCP_DIRECT_ROUTE is gateway-only. In direct mode the app's /mcp takes the REST key and the gateway's MCP token is refused (401)."
+    },
+    {
+      "id": "bank-auto-create",
+      "severity": "informational",
+      "issues": [],
+      "summary": "A bank named by an endpoint that does not exist yet is created on first use. Each endpoint exposes the full tool set, including tools that delete a bank or clear its memories."
+    },
+    {
+      "id": "mcp-three-bank-slots",
+      "severity": "informational",
+      "issues": [],
+      "summary": "Three fixed bank slots (bank1 to bank3) are available; an empty slot is shown as invalid and is not routed."
+    }
+  ],
   "upgradeAudit": {
     "datastores": [
       "postgres:hindsight-db"
@@ -31,6 +63,40 @@
     ],
     "gaps": []
   },
+  "scenarios": [
+    {
+      "id": "mcp-bank-read-write",
+      "title": "An agent writes to and reads from a bank through the Hola MCP gateway, and another bank does not show the write",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-20",
+      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+    },
+    {
+      "id": "mcp-bank-scope",
+      "title": "A gateway profile granted one bank endpoint cannot reach another",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-20",
+      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+    },
+    {
+      "id": "mcp-direct-route-closed",
+      "title": "On a new install the public /mcp answers 404 and REST still works; upgraded installs keep it open",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-20",
+      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+    },
+    {
+      "id": "mcp-token-separation",
+      "title": "The MCP token opens /mcp and not REST; the REST key opens REST and not /mcp",
+      "area": "other",
+      "status": "not-run",
+      "date": "2026-12-20",
+      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+    }
+  ],
   "runs": [
     {
       "id": "2026-12-15-registry",

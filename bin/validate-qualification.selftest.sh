@@ -17,7 +17,7 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 record_ok() {
   local app="$1" filter="$2" root="${3:-$REPO_ROOT}"
   jq "$filter" "$REPO_ROOT/qualification/$app.json" > "$WORK/$app.json"
-  node "$SCRIPT_DIR/validate-qualification.mjs" --today 2026-12-15 --root "$root" \
+  node "$SCRIPT_DIR/validate-qualification.mjs" --today 2026-12-20 --root "$root" \
     --record "$WORK/$app.json" --bundle "$REPO_ROOT/src/$app" > "$WORK/out" 2>&1
 }
 rejects() { # rejects <app> <jq filter> <expected message> <what>

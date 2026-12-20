@@ -129,19 +129,61 @@ and [policy guide](https://github.com/ModernRelay/omnigraph/blob/main/docs/user/
 
 ## Connecting an agent (MCP)
 
-- **URL:** `https://<app-host>/mcp`
-- **Header:** `Authorization: Bearer <admin-token>`
+Two routes, one per audience.
 
-Claude Code:
+**Through Hola's MCP gateway (recommended).** The package declares an `mcp@1` endpoint named
+`graphs`. Once the gateway is enabled and an operator has consented to the endpoint, agents reach it
+through Hola's single MCP address with Hola's own sign-in, and the gateway presents the app a
+separate **MCP Token**. That token belongs to the actor `hola-mcp`, not to the admin actor.
+
+- `hola-mcp` is **not** in the cluster policy. It holds no cluster right: it cannot list graphs or
+  change configuration.
+- It reaches a graph only if that graph's policy names it. Add it to each graph an agent should
+  use, with only the actions needed:
+
+```yaml
+groups:
+  agents: [hola-mcp]
+rules:
+  - id: agents-read-write
+    allow:
+      actors: { group: agents }
+      actions: [read, change]
+      branch_scope: any
+```
+
+  A graph whose policy does not mention `hola-mcp` answers `forbidden` through the gateway.
+- One MCP actor serves every graph it is granted; a gateway profile narrows access by tool, not by
+  graph.
+- The tool set is the server's own (queries, mutations, branches, commits, loads). Tools that
+  change data (`mutate`, `load`, branch and commit tools) are available to any profile that is
+  granted them; grant them deliberately.
+
+**Directly, with the Admin Token.** Whether the app's own `/mcp` is also reachable on its public
+host is the *MCP direct route* setting:
+
+- `gateway-only` (the default for new installs): the public host cannot reach `/mcp` (it answers
+  `403`); the CLI, SDK and REST API are unaffected.
+- `direct` (what upgraded installs keep, so existing clients continue): `/mcp` answers on the public
+  host with the Admin Token. The gateway still works in this mode.
 
 ```sh
 claude mcp add --transport http omnigraph https://<app-host>/mcp \
-  --header "Authorization: Bearer <admin-token>"
+  --header "Authorization: Bearer <admin-token>"   # direct mode only
 ```
 
-MCP tools run under the same actor and policy as the HTTP API. A tool can appear in the list and
-still be refused. The server refuses MCP requests that carry a browser `Origin` header, so
-browser-based MCP clients can't connect. Native clients don't send one.
+MCP tools run under the same policy as the HTTP API. A tool can appear in the list and still be
+refused. The server refuses MCP requests that carry a browser `Origin` header, so browser-based MCP
+clients can't connect. Native clients don't send one.
+
+**Rotation.** Change *MCP Token* in the app's configuration and redeploy. The old token is refused
+by the app immediately. Hola rewrites the gateway's copy; the gateway picks it up with its next
+configuration generation.
+
+**Tested with:** `modernrelay/omnigraph-server` v0.16.0 (the pinned digest in `compose.yaml`) and
+Hola's pinned gateway image, on a local Docker stack. Not run on a disposable Hola host: install,
+upgrade, rollback and backup of this version, and the public (Traefik) route. See
+`qualification/omnigraph.json`.
 
 ## How it is packaged
 
@@ -150,8 +192,9 @@ browser-based MCP clients can't connect. Native clients don't send one.
 | `omnigraph` | `modernrelay/omnigraph-server` (Docker Hub) | The server, booted from the cluster root at `${HOLA_APP_DATA}/cluster`. |
 | `omnigraph-init` | same image | One-shot. Applies the initial empty cluster if the root has none, then hands the root to the image's non-root user (uid 999). |
 
-`OMNIGRAPH_MCP_ALLOWED_HOSTS` is set to the app's public host. The MCP SDK otherwise refuses the
-Host header Traefik forwards.
+`OMNIGRAPH_MCP_ALLOWED_HOSTS` is built at start from the container's own addresses (what Hola's
+gateway sends as Host) and gets the app's public host only when the direct route is `direct`. The
+MCP SDK refuses any other Host.
 
 ## Auth
 
@@ -164,8 +207,9 @@ Anyone with the Admin Token can change the cluster's configuration, including it
 the token like a root password. To rotate it, change *Admin Token* in the app's configuration and
 redeploy. The actor stays `hola-admin`, so no policy needs editing.
 
-This package has one token. Upstream supports one token per actor, which lets each actor have its
-own policy (for example a read-only agent). This package doesn't expose that yet.
+This package has two tokens, one per actor: *Admin Token* (`hola-admin`) and *MCP Token*
+(`hola-mcp`). Upstream supports one token per actor, which lets each actor have its own policy; a
+separate actor per graph is not exposed.
 
 ## Backup and restore
 
