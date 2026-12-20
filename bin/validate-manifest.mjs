@@ -125,6 +125,30 @@ function checkParamSpec(app, entry, issues) {
       if (typeof entry.minLength === 'number' && uv.length < entry.minLength) bad(`shorter than minLength ${entry.minLength}`);
       if (typeof entry.maxLength === 'number' && uv.length > entry.maxLength) bad(`longer than maxLength ${entry.maxLength}`);
       if (entry.type === 'boolean' && uv !== (entry.trueValue ?? 'true') && uv !== (entry.falseValue ?? 'false')) bad('neither trueValue nor falseValue');
+      // The typed checks Hola's validateParamValue makes: a value it would refuse is dropped by Hola's
+      // coercer, and the upgrade would then fall back to the fresh-install default.
+      if (entry.type === 'integer' || entry.type === 'port') {
+        const n = Number(uv);
+        if (!/^-?\d+$/.test(uv) || !Number.isSafeInteger(n)) bad(`not a whole number (type ${entry.type})`);
+        else {
+          const lo = entry.type === 'port' ? Math.max(1, entry.min ?? 1) : entry.min;
+          const hi = entry.type === 'port' ? Math.min(65535, entry.max ?? 65535) : entry.max;
+          if ((typeof lo === 'number' && n < lo) || (typeof hi === 'number' && n > hi)) bad(`outside ${lo ?? '-inf'}..${hi ?? 'inf'}`);
+        }
+      }
+      if (entry.type === 'url') {
+        let u;
+        try {
+          u = new URL(uv);
+        } catch {
+          bad('not a valid URL');
+        }
+        if (u && entry.httpsOnly === true && u.protocol !== 'https:') bad('not https (httpsOnly)');
+      }
+      if (entry.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(uv)) bad('not a valid email address');
+      if (entry.type === 'timezone' && typeof Intl.supportedValuesOf === 'function' && !Intl.supportedValuesOf('timeZone').includes(uv)) {
+        bad('not an IANA timezone');
+      }
     }
   }
 

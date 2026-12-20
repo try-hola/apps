@@ -180,6 +180,14 @@ if uv_ok '.defaultEnv = [{key: "APP_PW", value: "", isSecret: true, generate: {k
 if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", pattern: "^[a-z]+$", upgradeValue: "ABC"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue failing its key's pattern accepted"; fi
 if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", required: true, upgradeValue: ""}] | .minHolaVersion = "0.12.0"'; then fail "an empty upgradeValue on a required key accepted"; fi
 if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", maxLength: 2, upgradeValue: "abc"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue longer than maxLength accepted"; fi
+# Typed keys: the value must pass the same check Hola's validateParamValue makes, or Hola drops it.
+if uv_ok '.defaultEnv = [{key: "APP_N", value: "5", isSecret: false, type: "integer", upgradeValue: "five"}] | .minHolaVersion = "0.12.0"'; then fail "a non-integer upgradeValue on an integer key accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_N", value: "5", isSecret: false, type: "integer", max: 9, upgradeValue: "10"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue above max accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_P", value: "8080", isSecret: false, type: "port", upgradeValue: "70000"}] | .minHolaVersion = "0.12.0"'; then fail "an out-of-range port upgradeValue accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_U", value: "https://a.example", isSecret: false, type: "url", httpsOnly: true, upgradeValue: "http://a.example"}] | .minHolaVersion = "0.12.0"'; then fail "an http upgradeValue on an httpsOnly url key accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_T", value: "UTC", isSecret: false, type: "timezone", upgradeValue: "Mars/Olympus"}] | .minHolaVersion = "0.12.0"'; then fail "an unknown timezone upgradeValue accepted"; fi
+uv_ok '.defaultEnv = [{key: "APP_P", value: "8080", isSecret: false, type: "port", upgradeValue: "8443"}] | .minHolaVersion = "0.12.0"' || fail "a valid port upgradeValue rejected"
+uv_ok '.defaultEnv = [{key: "APP_T", value: "UTC", isSecret: false, type: "timezone", upgradeValue: "Europe/Paris"}] | .minHolaVersion = "0.12.0"' || fail "a valid timezone upgradeValue rejected"
 
 # Held guard (try-hola/hola spec 002, slice 06): `mcp` stays held for every bundle and example except the
 # two pilot bundles, omnigraph and hindsight. A third bundle (or an example) that declares `mcp` or

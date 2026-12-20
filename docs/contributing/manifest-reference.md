@@ -60,7 +60,8 @@ as `${HOLA_APP_HOST}` only once the Hola release you target resolves them.
 did not declare; a fresh install gets `value`. Use it when a setting you add would otherwise
 change what an existing install does (for example a new access setting that closes a route a
 fresh install should not have, while existing installs keep it). It must be a valid value of
-its own key (an enum option, matching `pattern` and length, non-empty when `required`), is
+its own key (an enum option, matching `pattern` and length, valid for its `type` and range,
+non-empty when `required`), is
 never allowed on a secret, and needs a `minHolaVersion` at or above the Hola release that
 honours it (the same release as `mcp@1`). A key the running release declared keeps its value.
 
