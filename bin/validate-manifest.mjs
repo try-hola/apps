@@ -848,6 +848,21 @@ function mcpComposeFacts(lines) {
   return facts;
 }
 
+// Mirrors appDnsNameProblem in try-hola/hola packages/shared/src/compose-validate.ts (hola#738 item 3): the
+// platform's reserved names and prefixes, and the deployment routing-name shapes, which an app may not hold.
+const RESERVED_DNS_NAMES = new Set([
+  'hola-docker-proxy', 'hola-tailscale', 'hola-server', 'hola-server-dev', 'hola-web', 'hola-web-dev', 'traefik', 'traefik-init',
+  'authentik-postgres', 'authentik-server', 'authentik-worker', 'authentik-ldap', 'hola-contracts', 'hola-api',
+  'hola-mcp-gateway', 'hola-mcp-auth', 'hola-mcp-init', 'mcp-init', 'mcp-gateway', 'mcp-auth',
+]);
+const RESERVED_DNS_PREFIXES = ['hola-', 'authentik-'];
+function appDnsNameProblem(name) {
+  const n = name.trim().toLowerCase().replace(/\.+$/, '');
+  if (RESERVED_DNS_NAMES.has(n) || RESERVED_DNS_PREFIXES.some((p) => n.startsWith(p))) return 'a reserved platform name';
+  if (/-[0-9a-f]{8}$/i.test(n) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(n)) return 'the shape of a deployment routing name';
+  return undefined;
+}
+
 function checkMcp(app, manifest, manifestPath, issues) {
   const block = manifest?.mcp;
   if (block === undefined) return;
@@ -899,6 +914,8 @@ function checkMcp(app, manifest, manifestPath, issues) {
     }
 
     if (typeof ep.service === 'string') {
+      const nameProblem = appDnsNameProblem(ep.service);
+      if (nameProblem) issues.push(`${at}.service: "${ep.service}" is ${nameProblem}; Hola refuses an app service of that name`);
       if (!composeRead) {
         const composeText = readCompose(app, manifestPath, 'mcp', issues);
         blocks = composeText === undefined ? undefined : composeServiceBlocks(composeText);

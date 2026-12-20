@@ -135,6 +135,18 @@ if mcp_ok '.mcp[0].service = "other"'; then fail "an mcp service not in compose 
 if mcp_ok '.mcp[0].port = 0'; then fail "port 0 accepted"; fi
 if mcp_ok 'del(.minHolaVersion)'; then fail "mcp without a floor accepted"; fi
 if mcp_ok '.minHolaVersion = "0.10.0"'; then fail "mcp below the first honouring release accepted"; fi
+# Service-name rule (hola#738 item 3): mirrors hola's appDnsNameProblem for an mcp `service`
+# (platform names and prefixes, and the deployment routing-name shape). The control case proves the
+# fixture is otherwise valid, so each refusal below is the name rule and nothing else.
+svc_ok() { # svc_ok <service name>
+  printf 'services:\n  %s:\n    image: example/web:1.0.0\n    expose: ["8080"]\n' "$1" > "$WORK/mcp/compose.yaml"
+  mcp_ok ".mcp[0].service = \"$1\" | .ingress.service = \"$1\""
+}
+svc_ok api-server || fail "an ordinary mcp service name rejected"
+for svc in hola-api hola-mcp-gateway traefik mcp-gateway mcp-auth authentik-server Hola-Thing app-1a2b3c4d 12345678-1234-1234-1234-123456789abc; do
+  if svc_ok "$svc"; then fail "an mcp service named $svc (reserved or routing-shaped) accepted"; fi
+done
+write_mcp_compose
 write_mcp_compose $'    deploy:\n      replicas: 2'
 if mcp_ok '.'; then fail "a multi-replica mcp service accepted"; fi
 write_mcp_compose $'    deploy:\n      replicas: 1'
