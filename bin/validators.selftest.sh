@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Self-test for the platform-floor rules in bin/validate-manifest.mjs and
-# bin/validate-catalog.mjs (try-hola/hola spec 015). Uses the same ajv-cli the
+# bin/validate-catalog.mjs (try-hola/hola spec 015), and validate-catalog's
+# retired-versions.json check. Uses the same ajv-cli the
 # validators use (fetched by npx on first run).
 #
 #   bash bin/validators.selftest.sh
@@ -228,5 +229,29 @@ fi
 if catalog_ok "{\"apps\":[{\"id\":\"demo\",\"name\":\"Demo\",\"versions\":[$(v 1.1.0)],\"gatedVersions\":[$(v 1.1.0 0.12.0)]}]}"; then
   fail "a version listed in both arrays was accepted"
 fi
+
+# Retired pre-releases: a retired-versions.json next to the catalog is checked
+# against its schema, and the catalog must list none of the versions it retires.
+pre() { printf '{"version":"%s","channel":"beta","refs":{"oci":"ghcr.io/try-hola/demo:%s"}}' "$1" "$1"; }
+retired_ok() { # retired_ok <catalog versions[] items> <retired[] json>
+  printf '{"retired":%s}\n' "$2" > "$WORK/retired-versions.json"
+  catalog_ok "{\"apps\":[{\"id\":\"demo\",\"name\":\"Demo\",\"versions\":[$1]}]}"
+}
+retired_ok "$(v 1.0.0)" '[{"app":"demo","version":"1.1.0-beta.1","reason":"superseded"}]' \
+  || fail "a catalog without the retired version rejected"
+if retired_ok "$(v 1.0.0),$(pre 1.1.0-beta.1)" '[{"app":"demo","version":"1.1.0-beta.1","reason":"superseded"}]'; then
+  fail "a retired version still listed was accepted"
+fi
+if retired_ok "$(v 1.0.0)" '[{"app":"demo","version":"1.0.0","reason":"x"}]'; then
+  fail "retiring a release version was accepted"
+fi
+if retired_ok "$(v 1.0.0)" '[{"app":"demo","version":"1.1.0-beta.1"}]'; then fail "a retired entry with no reason was accepted"; fi
+if retired_ok "$(v 1.0.0)" '[{"app":"nope","version":"1.1.0-beta.1","reason":"x"}]'; then
+  fail "retiring a version of an app not in the catalog was accepted"
+fi
+if retired_ok "$(v 1.0.0)" '[{"app":"demo","version":"1.1.0-beta.1","reason":"x"},{"app":"demo","version":"1.1.0-beta.1","reason":"y"}]'; then
+  fail "a repeated retired entry was accepted"
+fi
+rm -f "$WORK/retired-versions.json"
 
 echo "validators selftest: OK"

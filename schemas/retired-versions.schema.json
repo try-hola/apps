@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/try-hola/apps/main/schemas/retired-versions.schema.json",
+  "title": "Retired pre-releases",
+  "description": "retired-versions.json: registry pre-releases bin/build-catalog.sh must not list even though their tag is still in the registry (docs/release-channels.md). Only pre-releases: a release leaves the catalog when package.json moves off it. Checked by bin/build-catalog.sh and bin/validate-catalog.mjs.",
+  "type": "object",
+  "required": ["retired"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "retired": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["app", "version", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "app": {
+            "description": "The catalog app id (the package name under src/).",
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "version": {
+            "description": "A pre-release version (it contains a '-').",
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+-[0-9A-Za-z.-]+$"
+          },
+          "reason": {
+            "description": "Why it is retired, for the reviewer and the history.",
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "./schemas/retired-versions.schema.json",
+  "retired": [
+    {
+      "app": "remo",
+      "version": "0.11.0-beta.1",
+      "reason": "Superseded: pins remo-web 4.4.0rc1, while the stable 0.10.3 already ships remo-web 4.4.2. Published before bundle signing and cannot be signed from the current workflow, so it would be uninstallable once official bundles require a signature."
+    },
+    {
+      "app": "remo",
+      "version": "0.11.0-beta.2",
+      "reason": "Superseded: pins remo-web 4.4.0rc2, while the stable 0.10.3 already ships remo-web 4.4.2, yet it outranks 0.10.3 by semver and is what the beta channel resolves to. Published before bundle signing and cannot be signed from the current workflow, so it would be uninstallable once official bundles require a signature."
+    }
+  ]
+}
