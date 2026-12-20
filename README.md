@@ -243,7 +243,7 @@ one line of manifest, and everything else is injected.
 | `backup@1` | app | declared | brokered | read-only mount of every app's data |
 | `push@1` | platform | declared | brokered | — |
 | `container-logs@1` | app | **implicit** | provisioned | a redacting, read-only Docker API façade |
-| `mcp@1` | platform | declared | provisioned | — (consent per endpoint; **not shipped**: accepted for the two pilot bundles, Omnigraph and Hindsight, which are floored at the Hola release that honours it and held until it ships) |
+| `mcp@1` | platform | declared | provisioned | — (consent per endpoint; **pre-release Hola only** (0.11.0-rc.19 and later): accepted for the two pilot bundles, Omnigraph and Hindsight, which are floored at `0.11.0-rc.19`, the first Hola release that honours it, and held until the owner approves the rollout) |
 
 CI (`bin/validate-manifest.mjs`) enforces the parts a schema can't:
 
@@ -544,7 +544,8 @@ The short version of how that gets published:
   main's `package.json`, so the registry is the only place it exists. `bin/build-catalog.sh` lists
   the tags with `oras repo tags`.
 - **Retention: the newest stable, plus every pre-release newer than it.** An rc retires itself the
-  moment it graduates. To abandon one, delete that version of the GHCR package.
+  moment it graduates. To abandon one, list it in [`retired-versions.json`](./retired-versions.json)
+  (a reviewed change; the registry tag stays), or delete that version of the GHCR package.
 - **The channel name is derived** from the version: the alphabetic prefix of the first prerelease
   identifier, lower-cased (`0.11.0-rc.1` → `rc`, `2.0.0-beta.3` → `beta`). It is emitted explicitly
   on every entry, `stable` included.

@@ -48,6 +48,30 @@ Two different sources, on purpose:
 itself the moment it graduates: the release that supersedes it is newer by semver precedence, so
 the rc drops out of the next regeneration. Nothing needs pruning by hand for the normal path.
 
+**Retiring a pre-release that will not graduate.** Name it in `retired-versions.json` at the
+repository root, with a reason:
+
+```json
+{
+  "$schema": "./schemas/retired-versions.schema.json",
+  "retired": [{ "app": "remo", "version": "0.11.0-beta.2", "reason": "Superseded by 0.10.3 (remo-web 4.4.2)." }]
+}
+```
+
+The generator drops it from the registry tags before retention, so it is not listed and its bundle
+manifest is not read; the tag stays in the registry. Use it for a pre-release that is still newer
+than the stable by semver but no longer should be offered: one whose content a later stable has
+overtaken (the channel would otherwise keep resolving to it), or one published before bundle
+signing that can no longer be signed (see [publishing-trust.md](./publishing-trust.md)). Only
+pre-releases can be listed, never the version in the app's own `package.json`; a malformed entry,
+a repeat, a missing reason or an unknown app fails the build, and `bin/validate-catalog.mjs` fails
+a `catalog.json` that still lists a retired version. Merging the change is enough: the next
+regeneration on `main` drops the entry.
+
+A host that already installed a retired version keeps running it. It is no longer offered to new
+installs, and that channel offers no update until a version newer than it is listed (a new
+pre-release, or the release it was heading for).
+
 **Channel names are derived**, not typed: the alphabetic prefix of the first prerelease
 identifier, lower-cased. `0.11.0-rc.1` → `rc`, `2.0.0-beta.3` → `beta`, `1.5.0-alpha.1` → `alpha`.
 A pre-release with no alphabetic prefix (`1.0.0-1`) has no channel name and fails the build.
@@ -90,8 +114,8 @@ catalog.json           0.10.1 stable  ──► 0.10.1 stable + 0.11.0-rc.1 rc �
    `hola install remo --channel rc --as remo-rc`.
 5. **Graduate or retire.** To graduate, bump the same PR to the release version (`0.11.0`) and
    merge it: the release publishes on main, moves `:latest`, becomes the stable entry, and the rc
-   drops out by the retention rule. To abandon an rc, close the PR and delete that version of the
-   GHCR package — the tag is the only thing keeping it in the index.
+   drops out by the retention rule. To abandon an rc, close the PR and list the version in
+   `retired-versions.json` (above), or delete that version of the GHCR package.
 
 ## Launching on a pre-release channel
 

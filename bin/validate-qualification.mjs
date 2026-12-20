@@ -239,8 +239,11 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
       `a blocking limitation (${blocking.map((l) => l.id).join(', ')}) means the level must be "experimental", not "${record.level}"`,
     );
   }
-  if (record.level === 'experimental' && (record.limitations ?? []).length === 0 && !latestFailed) {
-    err('level "experimental" needs a limitation or a failed case in the latest run to say why');
+  // Experimental means "known to break in a way an operator will hit": an
+  // informational limitation alone does not say why (try-hola/apps#257).
+  const breaking = (record.limitations ?? []).filter((l) => l.severity !== 'informational');
+  if (record.level === 'experimental' && breaking.length === 0 && !latestFailed) {
+    err('level "experimental" needs a degraded or blocking limitation or a failed case in the latest run to say why');
   }
 
   // --- upgrade audit ------------------------------------------------------

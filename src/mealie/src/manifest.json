@@ -1,6 +1,6 @@
 {
   "name": "mealie",
-  "version": "2.0.6",
+  "version": "2.0.7",
   "title": "Mealie",
   "description": "Self-hosted recipe manager and meal planner",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/mealie.svg",
@@ -54,7 +54,7 @@
       "command": [
         "sh",
         "-c",
-        "pg_dump -U mealie -d mealie -f /backups/mealie.sql"
+        "set -eu; umask 077; rm -f /backups/mealie.sql; pg_dump -U mealie -d mealie -f /backups/mealie.sql"
       ]
     },
     "postHook": {

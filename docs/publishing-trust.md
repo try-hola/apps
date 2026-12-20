@@ -67,9 +67,20 @@ case against a stub registry and runs on every pull request.
    — every reference should be anonymously pullable and signed.
 
 Pre-releases that only exist in the registry (published from a pull request, never merged)
-are not in `src/`, so step 2 does not re-sign them. Re-run that pull request's workflow
-(identical bytes: no push, signed with its `refs/pull/<n>/merge` identity), or let them
-retire when the rc graduates.
+are not in `src/`, so step 2 does not re-sign them. What re-signs one depends on when it was
+published:
+
+- **After this signing landed:** its own pull request run already signed it. If that failed,
+  re-run the run (identical bytes: no push, signed with its `refs/pull/<n>/merge` identity).
+- **Before it:** re-running an old run replays the workflow as it was then, which has no
+  signing step, and a fresh run of the pull request builds it merged with today's `main`:
+  either the bundle's bytes change and the version is refused as immutable, or the branch no
+  longer merges and the run never starts. It cannot be signed as published. Publish the next pre-release from the pull request (signed on
+  publish), and retire the unsigned one in `retired-versions.json`
+  ([release-channels.md](./release-channels.md)) so hosts that require a signature are not
+  offered a version they will refuse.
+
+`remo` 0.11.0-beta.1 and 0.11.0-beta.2 were the pre-signing case and are retired that way.
 
 ## Catalog regeneration and review
 

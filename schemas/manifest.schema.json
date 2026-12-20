@@ -791,8 +791,10 @@
           "enum": [
             "hex",
             "base64",
+            "base64-standard",
             "fernet"
-          ]
+          ],
+          "description": "hex: lowercase hex. base64: urlsafe base64 without padding (base64url). base64-standard: standard base64 (+, /) with = padding, e.g. the part after base64: in a Laravel APP_KEY; needs a minHolaVersion at or above the first Hola release that mints it (bin/validate-manifest.mjs enforces this). fernet: a Fernet key (always 32 bytes)."
         },
         "length": {
           "type": "integer",
@@ -898,7 +900,7 @@
         },
         "upgradeValue": {
           "type": "string",
-          "description": "The value an upgrade gives this key when the running release did not declare it; a fresh install gets `value`. Lets a bundle add a setting whose new-install default would change what an existing install does. Must be a valid value of this key (enum option, pattern, length, required); never on a secret; needs minHolaVersion at or above the release that honours it. Hola 0.11.0 or later."
+          "description": "The value an upgrade gives this key when the running release did not declare it; a fresh install gets `value`. Lets a bundle add a setting whose new-install default would change what an existing install does. Must be a valid value of this key (enum option, pattern, length, required); never on a secret; needs minHolaVersion at or above the release that honours it. Hola 0.11.0-rc.19 or later."
         },
         "generate": {
           "$ref": "#/$defs/paramGenerate",

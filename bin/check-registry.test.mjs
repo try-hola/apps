@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { checkApp, parseImageRef, registryRun, resolveRef } from './check-registry.mjs';
+import { appendRun, checkApp, parseImageRef, registryRun, resolveRef } from './check-registry.mjs';
 
 const D = (c) => `sha256:${c.repeat(64)}`;
 const noSleep = async () => {};
@@ -289,4 +289,29 @@ test('checkApp: a bundle never published (app not in catalog.json) is blocked on
     },
   );
   assert.equal(broken.bundle.status, 'fail');
+});
+
+test('appendRun: runs are append-only; a same-day re-run gets a distinct id', () => {
+  const run = (id, marker) => ({ id, date: '2026-12-15', marker });
+  const first = appendRun([run('2026-12-14-registry', 'old')], run('2026-12-15-registry', 'a'));
+  assert.deepEqual(
+    first.map((r) => [r.id, r.marker]),
+    [
+      ['2026-12-14-registry', 'old'],
+      ['2026-12-15-registry', 'a'],
+    ],
+  );
+  const second = appendRun(first, run('2026-12-15-registry', 'b'));
+  const third = appendRun(second, run('2026-12-15-registry', 'c'));
+  assert.deepEqual(
+    third.map((r) => [r.id, r.marker]),
+    [
+      ['2026-12-14-registry', 'old'],
+      ['2026-12-15-registry', 'a'],
+      ['2026-12-15-registry-2', 'b'],
+      ['2026-12-15-registry-3', 'c'],
+    ],
+  );
+  // The input is never modified.
+  assert.equal(first.length, 2);
 });

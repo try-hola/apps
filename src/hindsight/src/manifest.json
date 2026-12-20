@@ -238,7 +238,7 @@
     "auth@1",
     "mcp@1"
   ],
-  "minHolaVersion": "0.11.0",
+  "minHolaVersion": "0.11.0-rc.19",
   "mcp": [
     {
       "id": "bank1",

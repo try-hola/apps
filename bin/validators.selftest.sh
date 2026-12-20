@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Self-test for the platform-floor rules in bin/validate-manifest.mjs and
-# bin/validate-catalog.mjs (try-hola/hola spec 015). Uses the same ajv-cli the
+# bin/validate-catalog.mjs (try-hola/hola spec 015), and validate-catalog's
+# retired-versions.json check. Uses the same ajv-cli the
 # validators use (fetched by npx on first run).
 #
 #   bash bin/validators.selftest.sh
@@ -81,6 +82,19 @@ if profile_ok '.profiles += [{key: "extra", label: "Again"}]'; then fail "duplic
 if profile_ok '.profiles += [{key: "unused", label: "Unused"}]'; then fail "profile no service uses accepted"; fi
 if profile_ok 'del(.profiles)'; then fail "undeclared compose profile accepted"; fi
 
+# Two keys that map to the same HOLA_PROFILE_<KEY> variable (try-hola/hola#702):
+# Hola refuses the manifest, so the validator must too.
+write_compose '    expose: ["8080"]' '    profiles: ["gpu.cuda", "gpu-cuda"]'
+if profile_ok '.profiles = [{key: "gpu.cuda"}, {key: "gpu-cuda"}]'; then
+  fail "profile keys mapping to the same HOLA_PROFILE_ variable accepted"
+fi
+write_compose '    expose: ["8080"]' '    profiles: ["gpu", "GPU"]'
+if profile_ok '.profiles = [{key: "gpu"}, {key: "GPU"}]'; then
+  fail "profile keys differing only in case accepted (same HOLA_PROFILE_ variable)"
+fi
+write_compose '    expose: ["8080"]' '    profiles: ["gpu-cuda", "gpu-cuda2"]'
+profile_ok '.profiles = [{key: "gpu-cuda"}, {key: "gpu-cuda2"}]' || fail "distinct profile variables rejected"
+
 write_compose '    profiles: ["extra"]'
 if profile_ok '.'; then fail "profiled ingress service accepted"; fi
 
@@ -138,6 +152,9 @@ if mcp_ok '.mcp[0].service = "other"'; then fail "an mcp service not in compose 
 if mcp_ok '.mcp[0].port = 0'; then fail "port 0 accepted"; fi
 if mcp_ok 'del(.minHolaVersion)'; then fail "mcp without a floor accepted"; fi
 if mcp_ok '.minHolaVersion = "0.10.0"'; then fail "mcp below the first honouring release accepted"; fi
+# The floor is a release candidate (0.11.0-rc.19): it and the stable 0.11.0 pass, the candidate before it does not.
+mcp_ok '.minHolaVersion = "0.11.0-rc.19"' || fail "mcp at the first honouring release candidate rejected"
+if mcp_ok '.minHolaVersion = "0.11.0-rc.18"'; then fail "mcp below the first honouring release candidate accepted"; fi
 # Service-name rule (hola#738 item 3): mirrors hola's appDnsNameProblem for an mcp `service`
 # (platform names and prefixes, and the deployment routing-name shape). The control case proves the
 # fixture is otherwise valid, so each refusal below is the name rule and nothing else.
@@ -224,6 +241,42 @@ if grep -q "held/src/omnigraph/" "$WORK/held/out"; then fail "the held guard fla
 printf '{"name":"third","accepts":["mcp@1"]}\n' > "$WORK/held/src/third/src/manifest.json"
 grep -q "held/src/third/" <<< "$(held_guard_offenders "$WORK/held/src/third/src/manifest.json")" || fail "the held guard missed mcp@1 in accepts alone"
 
+# generate.kind "base64-standard" (try-hola/hola#707): standard base64 with `=`
+# padding. The schema accepts it; a bundle that uses it needs a floor at or above
+# the first Hola release that mints it, and while no release does, every use is
+# refused with that reason (not as a schema typo).
+gen_filter='.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base64-standard"}}]'
+manifest_ok '.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base64", length: 32}}]' \
+  || fail "generate.kind base64 rejected"
+if manifest_ok '.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base32"}}]'; then
+  fail "unknown generate.kind accepted"
+fi
+jq "$gen_filter | .minHolaVersion = \"99.0.0\"" "$base" > "$WORK/app/manifest.json"
+if gen_out="$(node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" 2>&1)"; then
+  fail "base64-standard accepted before any Hola release mints it"
+fi
+case "$gen_out" in
+  *"schema validation failed"*) fail "schema rejects generate.kind base64-standard: $gen_out" ;;
+  *"base64-standard"*"no released Hola"*) ;;
+  *) fail "base64-standard refused without naming the missing release: $gen_out" ;;
+esac
+gen_check() { # gen_check <floor|""> <since> — exits 0 when checkGenerateKinds reports nothing
+  jq "$gen_filter | if \$f == \"\" then del(.minHolaVersion) else .minHolaVersion = \$f end" --arg f "$1" "$base" \
+    > "$WORK/gen.json"
+  node --input-type=module -e "
+    import { readFileSync } from 'node:fs';
+    import { checkGenerateKinds } from '$SCRIPT_DIR/validate-manifest.mjs';
+    const issues = [];
+    checkGenerateKinds('gen', JSON.parse(readFileSync('$WORK/gen.json', 'utf8')), issues, '$2');
+    process.exitCode = issues.length === 0 ? 0 : 1;
+  "
+}
+gen_check 0.12.0 0.12.0 || fail "base64-standard at the first minting release rejected"
+gen_check 0.13.0 0.12.0 || fail "base64-standard above the first minting release rejected"
+if gen_check 0.11.0 0.12.0; then fail "base64-standard below the first minting release accepted"; fi
+if gen_check 0.12.0-rc.1 0.12.0; then fail "base64-standard on a prerelease of the minting release accepted"; fi
+if gen_check "" 0.12.0; then fail "base64-standard without a floor accepted"; fi
+
 catalog_ok() { # catalog_ok <json>
   printf '%s\n' "$1" > "$WORK/catalog.json"
   node "$SCRIPT_DIR/validate-catalog.mjs" "$WORK/catalog.json" > /dev/null 2>&1
@@ -242,5 +295,29 @@ fi
 if catalog_ok "{\"apps\":[{\"id\":\"demo\",\"name\":\"Demo\",\"versions\":[$(v 1.1.0)],\"gatedVersions\":[$(v 1.1.0 0.12.0)]}]}"; then
   fail "a version listed in both arrays was accepted"
 fi
+
+# Retired pre-releases: a retired-versions.json next to the catalog is checked
+# against its schema, and the catalog must list none of the versions it retires.
+pre() { printf '{"version":"%s","channel":"beta","refs":{"oci":"ghcr.io/try-hola/demo:%s"}}' "$1" "$1"; }
+retired_ok() { # retired_ok <catalog versions[] items> <retired[] json>
+  printf '{"retired":%s}\n' "$2" > "$WORK/retired-versions.json"
+  catalog_ok "{\"apps\":[{\"id\":\"demo\",\"name\":\"Demo\",\"versions\":[$1]}]}"
+}
+retired_ok "$(v 1.0.0)" '[{"app":"demo","version":"1.1.0-beta.1","reason":"superseded"}]' \
+  || fail "a catalog without the retired version rejected"
+if retired_ok "$(v 1.0.0),$(pre 1.1.0-beta.1)" '[{"app":"demo","version":"1.1.0-beta.1","reason":"superseded"}]'; then
+  fail "a retired version still listed was accepted"
+fi
+if retired_ok "$(v 1.0.0)" '[{"app":"demo","version":"1.0.0","reason":"x"}]'; then
+  fail "retiring a release version was accepted"
+fi
+if retired_ok "$(v 1.0.0)" '[{"app":"demo","version":"1.1.0-beta.1"}]'; then fail "a retired entry with no reason was accepted"; fi
+if retired_ok "$(v 1.0.0)" '[{"app":"nope","version":"1.1.0-beta.1","reason":"x"}]'; then
+  fail "retiring a version of an app not in the catalog was accepted"
+fi
+if retired_ok "$(v 1.0.0)" '[{"app":"demo","version":"1.1.0-beta.1","reason":"x"},{"app":"demo","version":"1.1.0-beta.1","reason":"y"}]'; then
+  fail "a repeated retired entry was accepted"
+fi
+rm -f "$WORK/retired-versions.json"
 
 echo "validators selftest: OK"

@@ -65,6 +65,14 @@ non-empty when `required`), is
 never allowed on a secret, and needs a `minHolaVersion` at or above the Hola release that
 honours it (the same release as `mcp@1`). A key the running release declared keeps its value.
 
+A generator (`generate`, only with `isSecret: true`) is a `kind` and an optional `length` in
+bytes (default 32): `hex` (lowercase hex), `base64` (urlsafe base64 without padding),
+`base64-standard` (standard base64 with `=` padding, the part after `base64:` in a
+Laravel-style `APP_KEY`) or `fernet` (a Fernet key, always 32 bytes). `base64-standard` needs
+a `minHolaVersion` at or above the first Hola release that mints it (try-hola/hola#707); no
+release does yet, so CI refuses a bundle that uses it until the validator records that
+release.
+
 ### `defaults`
 
 Install-time defaults: `ports` (container ports, never host-published by Hola) and

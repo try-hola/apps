@@ -12,7 +12,9 @@
 # registry pre-release is gated by the floor its OWN bundle manifest declares,
 # and a listed pre-release whose floor cannot be read fails the build; the
 # qualification summary never publishes a level the current bundle has not
-# earned (try-hola/hola spec 017).
+# earned (try-hola/hola spec 017), applying the level rules itself
+# (try-hola/apps#257); a pre-release named in retired-versions.json is never
+# listed or read, and a malformed entry fails the build.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -234,6 +236,65 @@ build || fail "build with an unnamed platform release failed"
 [ "$(q '.apps[0].qualification | [.level, .declaredLevel]')" = '["community","verified"]' ] \
   || fail "a run on an unnamed release published Verified: $(q '.apps[0].qualification')"
 
+# 16a. The generator applies the level rules itself (try-hola/apps#257): the
+#      PR-only validator is not the last line, since this runs on every push.
+#      A blocking limitation publishes Experimental, whatever was declared.
+write_app 1.3.0
+write_record community
+jq '.limitations[0].severity = "blocking"' "$WORK/qualification/demo.json" > "$WORK/q.json" && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a blocking limitation failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .invalidated]')" \
+  = '["experimental","community","Declared community, but it lists a blocking limitation (x)"]' ] \
+  || fail "a blocking limitation did not lower community: $(q '.apps[0].qualification')"
+write_record verified
+jq '.limitations[0].severity = "blocking"' "$WORK/qualification/demo.json" > "$WORK/q.json" && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a verified record and a blocking limitation failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .assessedBy]')" = '["experimental","verified","registry-api"]' ] \
+  || fail "a blocking limitation did not lower verified: $(q '.apps[0].qualification')"
+
+# 16b. A failed case in the latest run publishes Experimental.
+write_record verified
+jq '.runs[1].cases.install = {status: "fail", reason: "x", limitation: "x"}' "$WORK/qualification/demo.json" > "$WORK/q.json" \
+  && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a failed latest run failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .invalidated, .assessedBy]')" \
+  = '["experimental","verified","Declared verified, but the latest run (reg) has a failed case","registry-api"]' ] \
+  || fail "a failed latest run did not lower verified: $(q '.apps[0].qualification')"
+write_record community
+jq '.runs[1].cases.install = {status: "fail", reason: "x", limitation: "x"}' "$WORK/qualification/demo.json" > "$WORK/q.json" \
+  && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a failed latest run (community) failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel]')" = '["experimental","community"]' ] \
+  || fail "a failed latest run did not lower community: $(q '.apps[0].qualification')"
+# A failure in an OLDER run does not count: only the latest run decides.
+jq '.runs = [.runs[1], (.runs[0] | .date = "2026-12-02")]' "$WORK/qualification/demo.json" > "$WORK/q.json" \
+  && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with an older failed run failed"
+[ "$(q '.apps[0].qualification | [.level, has("declaredLevel")]')" = '["community",false]' ] \
+  || fail "an older failed run lowered the level: $(q '.apps[0].qualification')"
+
+# 16c. Verified needs every scenario to pass: one that has not publishes Community.
+write_record verified
+jq '.scenarios = [{id: "upload-persists", title: "t", area: "persistence", status: "pass", date: "2026-12-01"},
+                  {id: "restore-works", title: "t", area: "backup-restore", status: "fail", date: "2026-12-01", reason: "x", limitation: "x"}]' \
+  "$WORK/qualification/demo.json" > "$WORK/q.json" && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a failed scenario failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .invalidated]')" \
+  = '["community","verified","Declared verified, but scenario restore-works has not passed"]' ] \
+  || fail "a failed scenario did not lower verified: $(q '.apps[0].qualification')"
+# Every scenario passing keeps Verified.
+jq '.scenarios[1] |= (.status = "pass" | del(.reason, .limitation))' "$WORK/qualification/demo.json" > "$WORK/q.json" \
+  && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with passing scenarios failed"
+[ "$(q '.apps[0].qualification | [.level, has("invalidated")]')" = '["verified",false]' ] \
+  || fail "passing scenarios lowered verified: $(q '.apps[0].qualification')"
+
+# 16d. A declared Experimental is published as declared.
+write_record experimental
+build || fail "build with an experimental record failed"
+[ "$(q '.apps[0].qualification | [.level, has("declaredLevel"), has("invalidated")]')" = '["experimental",false,false]' ] \
+  || fail "experimental summary: $(q '.apps[0].qualification')"
+
 # 16. A bundle declaring `mcp` (try-hola/hola spec 002) is gated by its floor like any
 #     other floored release: it is listed ONLY under gatedVersions, never in versions[],
 #     so a host that cannot read the block is never offered it.
@@ -250,7 +311,42 @@ build || fail "build of an mcp-declaring bundle failed"
 # The index never carries a bundle's `mcp` block: it is read from the bundle, not the catalog.
 [ "$(q '[.. | objects | select(has("mcp"))] | length')" = '0' ] || fail "catalog.json carries an mcp block"
 
-# 17. The two MCP pilot bundles (try-hola/hola spec 002, slice 06), built from the REAL bundles against the
+# 17. Retired pre-releases (retired-versions.json): a retired rc is never listed and
+#     its bundle manifest is never read (here it would fail); the rest are unchanged.
+write_app 1.0.0
+reset_registry 1.0.0 1.1.0-beta.1 1.1.0-beta.2 1.1.0-rc.1
+touch "$STUB/bundles/1.1.0-beta.1.ERR"
+bundle 1.1.0-beta.2
+bundle 1.1.0-rc.1
+retire() { # retire <jq array of retired entries>
+  jq -n "{retired: $1}" > "$WORK/retired-versions.json"
+}
+retire '[{app: "demo", version: "1.1.0-beta.1", reason: "superseded"}]'
+build_registry || fail "build with a retired rc failed: $(cat "$WORK/out")"
+[ "$(q '.apps[0].versions | map(.version)')" = '["1.0.0","1.1.0-rc.1","1.1.0-beta.2"]' ] \
+  || fail "retired rc still listed: $(q '.apps[0].versions')"
+[ "$(fetched 1.1.0-beta.1)" = '0' ] || fail "read the manifest of a retired rc: $(cat "$STUB/calls")"
+
+# 18. Every malformed entry fails the build rather than being ignored.
+retire_fails() { # retire_fails <jq array> <what>
+  retire "$1"
+  if build_registry; then fail "$2 was accepted"; fi
+}
+retire_fails '[{app: "demo", version: "1.0.0", reason: "x"}]' "retiring a release version"
+retire_fails '[{app: "demo", version: "next", reason: "x"}]' "retiring a non-semver version"
+retire_fails '[{app: "demo", version: "1.1.0-beta.2"}]' "an entry with no reason"
+retire_fails '[{app: "demo", version: "1.1.0-beta.2", reason: " "}]' "an entry with a blank reason"
+retire_fails '[{app: "nope", version: "1.1.0-beta.2", reason: "x"}]' "an entry for an app with no package"
+retire_fails '[{app: "demo", version: "1.1.0-beta.2", reason: "x"}, {app: "demo", version: "1.1.0-beta.2", reason: "y"}]' \
+  "a repeated entry"
+printf '[]\n' > "$WORK/retired-versions.json"
+if build_registry; then fail "a retired-versions.json that is not an object was accepted"; fi
+# The repo's own version is never retired: package.json is the source of truth for it.
+write_app 1.1.0-rc.1
+retire_fails '[{app: "demo", version: "1.1.0-rc.1", reason: "x"}]' "retiring the version in package.json"
+rm -f "$WORK/retired-versions.json"
+
+# 19. The two MCP pilot bundles (try-hola/hola spec 002, slice 06), built from the REAL bundles against the
 #     committed index: each pilot version is listed ONLY under gatedVersions with its floor, the previous
 #     versions (Omnigraph 0.1.1, Hindsight 0.2.1) stay in versions[] for older hosts, and the index carries
 #     no `mcp` block (that field is tracked separately, try-hola/apps#761).

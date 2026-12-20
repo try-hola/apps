@@ -1,6 +1,6 @@
 {
   "name": "bookstack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "BookStack",
   "description": "Self-hosted wiki and documentation platform organised as shelves, books, chapters and pages",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/bookstack.svg",
@@ -116,7 +116,7 @@
       "command": [
         "sh",
         "-c",
-        "mariadb-dump --single-transaction --no-tablespaces -u\"$MARIADB_USER\" -p\"$MARIADB_PASSWORD\" --result-file=/backups/bookstack.sql \"$MARIADB_DATABASE\""
+        "set -eu; umask 077; rm -f /backups/bookstack.sql; mariadb-dump --single-transaction --no-tablespaces -u\"$MARIADB_USER\" -p\"$MARIADB_PASSWORD\" --result-file=/backups/bookstack.sql \"$MARIADB_DATABASE\""
       ]
     },
     "postHook": {

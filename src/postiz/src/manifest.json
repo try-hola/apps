@@ -1,6 +1,6 @@
 {
   "name": "postiz",
-  "version": "2.2.3",
+  "version": "2.2.5",
   "title": "Postiz",
   "description": "Open-source social media scheduling tool with AI features",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/postiz.svg",
@@ -77,7 +77,7 @@
         "command": [
           "sh",
           "-c",
-          "pg_dump -U postiz-user -d postiz-db-local -f /backups/postiz.sql"
+          "set -eu; umask 077; rm -f /backups/postiz.sql; pg_dump -U postiz-user -d postiz-db-local -f /backups/postiz.sql"
         ]
       },
       "postHook": {
@@ -96,7 +96,7 @@
         "command": [
           "sh",
           "-c",
-          "pg_dumpall -U temporal -f /backups/temporal.sql"
+          "set -eu; umask 077; rm -f /backups/temporal.sql /backups/temporal-databases.sql; dbs=$(psql -X -v ON_ERROR_STOP=1 -U temporal -d postgres -At -c \"SELECT datname FROM pg_database WHERE datallowconn AND NOT datistemplate AND datname <> 'postgres' ORDER BY datname\"); [ -n \"$dbs\" ]; for db in $dbs; do pg_dump -U temporal --create --clean --if-exists -d \"$db\"; done > /backups/temporal-databases.sql"
         ]
       },
       "postHook": {
@@ -104,7 +104,7 @@
         "command": [
           "sh",
           "-c",
-          "rm -f /backups/temporal.sql"
+          "rm -f /backups/temporal.sql /backups/temporal-databases.sql"
         ]
       }
     }
@@ -144,7 +144,7 @@
         "command": [
           "sh",
           "-c",
-          "psql -v ON_ERROR_STOP=1 -U temporal -d postgres -f /backups/temporal.sql"
+          "set -eu; set -o pipefail; if [ -f /backups/temporal-databases.sql ]; then psql -X -v ON_ERROR_STOP=1 -U temporal -d postgres -f /backups/temporal-databases.sql; elif [ -f /backups/temporal.sql ]; then psql -X -v ON_ERROR_STOP=1 -U temporal -d postgres -c 'DROP DATABASE IF EXISTS temporal'; sed '/^CREATE ROLE temporal;$/d' /backups/temporal.sql | psql -X -v ON_ERROR_STOP=1 -U temporal -d postgres; else echo 'no Temporal dump in /backups (temporal-databases.sql or temporal.sql)' >&2; exit 1; fi"
         ]
       }
     }

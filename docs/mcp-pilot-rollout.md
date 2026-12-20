@@ -1,8 +1,9 @@
 # MCP pilot rollout
 
 Two bundles, **Omnigraph** and **Hindsight**, declare an MCP endpoint for Hola's MCP gateway
-(try-hola/hola spec 002). MCP aggregation is **not shipped**: no Hola release reads the `mcp`
-block yet. This page records how the two bundles reach the catalog without publishing early.
+(try-hola/hola spec 002). The first Hola release that reads the `mcp` block is the release
+candidate `0.11.0-rc.19` (try-hola/hola#769); no stable Hola release reads it yet. This page records
+how the two bundles reach the catalog without publishing early.
 
 ## What changed in the bundles
 
@@ -12,7 +13,7 @@ block yet. This page records how the two bundles reach the catalog without publi
 | Endpoints | `graphs` | `bank1`, `bank2`, `bank3`, each bound to a memory-bank setting |
 | Direct `/mcp` on a **new** install | closed (`gateway-only`) | closed (`gateway-only`) |
 | Direct `/mcp` on an **upgraded** install | stays open (`direct`) until the operator changes the setting | stays open (`direct`) until the operator changes the setting |
-| Floor | `minHolaVersion` set to the Hola release that honours `mcp@1` and the platform changes below | same |
+| Floor | `minHolaVersion` `0.11.0-rc.19`, the first Hola release that honours `mcp@1` and the platform changes below | same |
 
 An upgraded install keeps its direct route through the manifest field `upgradeValue` on the
 direct-route setting (see the [manifest reference](contributing/manifest-reference.md#defaultenv)).
@@ -20,10 +21,11 @@ direct-route setting (see the [manifest reference](contributing/manifest-referen
 ## Order
 
 1. **Hola release** with `mcp@1`, the gateway's per-target `Host`, and `defaultEnv` `upgradeValue`.
+   Done: `cli-v0.11.0-rc.19` contains try-hola/hola#769.
 2. **Set the floors** in this repository: `MCP_MIN_HOLA_VERSION` in `bin/validate-manifest.mjs` and
-   both bundles' `minHolaVersion`, to that release. Until it exists they hold a placeholder
-   (`0.11.0`, above the newest release candidate) and the pull request stays a **draft**. The value
-   is a merge blocker, never a guessed version.
+   both bundles' `minHolaVersion`, to that release. Done: `0.11.0-rc.19`. Hola orders versions by
+   semver, so this pre-release floor admits rc.19, every later release candidate and the stable
+   `0.11.0`, and refuses rc.18 and older.
 3. **Owner approval.**
 4. **Merge.** Merging publishes the two bundle versions to GHCR; a pre-release version would publish
    from the pull request itself, so the bundles carry release versions.

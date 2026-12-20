@@ -1,6 +1,6 @@
 {
   "name": "nextcloud",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "Nextcloud",
   "description": "File sync and sharing with calendars, contacts and collaboration: your own cloud, with desktop and mobile sync clients",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/nextcloud.svg",
@@ -96,7 +96,7 @@
       "command": [
         "sh",
         "-c",
-        "pg_dump -U nextcloud -d nextcloud -f /backups/nextcloud.sql"
+        "set -eu; umask 077; rm -f /backups/nextcloud.sql; pg_dump -U nextcloud -d nextcloud -f /backups/nextcloud.sql"
       ]
     },
     "postHook": {

@@ -1,6 +1,6 @@
 {
   "name": "guacamole",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "title": "Apache Guacamole",
   "description": "Clientless remote desktop gateway — RDP, VNC and SSH in your browser",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/guacamole.svg",
@@ -28,7 +28,7 @@
   "backup": {
     "preHook": {
       "service": "postgres",
-      "command": ["sh", "-c", "pg_dump -U guacamole_user -d guacamole_db -f /backups/guacamole_db.sql"]
+      "command": ["sh", "-c", "set -eu; umask 077; rm -f /backups/guacamole_db.sql; pg_dump -U guacamole_user -d guacamole_db -f /backups/guacamole_db.sql"]
     },
     "postHook": {
       "service": "postgres",
