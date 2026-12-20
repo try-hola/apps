@@ -45,6 +45,26 @@
     ],
     "gaps": []
   },
+  "scenarios": [
+    {
+      "id": "temporal-restore-fresh-instance",
+      "title": "The Temporal databases in a backup restore onto a fresh temporal-postgres",
+      "area": "backup-restore",
+      "status": "pass",
+      "date": "2026-12-20",
+      "reason": "Bundle 2.2.5 hooks run by hand with docker exec against the pinned pgautoupgrade 18-alpine image, not through a Hola backup and restore; a Hola-driven restore is the run's restore case, which is still not-run.",
+      "evidence": [
+        "local-docker 2026-12-20: temporal-postgres populated by the pinned temporalio/auto-setup 1.29.7 (databases temporal and temporal_visibility, schema 1.18 / 1.9) plus a namespace p274-marker and a running workflow p274-wf; the 2.2.5 backup pre-hook wrote /backups/temporal-databases.sql at mode 0600",
+        "local-docker 2026-12-20: on a fresh temporal-postgres the 2.2.5 restore hook exited 0 with no error; temporal (39 tables) and temporal_visibility (3 tables) came back, per-table row counts and contents checksums equal to the source on 40 of 42 tables (the other two, cluster_membership and task_queues, are written by Temporal at shutdown, which came after the dump), namespaces default, p274-marker and temporal-system present, and the visibility row for p274-wf present",
+        "local-docker 2026-12-20: auto-setup started against the restored instance reported SERVING and listed workflow p274-wf (same run id) as Running in namespace p274-marker",
+        "local-docker 2026-12-20: a pg_dumpall temporal.sql written by the 2.2.4 pre-hook, restored by the 2.2.5 hook onto a fresh instance, exited 0 with row counts and contents checksums identical to the 2.2.5-format restore on all 42 tables; the 2.2.4 restore hook on the same file stopped at 'role \"temporal\" already exists' with no Temporal table restored (try-hola/apps#274)",
+        "local-docker 2026-12-20: with an invalid statement injected before a COPY the 2.2.5 restore hook exited 3 on the first error (ON_ERROR_STOP); with no dump in /backups it exited 1 naming the missing files"
+      ],
+      "issues": [
+        "https://github.com/try-hola/apps/issues/274"
+      ]
+    }
+  ],
   "runs": [
     {
       "id": "2026-12-15-registry",

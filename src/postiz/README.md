@@ -86,6 +86,25 @@ After creating your account, set `DISABLE_REGISTRATION=true`. Putting Postiz
 behind Authentik (forward-auth, or Postiz's built-in generic OAuth /
 `POSTIZ_GENERIC_OAUTH`) is a possible future enhancement.
 
+## Backup and restore
+
+The bundle accepts `backup@1` and `restore@1`. Before each backup it writes one
+dump per database, owner-only (mode `0600`), into `${HOLA_APP_DATA}/backups`, and
+removes them once the backup has been captured:
+
+- `postiz.sql` — Postiz's own database (`pg_dump`).
+- `temporal-databases.sql` — every Temporal database (`temporal` and
+  `temporal_visibility`), each dumped with `pg_dump --create --clean --if-exists`.
+  The container's own `temporal` role is not in the dump, so a restore onto a fresh
+  `temporal-postgres` loads every database with `ON_ERROR_STOP` on, instead of
+  stopping at `CREATE ROLE temporal` (try-hola/apps#274).
+
+Backups taken with bundle 2.2.4 or earlier hold a `pg_dumpall` dump named
+`temporal.sql` instead. The restore hook still loads it: it drops the empty
+`temporal` database the fresh container created, skips the dump's
+`CREATE ROLE temporal` line, and loads the rest with `ON_ERROR_STOP` on. When both
+files are present, `temporal-databases.sql` wins.
+
 ## First run
 
 Temporal runs database migrations on first boot, and Postiz waits for Temporal
