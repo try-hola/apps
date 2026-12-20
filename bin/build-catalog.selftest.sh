@@ -12,7 +12,8 @@
 # registry pre-release is gated by the floor its OWN bundle manifest declares,
 # and a listed pre-release whose floor cannot be read fails the build; the
 # qualification summary never publishes a level the current bundle has not
-# earned (try-hola/hola spec 017).
+# earned (try-hola/hola spec 017), applying the level rules itself
+# (try-hola/apps#257).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -233,6 +234,65 @@ jq '.runs[0].platform.release = "local"' "$WORK/qualification/demo.json" > "$WOR
 build || fail "build with an unnamed platform release failed"
 [ "$(q '.apps[0].qualification | [.level, .declaredLevel]')" = '["community","verified"]' ] \
   || fail "a run on an unnamed release published Verified: $(q '.apps[0].qualification')"
+
+# 16a. The generator applies the level rules itself (try-hola/apps#257): the
+#      PR-only validator is not the last line, since this runs on every push.
+#      A blocking limitation publishes Experimental, whatever was declared.
+write_app 1.3.0
+write_record community
+jq '.limitations[0].severity = "blocking"' "$WORK/qualification/demo.json" > "$WORK/q.json" && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a blocking limitation failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .invalidated]')" \
+  = '["experimental","community","Declared community, but it lists a blocking limitation (x)"]' ] \
+  || fail "a blocking limitation did not lower community: $(q '.apps[0].qualification')"
+write_record verified
+jq '.limitations[0].severity = "blocking"' "$WORK/qualification/demo.json" > "$WORK/q.json" && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a verified record and a blocking limitation failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .assessedBy]')" = '["experimental","verified","registry-api"]' ] \
+  || fail "a blocking limitation did not lower verified: $(q '.apps[0].qualification')"
+
+# 16b. A failed case in the latest run publishes Experimental.
+write_record verified
+jq '.runs[1].cases.install = {status: "fail", reason: "x", limitation: "x"}' "$WORK/qualification/demo.json" > "$WORK/q.json" \
+  && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a failed latest run failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .invalidated, .assessedBy]')" \
+  = '["experimental","verified","Declared verified, but the latest run (reg) has a failed case","registry-api"]' ] \
+  || fail "a failed latest run did not lower verified: $(q '.apps[0].qualification')"
+write_record community
+jq '.runs[1].cases.install = {status: "fail", reason: "x", limitation: "x"}' "$WORK/qualification/demo.json" > "$WORK/q.json" \
+  && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a failed latest run (community) failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel]')" = '["experimental","community"]' ] \
+  || fail "a failed latest run did not lower community: $(q '.apps[0].qualification')"
+# A failure in an OLDER run does not count: only the latest run decides.
+jq '.runs = [.runs[1], (.runs[0] | .date = "2026-12-02")]' "$WORK/qualification/demo.json" > "$WORK/q.json" \
+  && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with an older failed run failed"
+[ "$(q '.apps[0].qualification | [.level, has("declaredLevel")]')" = '["community",false]' ] \
+  || fail "an older failed run lowered the level: $(q '.apps[0].qualification')"
+
+# 16c. Verified needs every scenario to pass: one that has not publishes Community.
+write_record verified
+jq '.scenarios = [{id: "upload-persists", title: "t", area: "persistence", status: "pass", date: "2026-12-01"},
+                  {id: "restore-works", title: "t", area: "backup-restore", status: "fail", date: "2026-12-01", reason: "x", limitation: "x"}]' \
+  "$WORK/qualification/demo.json" > "$WORK/q.json" && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with a failed scenario failed"
+[ "$(q '.apps[0].qualification | [.level, .declaredLevel, .invalidated]')" \
+  = '["community","verified","Declared verified, but scenario restore-works has not passed"]' ] \
+  || fail "a failed scenario did not lower verified: $(q '.apps[0].qualification')"
+# Every scenario passing keeps Verified.
+jq '.scenarios[1] |= (.status = "pass" | del(.reason, .limitation))' "$WORK/qualification/demo.json" > "$WORK/q.json" \
+  && mv "$WORK/q.json" "$WORK/qualification/demo.json"
+build || fail "build with passing scenarios failed"
+[ "$(q '.apps[0].qualification | [.level, has("invalidated")]')" = '["verified",false]' ] \
+  || fail "passing scenarios lowered verified: $(q '.apps[0].qualification')"
+
+# 16d. A declared Experimental is published as declared.
+write_record experimental
+build || fail "build with an experimental record failed"
+[ "$(q '.apps[0].qualification | [.level, has("declaredLevel"), has("invalidated")]')" = '["experimental",false,false]' ] \
+  || fail "experimental summary: $(q '.apps[0].qualification')"
 
 # 16. A bundle declaring `mcp` (try-hola/hola spec 002) is gated by its floor like any
 #     other floored release: it is listed ONLY under gatedVersions, never in versions[],

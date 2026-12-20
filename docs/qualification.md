@@ -37,6 +37,11 @@ The level a host shows is never higher than the evidence supports *for what it i
   as `community` when its qualifying run is for an older bundle version, with
   `declaredLevel: "verified"` and `invalidated: "Verified at 1.3.0; bundle 1.4.0 has not
   been qualified"`. The badge drops the moment the new bundle merges.
+- **Evidence that contradicts the declared level.** `bin/build-catalog.sh` applies the
+  level rules above itself, not only the pull-request validator: a `blocking` limitation
+  or a `fail` in the latest run publishes `experimental`, and a `verified` record with a
+  scenario that has not passed publishes `community`, each with `declaredLevel` and an
+  `invalidated` reason.
 - **A different Hola release.** A Hola server shows a Verified app as Community when the
   run's `platform` major.minor is not the one it is running, or when it cannot tell what
   it is running, and says it was Verified.
