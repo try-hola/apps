@@ -13,7 +13,8 @@
 # and a listed pre-release whose floor cannot be read fails the build; the
 # qualification summary never publishes a level the current bundle has not
 # earned (try-hola/hola spec 017), applying the level rules itself
-# (try-hola/apps#257).
+# (try-hola/apps#257); a pre-release named in retired-versions.json is never
+# listed or read, and a malformed entry fails the build.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -309,5 +310,40 @@ build || fail "build of an mcp-declaring bundle failed"
   || fail "mcp bundle listed in versions[]: $(q '.apps[0].versions')"
 # The index never carries a bundle's `mcp` block: it is read from the bundle, not the catalog.
 [ "$(q '[.. | objects | select(has("mcp"))] | length')" = '0' ] || fail "catalog.json carries an mcp block"
+
+# 17. Retired pre-releases (retired-versions.json): a retired rc is never listed and
+#     its bundle manifest is never read (here it would fail); the rest are unchanged.
+write_app 1.0.0
+reset_registry 1.0.0 1.1.0-beta.1 1.1.0-beta.2 1.1.0-rc.1
+touch "$STUB/bundles/1.1.0-beta.1.ERR"
+bundle 1.1.0-beta.2
+bundle 1.1.0-rc.1
+retire() { # retire <jq array of retired entries>
+  jq -n "{retired: $1}" > "$WORK/retired-versions.json"
+}
+retire '[{app: "demo", version: "1.1.0-beta.1", reason: "superseded"}]'
+build_registry || fail "build with a retired rc failed: $(cat "$WORK/out")"
+[ "$(q '.apps[0].versions | map(.version)')" = '["1.0.0","1.1.0-rc.1","1.1.0-beta.2"]' ] \
+  || fail "retired rc still listed: $(q '.apps[0].versions')"
+[ "$(fetched 1.1.0-beta.1)" = '0' ] || fail "read the manifest of a retired rc: $(cat "$STUB/calls")"
+
+# 18. Every malformed entry fails the build rather than being ignored.
+retire_fails() { # retire_fails <jq array> <what>
+  retire "$1"
+  if build_registry; then fail "$2 was accepted"; fi
+}
+retire_fails '[{app: "demo", version: "1.0.0", reason: "x"}]' "retiring a release version"
+retire_fails '[{app: "demo", version: "next", reason: "x"}]' "retiring a non-semver version"
+retire_fails '[{app: "demo", version: "1.1.0-beta.2"}]' "an entry with no reason"
+retire_fails '[{app: "demo", version: "1.1.0-beta.2", reason: " "}]' "an entry with a blank reason"
+retire_fails '[{app: "nope", version: "1.1.0-beta.2", reason: "x"}]' "an entry for an app with no package"
+retire_fails '[{app: "demo", version: "1.1.0-beta.2", reason: "x"}, {app: "demo", version: "1.1.0-beta.2", reason: "y"}]' \
+  "a repeated entry"
+printf '[]\n' > "$WORK/retired-versions.json"
+if build_registry; then fail "a retired-versions.json that is not an object was accepted"; fi
+# The repo's own version is never retired: package.json is the source of truth for it.
+write_app 1.1.0-rc.1
+retire_fails '[{app: "demo", version: "1.1.0-rc.1", reason: "x"}]' "retiring the version in package.json"
+rm -f "$WORK/retired-versions.json"
 
 echo "build-catalog selftest: OK"

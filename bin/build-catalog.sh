@@ -37,9 +37,22 @@ set -euo pipefail
 # semver precedence (1.3.0 > 1.3.0-rc.10 > 1.3.0-rc.9). An rc is therefore
 # retired automatically the moment it graduates — the stable release that
 # supersedes it is newer, so it drops out on the next regeneration. To retire an
-# rc that will never graduate, delete that version of the GHCR package. Each
-# version is emitted exactly once (the server keeps the first occurrence of a
-# repeated version string and warns about the rest).
+# rc that will never graduate, list it in retired-versions.json (below), or
+# delete that version of the GHCR package. Each version is emitted exactly once
+# (the server keeps the first occurrence of a repeated version string and warns
+# about the rest).
+#
+# Retired pre-releases: retired-versions.json at the repository root names
+# registry pre-releases that must not be listed even though their tag is still
+# in the registry (e.g. one superseded by a newer stable that still outranks it
+# by semver, or one published before signing whose digest can no longer be
+# signed). It is applied to the registry tags before retention, so a retired
+# version is never listed and its bundle manifest is never read. Only
+# pre-releases can be retired: a stable entry is retired by reverting
+# package.json. The file is checked here and a malformed one fails the build: an
+# entry that is not a pre-release, that names the version in an app's own
+# package.json, that is repeated, that has no reason, or that names an app with
+# no package under src/. An absent file retires nothing.
 #
 # An app with no released version at all (launching on a pre-release channel)
 # has no stable entry: the pre-release in package.json is the floor instead, and
@@ -216,6 +229,33 @@ bundle_floor() { # bundle_floor <repo-ref> <version>
 
 cd "$REPO_ROOT"
 
+# Retired pre-releases (see "Retired pre-releases" above), as a JSON array of
+# { app, version } objects. Every problem is fatal: a silently ignored entry
+# would leave a version listed that a maintainer asked to retire.
+RETIRED='[]'
+RETIRED_FILE="$REPO_ROOT/retired-versions.json"
+if [ -f "$RETIRED_FILE" ]; then
+  jq -e 'type == "object" and (.retired | type == "array")' "$RETIRED_FILE" > /dev/null 2>&1 \
+    || die "retired-versions.json must be a JSON object with a \"retired\" array"
+  bad="$(jq -r '.retired | to_entries[]
+    | select((.value | type) != "object"
+        or (.value.app | type) != "string"
+        or (.value.version | type) != "string"
+        or ((.value.reason | type) != "string" or (.value.reason | test("\\S") | not)))
+    | "retired[\(.key)]"' "$RETIRED_FILE")"
+  [ -z "$bad" ] || die "retired-versions.json: $(echo "$bad" | head -n 1) needs a string app, version and non-empty reason"
+  while IFS=$'\t' read -r r_app r_version; do
+    [[ "$r_version" =~ $SEMVER_RE ]] \
+      || die "retired-versions.json: $r_app '$r_version' is not semver (major.minor.patch[-prerelease])"
+    [[ "$r_version" == *-* ]] \
+      || die "retired-versions.json: $r_app '$r_version' is a release version — only pre-releases are retired here; a release leaves the catalog when package.json moves off it"
+  done < <(jq -r '.retired[] | [.app, .version] | @tsv' "$RETIRED_FILE")
+  dup="$(jq -r '.retired | group_by([.app, .version])[] | select(length > 1) | "\(.[0].app) \(.[0].version)"' "$RETIRED_FILE" | head -n 1)"
+  [ -z "$dup" ] || die "retired-versions.json: $dup is listed more than once"
+  RETIRED="$(jq -c '[.retired[] | { app, version }]' "$RETIRED_FILE")"
+fi
+emitted_names='[]'
+
 # The previous index, for carry-forward (see "Platform floors" above). Read
 # before anything is written; absent or unreadable means "no history".
 PREVIOUS='{"apps":[]}'
@@ -276,6 +316,14 @@ for pkg_dir in src/*/; do
       | { grep -E "$SEMVER_RE" || true; } \
       | jq -R . | jq -s -c .)"
   fi
+
+  # Retired pre-releases leave the tag set before retention, so they are never
+  # listed and their bundle manifests are never read.
+  retired_versions="$(jq -c --arg app "$name" '[.[] | select(.app == $app) | .version]' <<< "$RETIRED")"
+  jq -e --arg v "$version" 'index($v) == null' <<< "$retired_versions" > /dev/null \
+    || die "retired-versions.json: $name '$version' is the version in src/$name_dir/package.json — move package.json off it instead of retiring it"
+  tags_json="$(jq -c --argjson retired "$retired_versions" '[.[] | select(. as $t | $retired | index($t) == null)]' <<< "$tags_json")"
+  emitted_names="$(jq -c --arg n "$name" '. + [$n]' <<< "$emitted_names")"
 
   # Resolve versions[]: the repo's stable, plus every registry pre-release newer
   # than it, newest first, each tagged with its channel. $1 maps a registry
@@ -474,6 +522,11 @@ for pkg_dir in src/*/; do
       + (if ($gated | length) > 0 then { gatedVersions: $gated } else {} end)')"
   apps+=("$app_json")
 done
+
+# An entry for an app this build did not emit retires nothing; fail rather than
+# leave a stale or misspelled entry that looks like it is doing its job.
+unknown="$(jq -r --argjson names "$emitted_names" '[.[] | select(.app as $a | $names | index($a) == null) | .app] | unique | join(", ")' <<< "$RETIRED")"
+[ -z "$unknown" ] || die "retired-versions.json names no catalog app: $unknown (no publishable package under src/)"
 
 if [ "${#apps[@]}" -eq 0 ]; then
   printf '{\n  "apps": []\n}\n' > "$OUTPUT"

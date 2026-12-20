@@ -543,7 +543,8 @@ The short version of how that gets published:
   main's `package.json`, so the registry is the only place it exists. `bin/build-catalog.sh` lists
   the tags with `oras repo tags`.
 - **Retention: the newest stable, plus every pre-release newer than it.** An rc retires itself the
-  moment it graduates. To abandon one, delete that version of the GHCR package.
+  moment it graduates. To abandon one, list it in [`retired-versions.json`](./retired-versions.json)
+  (a reviewed change; the registry tag stays), or delete that version of the GHCR package.
 - **The channel name is derived** from the version: the alphabetic prefix of the first prerelease
   identifier, lower-cased (`0.11.0-rc.1` → `rc`, `2.0.0-beta.3` → `beta`). It is emitted explicitly
   on every entry, `stable` included.

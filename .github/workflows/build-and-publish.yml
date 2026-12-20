@@ -28,6 +28,7 @@ on:
       - 'bin/**'
       - 'schemas/**'
       - 'catalog.json'
+      - 'retired-versions.json'
       - 'qualification/**'
       - 'examples/**'
       - 'docs/**'
@@ -41,6 +42,7 @@ on:
       - 'bin/**'
       - 'schemas/**'
       - 'catalog.json'
+      - 'retired-versions.json'
       - 'qualification/**'
       - 'examples/**'
       - 'docs/**'
@@ -266,7 +268,8 @@ jobs:
   #
   # Stable entries come from each package.json; PRE-RELEASE entries come from the
   # app's GHCR tags, which is where a PR-published rc lives (it is never merged
-  # into main's package.json). That is why this job needs a registry login and
+  # into main's package.json), minus the pre-releases retired-versions.json
+  # retires. That is why this job needs a registry login and
   # ORAS, and why it runs with CATALOG_PRERELEASES=require: a registry hiccup
   # must fail the workflow, not quietly publish a catalog with every pre-release
   # retired. `workflow_dispatch` on main is the button for pulling a freshly

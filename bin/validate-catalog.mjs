@@ -8,6 +8,10 @@
 //   node bin/validate-catalog.mjs                 # <repo root>/catalog.json
 //   node bin/validate-catalog.mjs path/to/catalog.json
 //
+// When a retired-versions.json sits next to the catalog, it is checked against
+// schemas/retired-versions.schema.json and the catalog must list none of the
+// pre-releases it retires (docs/release-channels.md).
+//
 // Exits non-zero with actionable "app/field: problem" messages on any failure.
 
 import { spawnSync } from 'node:child_process';
@@ -18,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = dirname(SCRIPT_DIR);
 const SCHEMA_PATH = join(REPO_ROOT, 'schemas', 'catalog.schema.json');
+const RETIRED_SCHEMA_PATH = join(REPO_ROOT, 'schemas', 'retired-versions.schema.json');
 
 // Mirrors isValidChannelName() in try-hola/hola packages/shared/src/index.ts.
 const CHANNEL_NAME_RE = /^[a-z][a-z0-9-]{0,31}$/;
@@ -25,10 +30,10 @@ const STABLE_CHANNEL = 'stable';
 // Mirrors HOLA_VERSION_PATTERN in try-hola/hola packages/shared/src/index.ts.
 const HOLA_VERSION_RE = /^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 
-function runAjv(catalogPath) {
+function runAjv(dataPath, schemaPath = SCHEMA_PATH) {
   const result = spawnSync(
     'npx',
-    ['--yes', 'ajv-cli', 'validate', '-s', SCHEMA_PATH, '-d', catalogPath, '--spec=draft2020', '--strict=false'],
+    ['--yes', 'ajv-cli', 'validate', '-s', schemaPath, '-d', dataPath, '--spec=draft2020', '--strict=false'],
     { encoding: 'utf8' },
   );
   const ok = result.status === 0;
@@ -123,6 +128,50 @@ function checkApp(app, index, issues) {
   // (spec 005 FR-015; try-hola/hola#568).
 }
 
+/**
+ * retired-versions.json, when present next to the catalog: its shape, and that
+ * the catalog lists none of the versions it retires. A retired version that is
+ * still listed means the index was generated without the file (or by an older
+ * generator), and hosts would still be offered it.
+ */
+function checkRetired(retiredPath, apps, issues) {
+  const label = relative(REPO_ROOT, retiredPath) || 'retired-versions.json';
+  const { ok, output } = runAjv(retiredPath, RETIRED_SCHEMA_PATH);
+  if (!ok) issues.push(`${label}: schema validation failed\n${output}`);
+
+  let retired;
+  try {
+    retired = JSON.parse(readFileSync(retiredPath, 'utf8'))?.retired;
+  } catch (err) {
+    issues.push(`${label}: failed to parse JSON (${err.message})`);
+    return;
+  }
+  if (!Array.isArray(retired)) return;
+
+  const byId = new Map(apps.filter((a) => typeof a?.id === 'string').map((a) => [a.id, a]));
+  const seen = new Set();
+  for (const entry of retired) {
+    const { app, version } = entry ?? {};
+    if (typeof app !== 'string' || typeof version !== 'string') continue;
+    const key = `${app} ${version}`;
+    if (seen.has(key)) issues.push(`${label}: ${key} is listed more than once`);
+    seen.add(key);
+    const listed = byId.get(app);
+    if (!listed) {
+      issues.push(`${label}: ${app} is not an app in the catalog, so retiring ${version} does nothing`);
+      continue;
+    }
+    for (const field of ['versions', 'gatedVersions']) {
+      const entries = Array.isArray(listed[field]) ? listed[field] : [];
+      if (entries.some((e) => e?.version === version)) {
+        issues.push(
+          `${app}/${field}[${version}]: retired in ${label} but still listed — regenerate catalog.json with bin/build-catalog.sh`,
+        );
+      }
+    }
+  }
+}
+
 function main() {
   const arg = process.argv[2];
   const catalogPath = arg ? resolve(process.cwd(), arg) : join(REPO_ROOT, 'catalog.json');
@@ -156,6 +205,9 @@ function main() {
     }
     checkApp(app, index, issues);
   });
+
+  const retiredPath = join(dirname(catalogPath), 'retired-versions.json');
+  if (existsSync(retiredPath)) checkRetired(retiredPath, apps, issues);
 
   const rel = relative(REPO_ROOT, catalogPath);
   if (issues.length > 0) {
