@@ -115,7 +115,8 @@ docker compose exec -u www-data nextcloud php occ user:resetpassword admin
 `accepts: ["backup@1", "restore@1"]`.
 
 - **Backup.** The pre-hook runs `pg_dump -U nextcloud -d nextcloud -f
-  /backups/nextcloud.sql` in `db`; the snapshot then copies the data root (the dump,
+  /backups/nextcloud.sql` in `db` under `umask 077`, so the dump is readable only by its
+  owner (mode `0600`) while it exists; the snapshot then copies the data root (the dump,
   the files under `html/`) and the post-hook removes the dump. Users' files are copied
   as they are at that moment; Nextcloud is not put in maintenance mode, so a file
   changed during the backup can disagree slightly with the database (fixed by
