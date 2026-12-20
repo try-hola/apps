@@ -130,7 +130,7 @@ die() {
   exit 1
 }
 
-command -v jq >/dev/null 2>&1 || die "jq is required"
+command -v jq > /dev/null 2>&1 || die "jq is required"
 
 # Resolve the discovery mode once, up front: whether pre-releases are listed is a
 # property of the run, never of an individual app.
@@ -140,7 +140,7 @@ case "$PRERELEASES" in
     DISCOVER=false
     ;;
   auto)
-    if ! command -v oras >/dev/null 2>&1; then
+    if ! command -v oras > /dev/null 2>&1; then
       echo "Warning: ORAS CLI not installed — emitting STABLE versions only." >&2
       echo "         Pre-release (channel) entries are read from the registry;" >&2
       echo "         install oras (https://oras.land/docs/installation) or set" >&2
@@ -149,7 +149,7 @@ case "$PRERELEASES" in
     fi
     ;;
   require)
-    command -v oras >/dev/null 2>&1 \
+    command -v oras > /dev/null 2>&1 \
       || die "CATALOG_PRERELEASES=require but the ORAS CLI is not installed — refusing to emit a catalog without pre-release discovery"
     ;;
   *)
@@ -170,7 +170,7 @@ list_registry_tags() { # list_registry_tags <repo-ref>
     # (auth, network, registry error) is fatal: an empty listing is
     # indistinguishable from "every pre-release was retired", and acting on it
     # would drop live versions out of the public index.
-    if grep -qiE 'not found|name unknown|repository name not known' <<<"$out"; then
+    if grep -qiE 'not found|name unknown|repository name not known' <<< "$out"; then
       echo "note: $ref has no published tags yet" >&2
       return 0
     fi
@@ -189,18 +189,18 @@ bundle_floor() { # bundle_floor <repo-ref> <version>
   local repo=$1 version=$2 manifest digest bundle_manifest floor_type floor
   manifest="$(oras manifest fetch "$repo:$version")" \
     || die "cannot read the published manifest of $repo:$version — refusing to list it without knowing its platform floor"
-  digest="$(jq -r '[.layers[]? | select(.annotations["org.opencontainers.image.title"] == "manifest.json") | .digest] | if length == 1 then .[0] else "" end' <<<"$manifest" 2>/dev/null)" \
+  digest="$(jq -r '[.layers[]? | select(.annotations["org.opencontainers.image.title"] == "manifest.json") | .digest] | if length == 1 then .[0] else "" end' <<< "$manifest" 2> /dev/null)" \
     || die "$repo:$version: its OCI manifest is not valid JSON"
   [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
     || die "$repo:$version: the bundle has no single manifest.json layer, so its platform floor cannot be read"
   bundle_manifest="$(oras blob fetch --output - "$repo@$digest")" \
     || die "cannot fetch manifest.json ($digest) of $repo:$version — refusing to list it without knowing its platform floor"
-  floor_type="$(jq -r 'if type == "object" then (.minHolaVersion | type) else "not-an-object" end' <<<"$bundle_manifest" 2>/dev/null)" \
+  floor_type="$(jq -r 'if type == "object" then (.minHolaVersion | type) else "not-an-object" end' <<< "$bundle_manifest" 2> /dev/null)" \
     || die "$repo:$version: its bundle manifest.json is not valid JSON"
   [ "$floor_type" != "not-an-object" ] || die "$repo:$version: its bundle manifest.json is not a JSON object"
   [ "$floor_type" = "null" ] || [ "$floor_type" = "string" ] \
     || die "$repo:$version: minHolaVersion in its bundle manifest.json is a $floor_type, not a version string"
-  floor="$(jq -r '.minHolaVersion // empty' <<<"$bundle_manifest")"
+  floor="$(jq -r '.minHolaVersion // empty' <<< "$bundle_manifest")"
   if [ -n "$floor" ]; then
     [[ "$floor" =~ $FLOOR_RE ]] \
       || die "$repo:$version: minHolaVersion '$floor' in its bundle manifest.json is not a version (expected [v]major.minor.patch[-prerelease])"
@@ -213,7 +213,7 @@ cd "$REPO_ROOT"
 # The previous index, for carry-forward (see "Platform floors" above). Read
 # before anything is written; absent or unreadable means "no history".
 PREVIOUS='{"apps":[]}'
-if [ -f "$OUTPUT" ] && jq -e '.apps | type == "array"' "$OUTPUT" >/dev/null 2>&1; then
+if [ -f "$OUTPUT" ] && jq -e '.apps | type == "array"' "$OUTPUT" > /dev/null 2>&1; then
   PREVIOUS="$(jq -c '{ apps: [ .apps[] | { id, versions: (.versions // []), gatedVersions: (.gatedVersions // []) } ] }' "$OUTPUT")"
 fi
 
@@ -224,14 +224,26 @@ for pkg_dir in src/*/; do
   manifest="$pkg_dir/src/manifest.json"
 
   # A publishable package needs package.json + the loose-layer files.
-  [ -f "$pkg_json" ] || { echo "skip $name_dir: no package.json" >&2; continue; }
-  [ -f "$pkg_dir/src/compose.yaml" ] || { echo "skip $name_dir: no src/compose.yaml" >&2; continue; }
-  [ -f "$manifest" ] || { echo "skip $name_dir: no src/manifest.json" >&2; continue; }
+  [ -f "$pkg_json" ] || {
+    echo "skip $name_dir: no package.json" >&2
+    continue
+  }
+  [ -f "$pkg_dir/src/compose.yaml" ] || {
+    echo "skip $name_dir: no src/compose.yaml" >&2
+    continue
+  }
+  [ -f "$manifest" ] || {
+    echo "skip $name_dir: no src/manifest.json" >&2
+    continue
+  }
 
   name="$(jq -r '.name // empty' "$pkg_json")"
   [ -n "$name" ] || name="$name_dir"
   version="$(jq -r '.version // empty' "$pkg_json")"
-  [ -n "$version" ] || { echo "skip $name_dir: no version in package.json" >&2; continue; }
+  [ -n "$version" ] || {
+    echo "skip $name_dir: no version in package.json" >&2
+    continue
+  }
   [[ "$version" =~ $SEMVER_RE ]] \
     || die "$name_dir: version '$version' in package.json is not semver (major.minor.patch[-prerelease]); channel resolution needs semver precedence"
 
@@ -248,7 +260,7 @@ for pkg_dir in src/*/; do
     [[ "$floor" =~ $FLOOR_RE ]] \
       || die "$name_dir: minHolaVersion '$floor' in src/manifest.json is not a version (expected [v]major.minor.patch[-prerelease]); enforcing hosts would refuse every install"
   fi
-  previous_app="$(jq -c --arg id "$name" '[.apps[] | select(.id == $id)][0] // null' <<<"$PREVIOUS")"
+  previous_app="$(jq -c --arg id "$name" '[.apps[] | select(.id == $id)][0] // null' <<< "$PREVIOUS")"
 
   # Pre-release tags live only in the registry (published from a PR, never
   # merged into package.json), so listing them is the only way to see them.
@@ -263,13 +275,13 @@ for pkg_dir in src/*/; do
   # than it, newest first, each tagged with its channel. $1 maps a registry
   # pre-release to the floor its own bundle manifest declares (see below).
   resolve_versions() { # resolve_versions <bundle-floors-json>
-  jq -n \
-    --arg repo_version "$version" \
-    --argjson tags "$tags_json" \
-    --arg oci_repo "$oci_repo" \
-    --arg floor "$floor" \
-    --argjson bundle_floors "$1" \
-    --argjson previous "$previous_app" '
+    jq -n \
+      --arg repo_version "$version" \
+      --argjson tags "$tags_json" \
+      --arg oci_repo "$oci_repo" \
+      --arg floor "$floor" \
+      --argjson bundle_floors "$1" \
+      --argjson previous "$previous_app" '
     def parse:
       capture("^(?<maj>[0-9]+)\\.(?<min>[0-9]+)\\.(?<pat>[0-9]+)(?:-(?<pre>[0-9A-Za-z.-]+))?$");
     # Semver precedence as a comparable jq array. A release outranks any
@@ -360,8 +372,8 @@ for pkg_dir in src/*/; do
     while IFS= read -r pre; do
       pre_floor="$(bundle_floor "$oci_repo" "$pre")"
       [ -z "$pre_floor" ] && continue
-      bundle_floors="$(jq -c --arg v "$pre" --arg f "$pre_floor" '. + {($v): $f}' <<<"$bundle_floors")"
-    done < <(jq -r --arg rv "$version" '(.versions + .gatedVersions)[].version | select(contains("-") and . != $rv)' <<<"$versions_result")
+      bundle_floors="$(jq -c --arg v "$pre" --arg f "$pre_floor" '. + {($v): $f}' <<< "$bundle_floors")"
+    done < <(jq -r --arg rv "$version" '(.versions + .gatedVersions)[].version | select(contains("-") and . != $rv)' <<< "$versions_result")
     versions_result="$(resolve_versions "$bundle_floors")"
   fi
 
@@ -371,7 +383,7 @@ for pkg_dir in src/*/; do
   while IFS= read -r channel; do
     [[ "$channel" =~ $CHANNEL_NAME_RE ]] \
       || die "$name: derived channel '$channel' does not match the channel grammar $CHANNEL_NAME_RE (a prerelease identifier with no alphabetic prefix?)"
-  done < <(jq -r '(.versions + .gatedVersions)[].channel' <<<"$versions_result")
+  done < <(jq -r '(.versions + .gatedVersions)[].channel' <<< "$versions_result")
 
   # Qualification summary (see "Qualification" above).
   qualification='null'
@@ -426,8 +438,8 @@ for pkg_dir in src/*/; do
     --arg icon "$(jq -r '.icon // empty' "$manifest")" \
     --arg category "$(jq -r '.category // empty' "$manifest")" \
     --argjson tags "$(jq -c '(.tags // [])' "$manifest")" \
-    --argjson versions "$(jq -c '.versions' <<<"$versions_result")" \
-    --argjson gated "$(jq -c '.gatedVersions' <<<"$versions_result")" \
+    --argjson versions "$(jq -c '.versions' <<< "$versions_result")" \
+    --argjson gated "$(jq -c '.gatedVersions' <<< "$versions_result")" \
     --argjson qualification "$qualification" \
     '{
       id: $id,

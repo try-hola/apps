@@ -11,7 +11,10 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-fail() { echo "FAIL: $1" >&2; exit 1; }
+fail() {
+  echo "FAIL: $1" >&2
+  exit 1
+}
 
 # record_ok <app> <jq filter> [root] — the app's record, perturbed, against its own bundle.
 record_ok() {
@@ -22,7 +25,10 @@ record_ok() {
 }
 rejects() { # rejects <app> <jq filter> <expected message> <what>
   if record_ok "$1" "$2"; then fail "$4 was accepted"; fi
-  grep -q -- "$3" "$WORK/out" || { cat "$WORK/out" >&2; fail "$4: expected \"$3\""; }
+  grep -q -- "$3" "$WORK/out" || {
+    cat "$WORK/out" >&2
+    fail "$4: expected \"$3\""
+  }
 }
 
 # A qualifying VM run: every case pass, with a digest, a platform release, an OS and an arch.
@@ -32,10 +38,16 @@ VM_RUN='.runs[0] + {id: "2026-12-15-vm", environment: {kind: "vm", description: 
 
 # --- accepted ---------------------------------------------------------------
 for app in uptime-kuma immich postiz omnigraph craft-apps; do
-  record_ok "$app" '.' || { cat "$WORK/out" >&2; fail "unmodified $app record rejected"; }
+  record_ok "$app" '.' || {
+    cat "$WORK/out" >&2
+    fail "unmodified $app record rejected"
+  }
 done
 record_ok uptime-kuma ".runs += [$VM_RUN] | .level = \"verified\"" \
-  || { cat "$WORK/out" >&2; fail "a verified record with a qualifying run was rejected"; }
+  || {
+    cat "$WORK/out" >&2
+    fail "a verified record with a qualifying run was rejected"
+  }
 record_ok uptime-kuma ".runs += [$VM_RUN | .cases.auth = {status: \"not-applicable\", reason: \"no auth\"}] | .level = \"verified\"" \
   || fail "not-applicable rejected in a qualifying run"
 
@@ -57,7 +69,10 @@ rejects uptime-kuma ".runs += [$VM_RUN | .platform.release = \"local\"] | .level
 rejects uptime-kuma '.runs[0].cases.install = {status: "fail", reason: "x", issues: ["https://github.com/try-hola/apps/issues/1"]}' \
   'so the level must be "experimental"' 'community whose latest run failed'
 record_ok uptime-kuma '.runs[0].cases.install = {status: "fail", reason: "x", issues: ["https://github.com/try-hola/apps/issues/1"]} | .level = "experimental"' \
-  || { cat "$WORK/out" >&2; fail "experimental with a failed case in the latest run was rejected"; }
+  || {
+    cat "$WORK/out" >&2
+    fail "experimental with a failed case in the latest run was rejected"
+  }
 
 # --- cases ------------------------------------------------------------------
 rejects uptime-kuma '.runs[0].cases.install = {status: "not-run"}' 'needs a reason' 'a not-run case without a reason'
@@ -86,7 +101,10 @@ rejects gitea '.scenarios[0].reason = ""' 'needs a reason' 'a scenario not run w
 rejects gitea '.scenarios[0].status = "fail"' 'a failed scenario must name a limitation or an issue' 'a failed scenario with no limitation or issue'
 rejects gitea '.scenarios[0] += {status: "fail", limitation: "nope"}' 'names unknown limitation' 'a failed scenario naming an unknown limitation'
 record_ok gitea '.scenarios[0] += {status: "fail", issues: ["https://github.com/try-hola/apps/issues/1"]}' \
-  || { cat "$WORK/out" >&2; fail "a failed scenario naming an issue was rejected"; }
+  || {
+    cat "$WORK/out" >&2
+    fail "a failed scenario naming an issue was rejected"
+  }
 
 # --- the record agrees with its bundle --------------------------------------
 rejects immich '.backupCoverage.hookedServices = []' 'disagrees with the manifest' 'hooked services that disagree with the manifest'

@@ -24,10 +24,16 @@ function fakeRegistry(routes, { rateLimitOnce = new Set() } = {}) {
     const [, path, kind, ref] = m;
     const scope = `repository:${path}:pull`;
     if (init?.headers?.Authorization !== `Bearer tok:${scope}`) {
-      return new Response('', { status: 401, headers: { 'www-authenticate': `Bearer realm="https://${u.host}/token",service="${u.host}",scope="${scope}"` } });
+      return new Response('', {
+        status: 401,
+        headers: { 'www-authenticate': `Bearer realm="https://${u.host}/token",service="${u.host}",scope="${scope}"` },
+      });
     }
     const key = `${u.host}/${path}@${ref}`;
-    if (rateLimitOnce.has(key) && !limited.has(key)) { limited.add(key); return new Response('', { status: 429, headers: { 'retry-after': '1' } }); }
+    if (rateLimitOnce.has(key) && !limited.has(key)) {
+      limited.add(key);
+      return new Response('', { status: 429, headers: { 'retry-after': '1' } });
+    }
     const body = routes[key];
     if (body === undefined) return new Response('not found', { status: 404 });
     if (typeof body === 'number') return new Response('', { status: body });
@@ -36,15 +42,32 @@ function fakeRegistry(routes, { rateLimitOnce = new Set() } = {}) {
   return { fetchImpl, calls };
 }
 
-const multiArch = { mediaType: 'application/vnd.oci.image.index.v1+json', manifests: [
-  { platform: { os: 'linux', architecture: 'amd64' } }, { platform: { os: 'linux', architecture: 'arm64', variant: 'v8' } },
-  { platform: { os: 'unknown', architecture: 'unknown' } },
-] };
-const singleArch = { mediaType: 'application/vnd.oci.image.manifest.v1+json', config: { mediaType: 'application/vnd.oci.image.config.v1+json', digest: D('c') } };
-const bundleManifest = { mediaType: 'application/vnd.oci.image.manifest.v1+json', config: { mediaType: 'application/vnd.oci.empty.v1+json', digest: D('e') }, layers: [] };
+const multiArch = {
+  mediaType: 'application/vnd.oci.image.index.v1+json',
+  manifests: [
+    { platform: { os: 'linux', architecture: 'amd64' } },
+    { platform: { os: 'linux', architecture: 'arm64', variant: 'v8' } },
+    { platform: { os: 'unknown', architecture: 'unknown' } },
+  ],
+};
+const singleArch = {
+  mediaType: 'application/vnd.oci.image.manifest.v1+json',
+  config: { mediaType: 'application/vnd.oci.image.config.v1+json', digest: D('c') },
+};
+const bundleManifest = {
+  mediaType: 'application/vnd.oci.image.manifest.v1+json',
+  config: { mediaType: 'application/vnd.oci.empty.v1+json', digest: D('e') },
+  layers: [],
+};
 
 test('parseImageRef maps Docker Hub short names and keeps the digest as the reference', () => {
-  assert.deepEqual(parseImageRef('redis:7.4-alpine'), { host: 'registry-1.docker.io', path: 'library/redis', tag: '7.4-alpine', digest: undefined, reference: '7.4-alpine' });
+  assert.deepEqual(parseImageRef('redis:7.4-alpine'), {
+    host: 'registry-1.docker.io',
+    path: 'library/redis',
+    tag: '7.4-alpine',
+    digest: undefined,
+    reference: '7.4-alpine',
+  });
   const r = parseImageRef(`docker.io/valkey/valkey:9@${D('a')}`);
   assert.equal(r.host, 'registry-1.docker.io');
   assert.equal(r.path, 'valkey/valkey');
@@ -79,12 +102,20 @@ test('resolveRef: single-arch manifest reads the platform from its config blob',
 test('resolveRef: 404 is a fail, a network error is blocked, a 429 is retried then blocked', async () => {
   const { fetchImpl } = fakeRegistry({});
   assert.equal((await resolveRef('ghcr.io/a/missing:1', { fetchImpl, sleep: noSleep })).status, 'fail');
-  const down = async () => { throw Object.assign(new Error('fetch failed'), { cause: { code: 'ENOTFOUND' } }); };
+  const down = async () => {
+    throw Object.assign(new Error('fetch failed'), { cause: { code: 'ENOTFOUND' } });
+  };
   const b = await resolveRef('lscr.io/linuxserver/x:1', { fetchImpl: down, sleep: noSleep });
   assert.equal(b.status, 'blocked');
   assert.match(b.reason, /lscr\.io/);
-  const once = fakeRegistry({ [`ghcr.io/a/rl@${D('4')}`]: multiArch }, { rateLimitOnce: new Set([`ghcr.io/a/rl@${D('4')}`]) });
-  assert.equal((await resolveRef(`ghcr.io/a/rl:1@${D('4')}`, { fetchImpl: once.fetchImpl, sleep: noSleep })).status, 'pass');
+  const once = fakeRegistry(
+    { [`ghcr.io/a/rl@${D('4')}`]: multiArch },
+    { rateLimitOnce: new Set([`ghcr.io/a/rl@${D('4')}`]) },
+  );
+  assert.equal(
+    (await resolveRef(`ghcr.io/a/rl:1@${D('4')}`, { fetchImpl: once.fetchImpl, sleep: noSleep })).status,
+    'pass',
+  );
   const always = async () => new Response('', { status: 429 });
   assert.equal((await resolveRef('ghcr.io/a/x:1', { fetchImpl: always, sleep: noSleep })).status, 'blocked');
 });
@@ -100,9 +131,15 @@ test('checkApp: pins, architecture and an unpublished bundle', async () => {
   ].join('\n');
   const { fetchImpl } = fakeRegistry({
     [`ghcr.io/a/one@${D('1')}`]: multiArch,
-    ['ghcr.io/a/unpinned@2']: { mediaType: 'application/vnd.oci.image.index.v1+json', manifests: [{ platform: { os: 'linux', architecture: 'arm64' } }] },
+    ['ghcr.io/a/unpinned@2']: {
+      mediaType: 'application/vnd.oci.image.index.v1+json',
+      manifests: [{ platform: { os: 'linux', architecture: 'arm64' } }],
+    },
   });
-  const r = await checkApp({ app: 'demo', version: '1.1.0', org: 'try-hola', compose }, { fetchImpl, sleep: noSleep, publishedVersion: '1.0.0' });
+  const r = await checkApp(
+    { app: 'demo', version: '1.1.0', org: 'try-hola', compose },
+    { fetchImpl, sleep: noSleep, publishedVersion: '1.0.0' },
+  );
   assert.equal(r.cases['image-pins'].status, 'fail');
   assert.match(r.cases['image-pins'].reason, /ghcr\.io\/a\/unpinned:2/);
   assert.equal(r.cases.architecture.status, 'fail', 'an image without linux/amd64 fails architecture');
@@ -112,7 +149,10 @@ test('checkApp: pins, architecture and an unpublished bundle', async () => {
 
 test('checkApp: everything resolvable is a pass with the bundle digest', async () => {
   const compose = `services:\n  web:\n    image: ghcr.io/a/one:1@${D('1')}\n`;
-  const { fetchImpl } = fakeRegistry({ [`ghcr.io/a/one@${D('1')}`]: multiArch, ['ghcr.io/try-hola/demo@1.0.0']: bundleManifest });
+  const { fetchImpl } = fakeRegistry({
+    [`ghcr.io/a/one@${D('1')}`]: multiArch,
+    ['ghcr.io/try-hola/demo@1.0.0']: bundleManifest,
+  });
   const r = await checkApp({ app: 'demo', version: '1.0.0', compose }, { fetchImpl, sleep: noSleep });
   assert.equal(r.cases['anonymous-pull'].status, 'pass');
   assert.equal(r.cases.architecture.status, 'pass');
@@ -143,26 +183,57 @@ test('registryRun: only the measured cases can pass; host cases are not-run; sta
   const result = {
     version: '1.0.0',
     bundle: { status: 'pass', digest: D('b') },
-    cases: { 'anonymous-pull': { status: 'pass', reason: 'ok' }, 'image-pins': { status: 'pass', reason: 'ok' }, architecture: { status: 'blocked', reason: 'lscr.io' } },
+    cases: {
+      'anonymous-pull': { status: 'pass', reason: 'ok' },
+      'image-pins': { status: 'pass', reason: 'ok' },
+      architecture: { status: 'blocked', reason: 'lscr.io' },
+    },
   };
   const run = registryRun({ result, manifest: {}, date: '2026-12-15', harnessRef: 'x', description: 'test' });
   assert.equal(run.environment.kind, 'registry-api');
   assert.equal(Object.keys(run.cases).length, 15);
-  const passes = Object.entries(run.cases).filter(([, v]) => v.status === 'pass').map(([k]) => k).sort();
+  const passes = Object.entries(run.cases)
+    .filter(([, v]) => v.status === 'pass')
+    .map(([k]) => k)
+    .sort();
   assert.deepEqual(passes, ['anonymous-pull', 'image-pins']);
   assert.equal(run.cases.install.status, 'not-run');
   assert.equal(run.cases.auth.status, 'not-applicable');
   assert.equal(run.cases.privileges.status, 'not-applicable');
   for (const v of Object.values(run.cases)) if (v.status !== 'pass') assert.ok(v.reason);
-  const withAuth = registryRun({ result, manifest: { auth: { mode: 'forward-auth' }, provides: ['backup@1'] }, date: '2026-12-15', harnessRef: 'x', description: 't' });
+  const withAuth = registryRun({
+    result,
+    manifest: { auth: { mode: 'forward-auth' }, provides: ['backup@1'] },
+    date: '2026-12-15',
+    harnessRef: 'x',
+    description: 't',
+  });
   assert.equal(withAuth.cases.auth.status, 'not-run');
   assert.equal(withAuth.cases.privileges.status, 'not-run');
-  const ownLogin = registryRun({ result, manifest: { auth: { mode: 'none' }, consumes: 'app-registry' }, date: '2026-12-15', harnessRef: 'x', description: 't' });
+  const ownLogin = registryRun({
+    result,
+    manifest: { auth: { mode: 'none' }, consumes: 'app-registry' },
+    date: '2026-12-15',
+    harnessRef: 'x',
+    description: 't',
+  });
   assert.equal(ownLogin.cases.auth.status, 'not-applicable', 'mode none without a fallback involves no Hola SSO');
   assert.equal(ownLogin.cases.privileges.status, 'not-run', 'consuming a capability is consented to at install');
-  const gated = registryRun({ result, manifest: { auth: { mode: 'none', fallback: 'forward-auth' } }, date: '2026-12-15', harnessRef: 'x', description: 't' });
+  const gated = registryRun({
+    result,
+    manifest: { auth: { mode: 'none', fallback: 'forward-auth' } },
+    date: '2026-12-15',
+    harnessRef: 'x',
+    description: 't',
+  });
   assert.equal(gated.cases.auth.status, 'not-run');
-  const unpublished = registryRun({ result: { ...result, bundle: { status: 'blocked', reason: 'not published' } }, manifest: {}, date: '2026-12-15', harnessRef: 'x', description: 't' });
+  const unpublished = registryRun({
+    result: { ...result, bundle: { status: 'blocked', reason: 'not published' } },
+    manifest: {},
+    date: '2026-12-15',
+    harnessRef: 'x',
+    description: 't',
+  });
   assert.equal(unpublished.bundleDigest, null);
   assert.match(unpublished.bundleDigestReason, /not published/);
 });
@@ -172,7 +243,10 @@ test('checkApp: a bundle never published (app not in catalog.json) is blocked on
   const routes = { [`ghcr.io/a/one@${D('1')}`]: multiArch };
   // GHCR answers 401 to an anonymous pull of a package that does not exist yet.
   const unknown401 = fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@0.1.0']: 401 });
-  const fresh = await checkApp({ app: 'demo', version: '0.1.0', compose }, { fetchImpl: unknown401.fetchImpl, sleep: noSleep, neverPublished: true });
+  const fresh = await checkApp(
+    { app: 'demo', version: '0.1.0', compose },
+    { fetchImpl: unknown401.fetchImpl, sleep: noSleep, neverPublished: true },
+  );
   assert.equal(fresh.bundle.status, 'blocked');
   assert.match(fresh.bundle.reason, /not published yet/);
   assert.match(fresh.bundle.reason, /not in catalog\.json/);
@@ -180,19 +254,39 @@ test('checkApp: a bundle never published (app not in catalog.json) is blocked on
   assert.equal(fresh.cases.architecture.status, 'pass', 'the images are still measured');
 
   const unknown404 = fakeRegistry(routes);
-  const fresh404 = await checkApp({ app: 'demo', version: '0.1.0', compose }, { fetchImpl: unknown404.fetchImpl, sleep: noSleep, neverPublished: true });
+  const fresh404 = await checkApp(
+    { app: 'demo', version: '0.1.0', compose },
+    { fetchImpl: unknown404.fetchImpl, sleep: noSleep, neverPublished: true },
+  );
   assert.equal(fresh404.bundle.status, 'blocked');
 
   // A published app (listed in catalog.json) whose bundle will not pull anonymously
   // — a private package — is a real failure, whatever the version.
   const privatePkg = fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@1.0.0']: 401 });
-  const published = await checkApp({ app: 'demo', version: '1.0.0', compose }, { fetchImpl: privatePkg.fetchImpl, sleep: noSleep, publishedVersion: '1.0.0', neverPublished: false });
+  const published = await checkApp(
+    { app: 'demo', version: '1.0.0', compose },
+    { fetchImpl: privatePkg.fetchImpl, sleep: noSleep, publishedVersion: '1.0.0', neverPublished: false },
+  );
   assert.equal(published.bundle.status, 'fail');
   assert.equal(published.cases['anonymous-pull'].status, 'fail');
-  const bumped = await checkApp({ app: 'demo', version: '1.1.0', compose }, { fetchImpl: fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@1.1.0']: 401 }).fetchImpl, sleep: noSleep, publishedVersion: '1.0.0' });
+  const bumped = await checkApp(
+    { app: 'demo', version: '1.1.0', compose },
+    {
+      fetchImpl: fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@1.1.0']: 401 }).fetchImpl,
+      sleep: noSleep,
+      publishedVersion: '1.0.0',
+    },
+  );
   assert.equal(bumped.bundle.status, 'fail', 'a 401 for a published app is not explained by an unpublished bump');
 
   // Never published, but the registry answered something other than 401/404.
-  const broken = await checkApp({ app: 'demo', version: '0.1.0', compose }, { fetchImpl: fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@0.1.0']: 500 }).fetchImpl, sleep: noSleep, neverPublished: true });
+  const broken = await checkApp(
+    { app: 'demo', version: '0.1.0', compose },
+    {
+      fetchImpl: fakeRegistry({ ...routes, ['ghcr.io/try-hola/demo@0.1.0']: 500 }).fetchImpl,
+      sleep: noSleep,
+      neverPublished: true,
+    },
+  );
   assert.equal(broken.bundle.status, 'fail');
 });

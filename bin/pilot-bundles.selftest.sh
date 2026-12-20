@@ -17,27 +17,31 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 WORK="$(mktemp -d)"
 RUN="pilotst$(date +%s)$$"
 cleanup() {
-  docker ps -aq --filter "label=$RUN" 2>/dev/null | xargs -r docker rm -f >/dev/null 2>&1 || true
-  docker network ls -q --filter "label=$RUN" 2>/dev/null | xargs -r docker network rm >/dev/null 2>&1 || true
+  docker ps -aq --filter "label=$RUN" 2> /dev/null | xargs -r docker rm -f > /dev/null 2>&1 || true
+  docker network ls -q --filter "label=$RUN" 2> /dev/null | xargs -r docker network rm > /dev/null 2>&1 || true
   rm -rf "$WORK"
 }
 trap cleanup EXIT
 
-fail() { echo "FAIL: $1" >&2; exit 1; }
+fail() {
+  echo "FAIL: $1" >&2
+  exit 1
+}
 
 OG="$REPO_ROOT/src/omnigraph/src"
 HS="$REPO_ROOT/src/hindsight/src"
 
 # --- both manifests validate ------------------------------------------------------------------
-node "$SCRIPT_DIR/validate-manifest.mjs" "$OG/manifest.json" >/dev/null 2>&1 || fail "omnigraph manifest invalid"
-node "$SCRIPT_DIR/validate-manifest.mjs" "$HS/manifest.json" >/dev/null 2>&1 || fail "hindsight manifest invalid"
+node "$SCRIPT_DIR/validate-manifest.mjs" "$OG/manifest.json" > /dev/null 2>&1 || fail "omnigraph manifest invalid"
+node "$SCRIPT_DIR/validate-manifest.mjs" "$HS/manifest.json" > /dev/null 2>&1 || fail "hindsight manifest invalid"
 
 # --- bundle lint: a pilot endpoint's gateway credential is never the app's admin credential -----
 # The schema cannot know which key is the admin credential, so the list lives here.
-admin_key() { case "$1" in omnigraph) echo OMNIGRAPH_TOKEN ;; hindsight) echo HINDSIGHT_API_KEY ;; esac; }
+admin_key() { case "$1" in omnigraph) echo OMNIGRAPH_TOKEN ;; hindsight) echo HINDSIGHT_API_KEY ;; esac }
 pilot_secret_ok() { # pilot_secret_ok <app> <manifest>   (exit 1 when any endpoint names the admin credential)
-  local admin; admin="$(admin_key "$1")"
-  jq -e --arg admin "$admin" '[.mcp[] | select(.auth.mode == "bearer") | .auth.secretEnv] | (length > 0) and (index($admin) == null)' "$2" >/dev/null
+  local admin
+  admin="$(admin_key "$1")"
+  jq -e --arg admin "$admin" '[.mcp[] | select(.auth.mode == "bearer") | .auth.secretEnv] | (length > 0) and (index($admin) == null)' "$2" > /dev/null
 }
 pilot_secret_ok omnigraph "$OG/manifest.json" || fail "omnigraph's endpoint credential is its admin credential (or absent)"
 pilot_secret_ok hindsight "$HS/manifest.json" || fail "hindsight's endpoint credential is its admin credential (or absent)"
@@ -50,23 +54,25 @@ if pilot_secret_ok hindsight "$WORK/neg-hs.json"; then fail "the bundle lint acc
 
 # --- the tokens: generated, required, secret ----------------------------------------------------
 for spec in "$OG:OMNIGRAPH_MCP_TOKEN" "$HS:HINDSIGHT_MCP_TOKEN"; do
-  d="${spec%%:*}"; k="${spec##*:}"
-  jq -e --arg k "$k" '.defaultEnv[] | select(.key == $k) | .isSecret == true and .required == true and .generate.kind == "hex" and .generate.length == 32' "$d/manifest.json" >/dev/null \
+  d="${spec%%:*}"
+  k="${spec##*:}"
+  jq -e --arg k "$k" '.defaultEnv[] | select(.key == $k) | .isSecret == true and .required == true and .generate.kind == "hex" and .generate.length == 32' "$d/manifest.json" > /dev/null \
     || fail "$k is not a required, generated (32-byte hex) secret"
 done
 
 # --- the direct-route setting: enum of exactly two values, closed by default, upgrade keeps direct ----
 for spec in "$OG:OMNIGRAPH_MCP_DIRECT_ROUTE" "$HS:HINDSIGHT_MCP_DIRECT_ROUTE"; do
-  d="${spec%%:*}"; k="${spec##*:}"
+  d="${spec%%:*}"
+  k="${spec##*:}"
   jq -e --arg k "$k" '.defaultEnv[] | select(.key == $k)
     | .type == "enum" and .advanced == true and .isSecret == false and .value == "gateway-only" and .upgradeValue == "direct"
-      and ([.options[].value] | sort) == ["direct","gateway-only"]' "$d/manifest.json" >/dev/null \
+      and ([.options[].value] | sort) == ["direct","gateway-only"]' "$d/manifest.json" > /dev/null \
     || fail "$k is not an enum of exactly gateway-only|direct, defaulting to gateway-only with upgradeValue direct"
 done
 
 # --- both bundles accept mcp@1 and are floored ---------------------------------------------------
 for d in "$OG" "$HS"; do
-  jq -e '(.accepts | index("mcp@1")) != null and (.minHolaVersion | type) == "string" and (.mcp | length) >= 1' "$d/manifest.json" >/dev/null || fail "$d: mcp@1 / floor / mcp block missing"
+  jq -e '(.accepts | index("mcp@1")) != null and (.minHolaVersion | type) == "string" and (.mcp | length) >= 1' "$d/manifest.json" > /dev/null || fail "$d: mcp@1 / floor / mcp block missing"
 done
 
 # --- Omnigraph: the dedicated actor -------------------------------------------------------------
@@ -74,7 +80,7 @@ grep -q 'OMNIGRAPH_SERVER_BEARER_TOKENS_JSON.*"hola-admin":"${OMNIGRAPH_TOKEN}",
   || fail "omnigraph compose does not map the hola-mcp actor to OMNIGRAPH_MCP_TOKEN beside hola-admin"
 # The initial cluster policy still names only the admin actor: hola-mcp starts with no rights anywhere.
 init_block="$(awk '/^  omnigraph-init:/{f=1} f' "$OG/compose.yaml")"
-grep -q 'hola-mcp' <<<"$init_block" && fail "omnigraph-init names hola-mcp (the actor must hold no cluster right)"
+grep -q 'hola-mcp' <<< "$init_block" && fail "omnigraph-init names hola-mcp (the actor must hold no cluster right)"
 grep -q 'OMNIGRAPH_MCP_ALLOWED_HOSTS: *"${HOLA_APP_HOST}"' "$OG/compose.yaml" && fail "omnigraph still allow-lists the public host unconditionally"
 
 # --- start-up wrapper extraction ----------------------------------------------------------------
@@ -92,14 +98,15 @@ service_script() {
   ' "$1" | sed 's/\$\$/$/g'
 }
 
-STUBS="$WORK/stubs"; mkdir -p "$STUBS"
-cat > "$STUBS/hostname" <<'STUB'
+STUBS="$WORK/stubs"
+mkdir -p "$STUBS"
+cat > "$STUBS/hostname" << 'STUB'
 #!/bin/sh
 # Stand-in for `hostname -i`: prints what the test put in FAKE_HOSTNAME_I.
 printf '%s\n' "${FAKE_HOSTNAME_I:-}"
 STUB
 chmod +x "$STUBS/hostname"
-cat > "$STUBS/entrypoint" <<'STUB'
+cat > "$STUBS/entrypoint" << 'STUB'
 #!/bin/sh
 # Stand-in for the image's own entrypoint: reports what the wrapper handed it.
 echo "HOSTS=${OMNIGRAPH_MCP_ALLOWED_HOSTS:-<unset>}"
@@ -109,7 +116,8 @@ STUB
 chmod +x "$STUBS/entrypoint"
 
 run_wrapper() { # run_wrapper <script-file> [VAR=value ...]  -> stdout of the stub; exit status of the wrapper
-  local script="$1"; shift
+  local script="$1"
+  shift
   env -i PATH="$STUBS:/usr/bin:/bin" "$@" /bin/sh "$script"
 }
 
@@ -128,8 +136,14 @@ for odd in "" "Direct" "direct " "gateway" "DIRECT" "true" "1"; do
   [ "$(og "10.1.2.3" "$odd" | hosts_of)" = "10.1.2.3" ] || fail "mode '$odd' did not fail closed to gateway-only"
 done
 [ "$(og "10.1.2.3 fe80::1 172.18.0.5" gateway-only | hosts_of)" = "10.1.2.3,172.18.0.5" ] || fail "IPv6 addresses were not left out of the allow-list"
-[ "$(og "fe80::42:acff:fe12:2 2001:db8::1" gateway-only >/dev/null 2>&1; echo $?)" != "0" ] || fail "an IPv6-only container did not fail closed"
-[ "$(og "" gateway-only >/dev/null 2>&1; echo $?)" != "0" ] || fail "no address did not fail closed"
+[ "$(
+  og "fe80::42:acff:fe12:2 2001:db8::1" gateway-only > /dev/null 2>&1
+  echo $?
+)" != "0" ] || fail "an IPv6-only container did not fail closed"
+[ "$(
+  og "" gateway-only > /dev/null 2>&1
+  echo $?
+)" != "0" ] || fail "no address did not fail closed"
 if og "10.1.2.3" gateway-only | hosts_of | grep -q '[*]'; then fail "a wildcard reached the allow-list"; fi
 [ "$(og "10.1.2.3" direct | sed -n 's/^PILOT_LEFT=//p')" = "0" ] || fail "the wrapper left its PILOT_* inputs in the server's environment"
 # An unsafe public host value cannot add entries beyond the one it is (no comma smuggling in gateway-only).
@@ -142,9 +156,15 @@ service_script "$HS/compose.yaml" hindsight-api | sed "s#/app/start-all.sh#$STUB
 grep -q "$STUBS/entrypoint" "$hs_script" || fail "the hindsight wrapper does not exec /app/start-all.sh"
 hs() { run_wrapper "$hs_script" PILOT_MCP_TOKEN="$1" PILOT_MCP_DIRECT_ROUTE="$2"; }
 [ "$(hs tok-abc gateway-only | sed -n 's/^MCPTOKEN=//p')" = "tok-abc" ] || fail "gateway-only did not export the MCP-only token"
-[ "$(hs "" gateway-only >/dev/null 2>&1; echo $?)" != "0" ] || fail "gateway-only with an empty token did not fail closed (an empty token would fall back to the REST key on MCP)"
+[ "$(
+  hs "" gateway-only > /dev/null 2>&1
+  echo $?
+)" != "0" ] || fail "gateway-only with an empty token did not fail closed (an empty token would fall back to the REST key on MCP)"
 [ "$(hs tok-abc direct | sed -n 's/^MCPTOKEN=//p')" = "<unset>" ] || fail "direct mode set the MCP-only token (it must keep today's behavior)"
-[ "$(hs "" direct >/dev/null 2>&1; echo $?)" = "0" ] || fail "direct mode with no token refused to start"
+[ "$(
+  hs "" direct > /dev/null 2>&1
+  echo $?
+)" = "0" ] || fail "direct mode with no token refused to start"
 for odd in "" "Direct" "direct " "gateway"; do
   [ "$(hs tok-abc "$odd" | sed -n 's/^MCPTOKEN=//p')" = "tok-abc" ] || fail "mode '$odd' did not fail closed to gateway-only"
 done
@@ -157,18 +177,18 @@ for n in 1 2 3; do
     | $e.path == "/mcp/{bank}/" and $e.service == "hindsight-api" and $e.port == 8888
       and $e.params.bank.env == "HINDSIGHT_MCP_BANK_" + $n
       and ([.defaultEnv[] | select(.key == "HINDSIGHT_MCP_BANK_" + $n)][0]
-           | .isSecret == false and .maxLength == 64 and .pattern == "^[A-Za-z0-9_~-][A-Za-z0-9._~-]{0,63}$")' "$HS/manifest.json" >/dev/null \
+           | .isSecret == false and .maxLength == 64 and .pattern == "^[A-Za-z0-9_~-][A-Za-z0-9._~-]{0,63}$")' "$HS/manifest.json" > /dev/null \
     || fail "bank$n endpoint or HINDSIGHT_MCP_BANK_$n setting does not match the contract"
 done
-jq -e '[.defaultEnv[] | select(.key == "HINDSIGHT_MCP_BANK_1")][0] | .value == "default" and .required == true' "$HS/manifest.json" >/dev/null || fail "bank slot 1 is not required with default"
+jq -e '[.defaultEnv[] | select(.key == "HINDSIGHT_MCP_BANK_1")][0] | .value == "default" and .required == true' "$HS/manifest.json" > /dev/null || fail "bank slot 1 is not required with default"
 for n in 2 3; do
-  jq -e --arg n "$n" '[.defaultEnv[] | select(.key == "HINDSIGHT_MCP_BANK_" + $n)][0] | .value == "" and .required == false and .advanced == true' "$HS/manifest.json" >/dev/null \
+  jq -e --arg n "$n" '[.defaultEnv[] | select(.key == "HINDSIGHT_MCP_BANK_" + $n)][0] | .value == "" and .required == false and .advanced == true' "$HS/manifest.json" > /dev/null \
     || fail "bank slot $n is not optional, advanced and empty"
 done
-jq -e '.auth.forwardAuth.bypassPaths == ["/v1/","/mcp"]' "$HS/manifest.json" >/dev/null || fail "hindsight's bypassPaths changed"
+jq -e '.auth.forwardAuth.bypassPaths == ["/v1/","/mcp"]' "$HS/manifest.json" > /dev/null || fail "hindsight's bypassPaths changed"
 
 # --- nginx: /mcp is closed unless the mode is exactly `direct` ---------------------------------------
-if ! docker version >/dev/null 2>&1; then fail "docker is required for the nginx closure case"; fi
+if ! docker version > /dev/null 2>&1; then fail "docker is required for the nginx closure case"; fi
 NGINX_IMAGE="$(sed -n 's#^    image: \(docker.io/nginxinc/nginx-unprivileged[^ ]*\)$#\1#p' "$HS/compose.yaml" | head -1)"
 [ -n "$NGINX_IMAGE" ] || fail "cannot read the nginx image from the hindsight compose"
 nginx_conf() { # nginx_conf <mode>: the bundle's inline nginx config with the setting substituted
@@ -176,17 +196,17 @@ nginx_conf() { # nginx_conf <mode>: the bundle's inline nginx config with the se
     | sed 's/\$\$/$/g' | sed "s#\${HINDSIGHT_MCP_DIRECT_ROUTE}#$1#g"
 }
 NET="$RUN-net"
-docker network create --internal --label "$RUN=1" "$NET" >/dev/null
+docker network create --internal --label "$RUN=1" "$NET" > /dev/null
 printf 'server { listen 8888; location / { default_type text/plain; return 200 "api:$request_uri\\n"; } }\nserver { listen 9999; location / { default_type text/plain; return 200 "ui:$request_uri\\n"; } }\n' > "$WORK/upstream.conf"
 docker run -d --name "$RUN-up" --label "$RUN=1" --network "$NET" --network-alias hindsight-api --network-alias hindsight-ui \
-  -v "$WORK/upstream.conf:/etc/nginx/conf.d/default.conf:ro" "$NGINX_IMAGE" >/dev/null
+  -v "$WORK/upstream.conf:/etc/nginx/conf.d/default.conf:ro" "$NGINX_IMAGE" > /dev/null
 sleep 2
 http_status() { # http_status <container> <path>
   docker exec "$1" wget -q -S -O /dev/null "http://127.0.0.1:8080$2" 2>&1 | sed -n 's/^ *HTTP\/[0-9.]* \([0-9]*\).*/\1/p' | head -1
 }
 raw() { # raw <container> <path>: one HTTP/1.0 request with the path exactly as given
   # The sleep keeps nc's input open until nginx has answered (busybox nc stops reading at input EOF).
-  docker exec "$1" sh -c "(printf 'GET %s HTTP/1.0\\r\\nHost: app.example.test\\r\\n\\r\\n' '$2'; sleep 0.5) | nc -w 3 127.0.0.1 8080" 2>/dev/null
+  docker exec "$1" sh -c "(printf 'GET %s HTTP/1.0\\r\\nHost: app.example.test\\r\\n\\r\\n' '$2'; sleep 0.5) | nc -w 3 127.0.0.1 8080" 2> /dev/null
 }
 raw_status() { raw "$1" "$2" | head -1 | sed -n 's/^HTTP\/[0-9.]* \([0-9]*\).*/\1/p'; }
 raw_body() { raw "$1" "$2" | tr -d '\r' | sed '1,/^$/d' | head -1; }
@@ -195,10 +215,11 @@ for mode in gateway-only direct "" Direct "direct " bogus; do
   nginx_conf "$mode" > "$conf"
   [ -s "$conf" ] || fail "cannot render nginx.conf from the bundle"
   name="$RUN-ng-$RANDOM"
-  docker run -d --name "$name" --label "$RUN=1" --network "$NET" -v "$conf:/etc/nginx/conf.d/default.conf:ro" "$NGINX_IMAGE" >/dev/null
+  docker run -d --name "$name" --label "$RUN=1" --network "$NET" -v "$conf:/etc/nginx/conf.d/default.conf:ro" "$NGINX_IMAGE" > /dev/null
   sleep 2
-  docker exec "$name" nginx -t >/dev/null 2>&1 || fail "nginx -t failed for mode '$mode'"
-  want_mcp=404; [ "$mode" = "direct" ] && want_mcp=200
+  docker exec "$name" nginx -t > /dev/null 2>&1 || fail "nginx -t failed for mode '$mode'"
+  want_mcp=404
+  [ "$mode" = "direct" ] && want_mcp=200
   [ "$(http_status "$name" /mcp/bank1/)" = "$want_mcp" ] || fail "mode '$mode': /mcp/bank1/ did not answer $want_mcp"
   [ "$(http_status "$name" /mcp)" = "$want_mcp" ] || fail "mode '$mode': /mcp did not answer $want_mcp"
   [ "$(http_status "$name" /v1/default/banks)" = "200" ] || fail "mode '$mode': /v1/ changed"
@@ -213,7 +234,7 @@ for mode in gateway-only direct "" Direct "direct " bogus; do
   done
   # Case differs: not the /mcp location at all. It lands on the UI (behind forward-auth in Hola), never on the API.
   [ "$(raw_body "$name" /MCP/bank1/)" = "ui:/MCP/bank1/" ] || fail "mode '$mode': /MCP/bank1/ did not land on the UI"
-  docker rm -f "$name" >/dev/null
+  docker rm -f "$name" > /dev/null
 done
 
 echo "pilot bundles selftest: OK"

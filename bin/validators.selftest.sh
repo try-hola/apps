@@ -11,7 +11,10 @@ REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-fail() { echo "FAIL: $1" >&2; exit 1; }
+fail() {
+  echo "FAIL: $1" >&2
+  exit 1
+}
 
 # A real, valid manifest to perturb: uptime-kuma (with its compose.yaml).
 mkdir -p "$WORK/app"
@@ -20,7 +23,7 @@ base="$REPO_ROOT/src/uptime-kuma/src/manifest.json"
 
 manifest_ok() { # manifest_ok <jq filter>
   jq "$1" "$base" > "$WORK/app/manifest.json"
-  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" > /dev/null 2>&1
 }
 
 manifest_ok '.' || fail "unmodified manifest rejected"
@@ -62,7 +65,7 @@ write_compose() { # write_compose <web body lines> [sidecar body lines]
 }
 profile_ok() { # profile_ok <jq filter>
   jq "$1" "$pbase" > "$WORK/prof/manifest.json"
-  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/prof/manifest.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/prof/manifest.json" > /dev/null 2>&1
 }
 
 write_compose '    expose: ["8080"]'
@@ -106,7 +109,7 @@ jq '. + {
 write_mcp_compose() { printf 'services:\n  web:\n    image: example/web:1.0.0\n%s\n' "${1:-    expose: [\"8080\"]}" > "$WORK/mcp/compose.yaml"; }
 mcp_ok() { # mcp_ok <jq filter>
   jq "$1" "$mbase" > "$WORK/mcp/manifest.json"
-  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/mcp/manifest.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/mcp/manifest.json" > /dev/null 2>&1
 }
 
 write_mcp_compose
@@ -167,7 +170,7 @@ mkdir -p "$WORK/uv"
 cp "$REPO_ROOT/src/uptime-kuma/src/compose.yaml" "$WORK/uv/compose.yaml"
 uv_ok() { # uv_ok <jq filter>
   jq "$1" "$base" > "$WORK/uv/manifest.json"
-  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/uv/manifest.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/uv/manifest.json" > /dev/null 2>&1
 }
 uv_row='{key: "APP_MODE", value: "gateway-only", isSecret: false, type: "enum", advanced: true,
          options: [{value: "gateway-only"}, {value: "direct"}], upgradeValue: "direct"}'
@@ -193,7 +196,7 @@ uv_ok '.defaultEnv = [{key: "APP_T", value: "UTC", isSecret: false, type: "timez
 # two pilot bundles, omnigraph and hindsight. A third bundle (or an example) that declares `mcp` or
 # `mcp@1` fails here until its own slice adds it to this allow-list.
 PILOT_MCP_BUNDLES="omnigraph hindsight"
-declares_mcp() { jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$1" >/dev/null; }
+declares_mcp() { jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$1" > /dev/null; }
 held_guard_offenders() { # held_guard_offenders <manifest>...  → prints each manifest outside the allow-list that declares mcp
   local m app
   for m in "$@"; do
@@ -219,11 +222,11 @@ grep -q "held/examples/omnigraph/" "$WORK/held/out" || fail "the held guard exem
 if grep -q "held/src/omnigraph/" "$WORK/held/out"; then fail "the held guard flagged a pilot bundle"; fi
 # accepts alone (no block) is also caught for a non-pilot bundle.
 printf '{"name":"third","accepts":["mcp@1"]}\n' > "$WORK/held/src/third/src/manifest.json"
-grep -q "held/src/third/" <<<"$(held_guard_offenders "$WORK/held/src/third/src/manifest.json")" || fail "the held guard missed mcp@1 in accepts alone"
+grep -q "held/src/third/" <<< "$(held_guard_offenders "$WORK/held/src/third/src/manifest.json")" || fail "the held guard missed mcp@1 in accepts alone"
 
 catalog_ok() { # catalog_ok <json>
   printf '%s\n' "$1" > "$WORK/catalog.json"
-  node "$SCRIPT_DIR/validate-catalog.mjs" "$WORK/catalog.json" >/dev/null 2>&1
+  node "$SCRIPT_DIR/validate-catalog.mjs" "$WORK/catalog.json" > /dev/null 2>&1
 }
 
 v() { printf '{"version":"%s","channel":"stable","refs":{"oci":"ghcr.io/try-hola/demo:%s"}%s}' "$1" "$1" "${2:+,\"minHolaVersion\":\"$2\"}"; }

@@ -23,7 +23,10 @@ mkdir -p "$WORK/bin" "$WORK/src/demo/src"
 cp "$SCRIPT_DIR/build-catalog.sh" "$WORK/bin/"
 printf 'services:\n  demo:\n    image: busybox:1.36\n' > "$WORK/src/demo/src/compose.yaml"
 
-fail() { echo "FAIL: $1" >&2; exit 1; }
+fail() {
+  echo "FAIL: $1" >&2
+  exit 1
+}
 
 write_app() { # write_app <version> [floor]
   printf '{"name":"demo","version":"%s"}\n' "$1" > "$WORK/src/demo/package.json"
@@ -34,7 +37,7 @@ write_app() { # write_app <version> [floor]
   fi
 }
 
-build() { CATALOG_PRERELEASES=skip bash "$WORK/bin/build-catalog.sh" try-hola "$WORK/catalog.json" >/dev/null 2>&1; }
+build() { CATALOG_PRERELEASES=skip bash "$WORK/bin/build-catalog.sh" try-hola "$WORK/catalog.json" > /dev/null 2>&1; }
 q() { jq -c "$1" "$WORK/catalog.json"; }
 
 # 1. No floor: byte-for-byte the pre-floor shape (no gatedVersions key).
@@ -79,7 +82,7 @@ if build; then fail "non-string floor was accepted"; fi
 # an OCI manifest with no manifest.json layer. Every call is logged.
 STUB="$WORK/stub"
 mkdir -p "$STUB/bundles" "$WORK/stubbin"
-cat > "$WORK/stubbin/oras" <<'ORAS'
+cat > "$WORK/stubbin/oras" << 'ORAS'
 #!/usr/bin/env bash
 set -u
 echo "oras $*" >> "$STUB/calls"
@@ -120,7 +123,7 @@ bundle() { # bundle <version> [floor]
     printf '{"name":"demo","version":"%s"}\n' "$1" > "$STUB/bundles/$1.json"
   fi
 }
-build_registry() { STUB="$STUB" PATH="$WORK/stubbin:$PATH" CATALOG_PRERELEASES=require bash "$WORK/bin/build-catalog.sh" try-hola "$WORK/catalog.json" >"$WORK/out" 2>&1; }
+build_registry() { STUB="$STUB" PATH="$WORK/stubbin:$PATH" CATALOG_PRERELEASES=require bash "$WORK/bin/build-catalog.sh" try-hola "$WORK/catalog.json" > "$WORK/out" 2>&1; }
 fetched() { grep -c "manifest fetch ghcr.io/try-hola/demo:$1\$" "$STUB/calls" || true; }
 
 # 7. The repo manifest declares no floor, but an rc's own bundle does: that rc is
@@ -259,9 +262,12 @@ for app in omnigraph hindsight; do cp -R "$REPO_ROOT/src/$app" "$P/src/$app"; do
 [ -d "$REPO_ROOT/qualification" ] && cp -R "$REPO_ROOT/qualification" "$P/qualification"
 jq '{apps: [.apps[] | select(.id == "omnigraph" or .id == "hindsight")]}' "$REPO_ROOT/catalog.json" > "$P/catalog.json"
 pq() { jq -c "$1" "$P/catalog.json"; }
-CATALOG_PRERELEASES=skip bash "$P/bin/build-catalog.sh" try-hola "$P/catalog.json" >/dev/null 2>&1 || fail "build of the pilot bundles failed"
+CATALOG_PRERELEASES=skip bash "$P/bin/build-catalog.sh" try-hola "$P/catalog.json" > /dev/null 2>&1 || fail "build of the pilot bundles failed"
 for spec in omnigraph:0.2.0:0.1.1 hindsight:0.3.0:0.2.1; do
-  app="${spec%%:*}"; rest="${spec#*:}"; new="${rest%%:*}"; old="${rest#*:}"
+  app="${spec%%:*}"
+  rest="${spec#*:}"
+  new="${rest%%:*}"
+  old="${rest#*:}"
   [ "$(pq "[.apps[] | select(.id == \"$app\") | .gatedVersions[] | select(.version == \"$new\") | .minHolaVersion] | length")" = '1' ] \
     || fail "$app $new is not listed under gatedVersions with a floor: $(pq ".apps[] | select(.id == \"$app\")")"
   [ "$(pq "[.apps[] | select(.id == \"$app\") | .versions[] | select(.version == \"$new\")] | length")" = '0' ] \
