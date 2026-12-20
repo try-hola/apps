@@ -17,10 +17,13 @@ fail() {
 }
 
 # record_ok <app> <jq filter> [root] — the app's record, perturbed, against its own bundle.
+# "Today" is pinned to the latest date in the unmodified record, so the run is
+# deterministic and a real record that gains a newer run or scenario still passes.
 record_ok() {
-  local app="$1" filter="$2" root="${3:-$REPO_ROOT}"
+  local app="$1" filter="$2" root="${3:-$REPO_ROOT}" today
+  today="$(jq -r '[.. | objects | .date? | strings] | max' "$REPO_ROOT/qualification/$app.json")"
   jq "$filter" "$REPO_ROOT/qualification/$app.json" > "$WORK/$app.json"
-  node "$SCRIPT_DIR/validate-qualification.mjs" --today 2026-12-15 --root "$root" \
+  node "$SCRIPT_DIR/validate-qualification.mjs" --today "$today" --root "$root" \
     --record "$WORK/$app.json" --bundle "$REPO_ROOT/src/$app" > "$WORK/out" 2>&1
 }
 rejects() { # rejects <app> <jq filter> <expected message> <what>
