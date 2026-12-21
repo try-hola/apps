@@ -222,6 +222,11 @@ same way it recovers from a crash. Upstream still tells you to **quiesce writers
 backup. A copy taken while an agent is writing can catch a write in flight. If you need a
 guaranteed-consistent backup, stop the app before the snapshot.
 
+Restore-on-install copies a running source, and a running server holds a `serve` lock in
+`cluster/__cluster/lock.json`. The manifest's `restore` block discards that file after the copy
+lands, so the restored server can start. Without the discard, the restored copy refused to start
+with `state_lock_held` and restarted forever (found on a disposable Hola rc.19 host, 2026-12-21).
+
 ## Upgrades
 
 Take a snapshot before upgrading (`preUpgradeBackup: recommended`). Graph storage format upgrades

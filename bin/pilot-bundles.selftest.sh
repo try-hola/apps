@@ -84,6 +84,15 @@ init_block="$(awk '/^  omnigraph-init:/{f=1} f' "$OG/compose.yaml")"
 grep -q 'hola-mcp' <<< "$init_block" && fail "omnigraph-init names hola-mcp (the actor must hold no cluster right)"
 grep -q 'OMNIGRAPH_MCP_ALLOWED_HOSTS: *"${HOLA_APP_HOST}"' "$OG/compose.yaml" && fail "omnigraph still allow-lists the public host unconditionally"
 
+# --- Omnigraph: restore-on-install drops the source's serve lock -----------------------------------
+# A running server holds cluster/__cluster/lock.json (operation "serve"). Restore-on-install copies a
+# LIVE source, so without the discard the copy carries that lock and the restored server refuses to
+# start (state_lock_held) and restarts forever. The path is data-root-relative, so it must follow the mount.
+grep -q '^      - ${HOLA_APP_DATA}/cluster:/var/lib/omnigraph/cluster$' "$OG/compose.yaml" \
+  || fail "omnigraph no longer mounts \${HOLA_APP_DATA}/cluster at /var/lib/omnigraph/cluster (update the restore discard)"
+jq -e '[.restore[]? | select(.id == "default")] | length == 1 and (.[0].discard == ["cluster/__cluster/lock.json"]) and (.[0].hook == null)' \
+  "$OG/manifest.json" > /dev/null || fail "omnigraph's restore declaration does not discard the copied serve lock (cluster/__cluster/lock.json)"
+
 # --- start-up wrapper extraction ----------------------------------------------------------------
 # service_script <compose> <service>: the service's `command:` literal block, with Compose's `$$` made `$`.
 service_script() {
