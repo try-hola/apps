@@ -74,14 +74,6 @@
     "preUpgradeBackup": "recommended",
     "upgradeNotesUrl": "https://github.com/ModernRelay/omnigraph/releases"
   },
-  "restore": [
-    {
-      "id": "default",
-      "discard": [
-        "cluster/__cluster/lock.json"
-      ]
-    }
-  ],
   "accepts": [
     "backup@1",
     "restore@1",

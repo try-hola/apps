@@ -222,10 +222,16 @@ same way it recovers from a crash. Upstream still tells you to **quiesce writers
 backup. A copy taken while an agent is writing can catch a write in flight. If you need a
 guaranteed-consistent backup, stop the app before the snapshot.
 
-Restore-on-install copies a running source, and a running server holds a `serve` lock in
-`cluster/__cluster/lock.json`. The manifest's `restore` block discards that file after the copy
-lands, so the restored server can start. Without the discard, the restored copy refused to start
-with `state_lock_held` and restarted forever (found on a disposable Hola rc.19 host, 2026-12-21).
+A running server holds a `serve` lock in `cluster/__cluster/lock.json`. Restore-on-install and the
+pre-upgrade snapshot both copy a running source, so the copy carries that lock. The start-up
+wrapper removes a `serve` lock before the server starts: only a running server holds one, and
+Compose stops the previous container before it starts the next, so a `serve` lock found at start is
+stale. A lock held for any other operation is left for you to clear with
+`omnigraph cluster force-unlock`. Without this, a restored copy refused to start with
+`state_lock_held` and restarted forever (found on a disposable Hola rc.19 host, 2026-12-21).
+Version 0.1.1 does not have the fix, so restoring 0.1.1 data from a running source, or rolling
+back to 0.1.1 with `--restore-data`, hits the same refusal. To clear it, stop the app and delete
+that `lock.json`.
 
 ## Upgrades
 

@@ -84,15 +84,6 @@ init_block="$(awk '/^  omnigraph-init:/{f=1} f' "$OG/compose.yaml")"
 grep -q 'hola-mcp' <<< "$init_block" && fail "omnigraph-init names hola-mcp (the actor must hold no cluster right)"
 grep -q 'OMNIGRAPH_MCP_ALLOWED_HOSTS: *"${HOLA_APP_HOST}"' "$OG/compose.yaml" && fail "omnigraph still allow-lists the public host unconditionally"
 
-# --- Omnigraph: restore-on-install drops the source's serve lock -----------------------------------
-# A running server holds cluster/__cluster/lock.json (operation "serve"). Restore-on-install copies a
-# LIVE source, so without the discard the copy carries that lock and the restored server refuses to
-# start (state_lock_held) and restarts forever. The path is data-root-relative, so it must follow the mount.
-grep -q '^      - ${HOLA_APP_DATA}/cluster:/var/lib/omnigraph/cluster$' "$OG/compose.yaml" \
-  || fail "omnigraph no longer mounts \${HOLA_APP_DATA}/cluster at /var/lib/omnigraph/cluster (update the restore discard)"
-jq -e '[.restore[]? | select(.id == "default")] | length == 1 and (.[0].discard == ["cluster/__cluster/lock.json"]) and (.[0].hook == null)' \
-  "$OG/manifest.json" > /dev/null || fail "omnigraph's restore declaration does not discard the copied serve lock (cluster/__cluster/lock.json)"
-
 # --- start-up wrapper extraction ----------------------------------------------------------------
 # service_script <compose> <service>: the service's `command:` literal block, with Compose's `$$` made `$`.
 service_script() {
@@ -158,6 +149,28 @@ if og "10.1.2.3" gateway-only | hosts_of | grep -q '[*]'; then fail "a wildcard 
 [ "$(og "10.1.2.3" direct | sed -n 's/^PILOT_LEFT=//p')" = "0" ] || fail "the wrapper left its PILOT_* inputs in the server's environment"
 # An unsafe public host value cannot add entries beyond the one it is (no comma smuggling in gateway-only).
 [ "$(og "10.1.2.3" gateway-only | hosts_of)" = "10.1.2.3" ] || fail "gateway-only leaked the public host"
+
+# --- Omnigraph wrapper: a copied or killed server's `serve` lock is cleared, any other lock is kept --
+# A running server holds __cluster/lock.json with operation "serve". Restore-on-install and the
+# pre-upgrade snapshot copy a LIVE root, so without this the restored server refuses to start
+# (state_lock_held) and restarts forever.
+grep -q '^      OMNIGRAPH_CLUSTER: "/var/lib/omnigraph/cluster"$' "$OG/compose.yaml" \
+  || fail "omnigraph's OMNIGRAPH_CLUSTER is no longer the mounted root the wrapper clears the lock in"
+lockroot="$WORK/ogroot"
+mkdir -p "$lockroot/__cluster"
+og_lock() { # og_lock <operation>  -> "kept" or "removed" (the wrapper must still exec the server)
+  printf '{\n  "version": 1,\n  "lock_id": "01TEST",\n  "operation": "%s",\n  "pid": 1\n}\n' "$1" > "$lockroot/__cluster/lock.json"
+  run_wrapper "$og_script" FAKE_HOSTNAME_I="10.1.2.3" PILOT_MCP_DIRECT_ROUTE=gateway-only OMNIGRAPH_CLUSTER="$lockroot" 2> /dev/null | grep -c "^HOSTS=" > /dev/null \
+    || fail "the omnigraph wrapper did not start the server with a '$1' lock present"
+  if [ -e "$lockroot/__cluster/lock.json" ]; then echo kept; else echo removed; fi
+}
+[ "$(og_lock serve)" = "removed" ] || fail "a stale serve lock was not removed"
+for op in apply force-unlock upgrade-ledger; do
+  [ "$(og_lock "$op")" = "kept" ] || fail "a '$op' lock was removed (only a serve lock is provably stale)"
+done
+rm -f "$lockroot/__cluster/lock.json"
+run_wrapper "$og_script" FAKE_HOSTNAME_I="10.1.2.3" PILOT_MCP_DIRECT_ROUTE=gateway-only OMNIGRAPH_CLUSTER="$lockroot" 2> /dev/null | grep -c "^HOSTS=" > /dev/null \
+  || fail "the omnigraph wrapper did not start the server from a root with no lock"
 
 # --- Hindsight API wrapper ------------------------------------------------------------------------
 hs_script="$WORK/hs-wrapper.sh"
