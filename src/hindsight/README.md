@@ -81,9 +81,14 @@ refused by the app. Hola rewrites the gateway's copy and the gateway reads it wi
 (measured on a local Docker stack: about 0.3 s).
 
 **Tested with:** `hindsight-api` 1.2.1 (the pinned digest in `compose.yaml`) with no LLM provider and
-the embedding models offline, behind Hola's pinned gateway image, on a local Docker stack. Not run
-on a disposable Hola host: install, upgrade, rollback, backup, the UI and the public (Traefik) route.
-Memory retention with a real LLM provider was not exercised. See `qualification/hindsight.json`.
+the embedding models offline, behind Hola's pinned gateway image. On 2026-12-21 it ran on a
+disposable Hola `cli-v0.11.0-rc.19` host, built with Docker inside a CI container (not a VM). The run
+covered install, the upgrade from the published 0.2.1, rollback, stop and start, restore-on-install
+(banks, directives and memories came back), two instances, the UI behind Authentik single sign-on,
+the public route, and the gateway scenarios. That sandbox blocks `huggingface.co`, and the API
+crashes at start when it cannot reach it. So the host ran a test-only copy of each bundle with one
+added line, `HF_HUB_OFFLINE: "1"` on `hindsight-api`. Memory retention with a real LLM provider was
+not exercised. A run on a VM is still owed. See `qualification/hindsight.json`.
 
 ## How it is packaged
 

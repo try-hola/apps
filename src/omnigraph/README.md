@@ -183,9 +183,12 @@ refused by the app immediately. Hola rewrites the gateway's copy and the gateway
 restart (measured on a local Docker stack: about 0.3 s).
 
 **Tested with:** `modernrelay/omnigraph-server` v0.16.0 (the pinned digest in `compose.yaml`) and
-Hola's pinned gateway image, on a local Docker stack. Not run on a disposable Hola host: install,
-upgrade, rollback and backup of this version, and the public (Traefik) route. See
-`qualification/omnigraph.json`.
+Hola's pinned gateway image. On 2026-12-21 the bundle ran on a disposable Hola `cli-v0.11.0-rc.19`
+host, built with Docker inside a CI container (not a VM), behind Traefik and a test CA. The run
+covered install, the upgrade from the published 0.1.1, rollback, stop and start, restore-on-install,
+two instances, the gateway scenarios and token rotation, with the `omnigraph` 0.16.0 CLI. Hola's
+public MCP route (`https://<mcp host>/mcp`) answered 502 on that host, a Hola defect, so the gateway
+was reached at its own address. A run on a VM is still owed. See `qualification/omnigraph.json`.
 
 ## How it is packaged
 

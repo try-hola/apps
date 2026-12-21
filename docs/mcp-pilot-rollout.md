@@ -40,6 +40,19 @@ direct-route setting (see the [manifest reference](contributing/manifest-referen
 `bin/build-catalog.selftest.sh` run in CI. Install, upgrade, rollback and backup of the real bundles are
 exercised on a disposable Hola host and recorded in each app's qualification record.
 
+On 2026-12-21 both bundles ran on a disposable Hola `cli-v0.11.0-rc.19` host, built with Docker
+inside a CI container (not a VM, so the run does not qualify). The bundles were built from this
+branch and pushed to a throwaway local registry. The published `0.1.1` and `0.2.1` came from GHCR.
+The records hold each case, the digests and the commands (`local-docker` runs). The run found two
+bundle defects, both fixed on this branch with self-test cases:
+
+- Hindsight's nginx kept serving `/mcp` after a switch to `gateway-only`, because Compose did not
+  recreate it.
+- A restored or rolled-back Omnigraph copy refused to start on the source's `serve` lock.
+
+It also found Hola defects, reported to the Hola repository and not fixed here. One of them: the
+public MCP route answers 502 under enforced network isolation.
+
 ## Building the bundles locally (no publish)
 
 A bundle is its loose files (`compose.yaml`, `manifest.json`, an icon) under `src/<app>/src/`.

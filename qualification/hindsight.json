@@ -3,7 +3,7 @@
   "app": "hindsight",
   "criteriaVersion": 1,
   "level": "community",
-  "levelReason": "Manifest and registry checks only. No qualification run on a disposable host has been recorded yet, so nothing beyond pull, pins and architecture has been exercised. Community until a VM run passes every case (docs/qualification.md).",
+  "levelReason": "No qualifying (VM) run yet. A local-docker run on 2026-12-21 (disposable Hola rc.19 host in a CI container, a test-only offline copy of the bundle) passed the gateway scenarios, SSO, upgrade and restore at bundle 0.3.0, but local-docker does not qualify, so the level stays community.",
   "flagship": false,
   "limitations": [
     {
@@ -68,33 +68,45 @@
       "id": "mcp-bank-read-write",
       "title": "An agent writes to and reads from a bank through the Hola MCP gateway, and another bank does not show the write",
       "area": "other",
-      "status": "not-run",
-      "date": "2026-12-20",
-      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+      "status": "pass",
+      "date": "2026-12-21",
+      "reason": "through the gateway a directive created on bank1 landed in bank default and bank other stayed empty (local-docker run, offline copy of the bundle)",
+      "evidence": [
+        "local-docker 2026-12-21 (PR #273 evidence section)"
+      ]
     },
     {
       "id": "mcp-bank-scope",
       "title": "A gateway profile granted one bank endpoint cannot reach another",
       "area": "other",
-      "status": "not-run",
-      "date": "2026-12-20",
-      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+      "status": "pass",
+      "date": "2026-12-21",
+      "reason": "a profile granted bank2 saw only bank2's tools; calls to bank1's tools, to another instance's bank and to an ungranted tool were refused (local-docker run)",
+      "evidence": [
+        "local-docker 2026-12-21 (PR #273 evidence section)"
+      ]
     },
     {
       "id": "mcp-direct-route-closed",
       "title": "On a new install the public /mcp answers 404 and REST still works; upgraded installs keep it open",
       "area": "other",
-      "status": "not-run",
-      "date": "2026-12-20",
-      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+      "status": "pass",
+      "date": "2026-12-21",
+      "reason": "after the nginx-recreate fix: a fresh install got gateway-only, its public /mcp answered 404 and /v1/ answered; an upgraded install kept direct (local-docker run)",
+      "evidence": [
+        "local-docker 2026-12-21 (PR #273 evidence section)"
+      ]
     },
     {
       "id": "mcp-token-separation",
       "title": "The MCP token opens /mcp and not REST; the REST key opens REST and not /mcp",
       "area": "other",
-      "status": "not-run",
-      "date": "2026-12-20",
-      "reason": "needs a disposable host with Hola installed and the MCP gateway enabled (bin/vm-catalog-test on Proxmox); not available to the session that wrote this record. The same behaviour was exercised only on a local Docker stack by try-hola/hola's mcp-pilot integration suite, which is not a qualifying run"
+      "status": "pass",
+      "date": "2026-12-21",
+      "reason": "the MCP token got 401 on /v1 and 200 on the API's /mcp; the API key got 401 on /mcp in gateway-only mode and 200 on /v1; the gateway credential file holds the MCP token (local-docker run)",
+      "evidence": [
+        "local-docker 2026-12-21 (PR #273 evidence section)"
+      ]
     }
   ],
   "runs": [
@@ -184,6 +196,132 @@
         "documentation": {
           "status": "not-run",
           "reason": "needs a disposable host (bin/vm-catalog-test in try-hola/hola); no VM, Docker daemon or tailnet in the environment that produced this run"
+        }
+      }
+    },
+    {
+      "id": "2026-12-21-local-docker",
+      "date": "2026-12-21",
+      "bundleVersion": "0.3.0",
+      "bundleDigest": "sha256:60ca6799e2686ecb6e148ab3ba62c3b54ceed99beb663d692ba064d8d5957553",
+      "platform": {
+        "release": "0.11.0-rc.19",
+        "reason": "hola cli-v0.11.0-rc.19 = df85383e585da4747b84e9a3aa842224efef90aa; server@sha256:a0b96a382e9f8be27ff94bdd0d996d0137f335f27b785005549101a7a5a2716f, web@sha256:e7283d8aa6f9a1347b36f7a7edb945561be8b42d0b6aa11dd501d7cb37fee27a"
+      },
+      "os": "Ubuntu 24.04.5 LTS (container host)",
+      "arch": "amd64",
+      "environment": {
+        "kind": "local-docker",
+        "description": "disposable Docker host in a CI container, not a VM: Hola cli-v0.11.0-rc.19 (tag df85383e585da4747b84e9a3aa842224efef90aa) from its published GHCR images and that tag's compose bundle (scripts/install.sh, HOLA_AUTH_MODE=authentik, COMPOSE_PROFILES=authentik,mcp, enforced app-network isolation), Traefik with a throwaway test CA for *.q273.test, a throwaway local OCI registry (registry:2 over TLS) holding the bundles built from the pull-request branch, and a local catalog pointing at it; Docker 29.9.3 on Ubuntu 24.04.5, kernel 6.18; no tailnet"
+      },
+      "command": "hola install hindsight@0.2.1 --set LLM_PROVIDER=none / hola upgrade --app-version 0.3.0 / hola rollback / hola config --set HINDSIGHT_MCP_DIRECT_ROUTE=gateway-only|HINDSIGHT_MCP_TOKEN=… / hola stop + start / hola install --restore-from / hola install --allow-multiple --name hindsight2 / hola mcp target enable|profile grant|token create; REST (/v1) and an MCP client against the gateway; bin/lib/sso-login.mjs for the Authentik login",
+      "harnessRef": "try-hola/hola cli-v0.11.0-rc.19 (df85383e) compose bundle + scripts/install.sh, hola CLI 0.11.0-rc.19 (SHA256SUMS verified); try-hola/apps 002-mcp-slice06 at b707c95 (bin/push-oci-package.sh to the local registry); sso check: try-hola/hola bin/lib/sso-login.mjs",
+      "notes": "bundleDigest is the 0.3.0 bundle as built from apps 900c4b0 (unchanged at b707c95). This sandbox blocks huggingface.co and hindsight-api crashes at start when it cannot reach it (RuntimeError from huggingface_hub), so the published 0.2.1 (sha256:0a345fd169e9473ceaa6304b2cbf6b8824009a1ea5f80c353ad943a94e2094ea) went to error. Every case below therefore ran on a test-only copy of each bundle with one added compose line, HF_HUB_OFFLINE: \"1\" on hindsight-api, manifest identical: 0.2.1 = sha256:ffe24accbcd754e4850490d766b1aa0b97e3bd61b148d56ee85c6bf4516a1f23, 0.3.0 = sha256:e22c8f1a337c2c7c2724634ae153c44df5303327133d07b98fd0a04e99f4e65a. Found and fixed (900c4b0): switching HINDSIGHT_MCP_DIRECT_ROUTE to gateway-only redeployed the API but Compose did not recreate nginx, so the public /mcp stayed open (200 with the MCP token); the earlier 0.3.0 build was sha256:6bbcb137…. Two instances: hindsight and hindsight2 ran side by side with distinct gateway prefixes; a profile granted one could not call the other, and a directive written through one landed only in its own database. Rotation: a new HINDSIGHT_MCP_TOKEN rewrote the gateway credential file; the old token got 401 from the API, the new one 200, and the gateway kept working. Re-upgrading after a rollback carried the operator's earlier gateway-only rather than the upgradeValue (Hola behaviour, hola#772). Hola defects seen: the public MCP route answered 502 (see the omnigraph record).",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "0.3.0 is not published (the pull request is held), so it came from a local registry; the published 0.2.1 bundle and its images pulled with no credentials",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "every service ran its pinned tag@sha256 from compose.yaml",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "install": {
+          "status": "blocked",
+          "reason": "the exact bundle cannot start in this sandbox: hindsight-api needs huggingface.co at start, which is blocked here. The test-only offline copy installed fresh (hindsight2) and by restore (hindsight-r) and reached running",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "ingress": {
+          "status": "pass",
+          "reason": "Traefik route https://hindsight.q273.test (test CA): the UI redirects to Authentik, /v1/ answers with the API key",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "auth": {
+          "status": "pass",
+          "reason": "Authentik forward-auth: an unauthenticated request is redirected to auth.q273.test, and a real akadmin login through the Authentik flow lands on /dashboard (bin/lib/sso-login.mjs, headless Chromium)",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "initialization": {
+          "status": "pass",
+          "reason": "the API's init and migrations ran on first start; a bank created over REST and through the gateway",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "persistence-restart": {
+          "status": "pass",
+          "reason": "banks, missions, directives and a stored memory survived hola stop + start and configuration redeploys",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "upgrade": {
+          "status": "pass",
+          "reason": "0.2.1 → 0.3.0 (offline copies) kept banks, directives and the memory, minted a distinct HINDSIGHT_MCP_TOKEN, kept the direct route (upgradeValue) and left the bank targets declared (off)",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "uninstall-reinstall": {
+          "status": "pass",
+          "reason": "hola uninstall removed the deployment; a reinstall came up",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "backup": {
+          "status": "pass",
+          "reason": "restore-on-install quiesced the running source with the pg_dump pre-hook and captured its data root",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "restore": {
+          "status": "pass",
+          "reason": "restore-on-install discarded the copied postgres directory and loaded the dump: both banks with their missions, the directives and the recalled memory came back, with every bank target declared (off)",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "resources": {
+          "status": "pass",
+          "reason": "idle after use: hindsight-api 1.1–1.5 GiB, UI ~60 MiB, Postgres 40–50 MiB, nginx <7 MiB, within the README's 3–4 GB",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "ran on linux/amd64",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "README updated with the run; bin/check-docs.mjs OK",
+          "evidence": [
+            "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
         }
       }
     }
