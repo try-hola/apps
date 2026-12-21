@@ -9,7 +9,8 @@
 # the direct-route setting is an enum of exactly `gateway-only` and `direct`, closed by default, with the
 # upgrade value `direct`; Hindsight's three bank endpoints bind their own parameter settings; Omnigraph's
 # start-up wrapper builds an exact Host allow-list and fails closed; Hindsight's wrapper refuses an empty
-# token and exports the MCP-only credential; nginx answers 404 on /mcp unless the mode is exactly `direct`.
+# token and exports the MCP-only credential; nginx answers 404 on /mcp unless the mode is exactly `direct`,
+# and a change of mode changes the nginx service, so Compose recreates it with the matching config.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -189,6 +190,23 @@ jq -e '.auth.forwardAuth.bypassPaths == ["/v1/","/mcp"]' "$HS/manifest.json" > /
 
 # --- nginx: /mcp is closed unless the mode is exactly `direct` ---------------------------------------
 if ! docker version > /dev/null 2>&1; then fail "docker is required for the nginx closure case"; fi
+# --- a mode change recreates nginx -------------------------------------------------------------------
+# Compose recreates a container only when its service's config hash changes, and an inline config's
+# content is not part of that hash. Changing the setting must therefore change the `hindsight` service
+# itself, or a switch to gateway-only redeploys the API and leaves nginx serving /mcp (seen on a
+# disposable Hola host, apps#273). The negative copy without the mirror proves this check can fail.
+service_hash() { # service_hash <compose file> <mode>
+  env HOLA_APP_DATA="$WORK/appdata" HINDSIGHT_MCP_DIRECT_ROUTE="$2" HINDSIGHT_MCP_TOKEN=t HINDSIGHT_API_KEY=k DB_PASSWORD=p \
+    docker compose -p "$RUN" -f "$1" config --hash hindsight 2> /dev/null | awk '{print $2}'
+}
+h_direct="$(service_hash "$HS/compose.yaml" direct)"
+h_closed="$(service_hash "$HS/compose.yaml" gateway-only)"
+[ -n "$h_direct" ] && [ -n "$h_closed" ] || fail "docker compose config --hash could not read the hindsight service"
+[ "$h_direct" != "$h_closed" ] || fail "changing HINDSIGHT_MCP_DIRECT_ROUTE does not change the nginx service, so Compose would not recreate it"
+grep -v 'MCP_DIRECT_ROUTE_MIRROR' "$HS/compose.yaml" > "$WORK/no-mirror.yaml"
+[ "$(service_hash "$WORK/no-mirror.yaml" direct)" = "$(service_hash "$WORK/no-mirror.yaml" gateway-only)" ] \
+  || fail "the recreate check cannot fail: without the mirror the nginx service hash still changed"
+
 NGINX_IMAGE="$(sed -n 's#^    image: \(docker.io/nginxinc/nginx-unprivileged[^ ]*\)$#\1#p' "$HS/compose.yaml" | head -1)"
 [ -n "$NGINX_IMAGE" ] || fail "cannot read the nginx image from the hindsight compose"
 nginx_conf() { # nginx_conf <mode>: the bundle's inline nginx config with the setting substituted
