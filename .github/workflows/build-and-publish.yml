@@ -96,8 +96,9 @@ jobs:
               [[ -f "src/$INPUT_PACKAGE/package.json" ]] || { echo "::error::src/$INPUT_PACKAGE does not exist"; exit 1; }
               CHANGED=$(printf '%s\n' "$INPUT_PACKAGE" | jq -R . | jq -s -c .)
             else
-              # Every package: identical bytes are a no-op that still signs the
-              # published digest (the backfill; docs/publishing-trust.md).
+              # Every package: identical bytes push nothing but still sign the
+              # published digest and, for a release version, point :latest at it
+              # (the backfill; docs/publishing-trust.md).
               CHANGED=$(find src -mindepth 2 -maxdepth 2 -name package.json | cut -d/ -f2 \
                 | grep -E "$NAME_RE" | sort -u | jq -R . | jq -s -c .)
             fi
@@ -143,6 +144,10 @@ jobs:
   # (an untrusted fork must not reach a job holding packages:write or an OIDC
   # token). A manual run publishes only from main, so every signature this job
   # makes carries the main identity or a same-repo pull request's.
+  #
+  # push-oci-package.sh moves :latest on the identical path too (a re-run after a
+  # copy that landed but errored), and always reports the :<version> digest, so
+  # signing below is unaffected by whether this run pushed.
   #
   # Each published (or already-published, identical) digest is then signed with
   # cosign keyless and given a build-provenance attestation; id-token:write

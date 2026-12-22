@@ -41,17 +41,30 @@ set -euo pipefail
 #   Pass `none` to publish only `:<version>` (CI uses it for pull-request
 #   publishes, so a PR can never move a moving tag even by accident).
 #
+#   `:latest` is applied on EVERY successful run under those conditions, not
+#   only after a fresh copy: when `:<version>` is already published with this
+#   content, `:latest` is still pointed at it. Otherwise a run whose copy landed
+#   but reported an error, re-run, would find identical bytes and leave
+#   `:latest` on the previous version for good. On that path the tag is applied
+#   idempotently: nothing is written when `:latest` already resolves to the
+#   published digest, and `:latest` is left alone when it holds a NEWER release
+#   version (its org.opencontainers.image.version annotation), so re-running an
+#   old run can never move it backwards.
+#
 # Immutability (try-hola/hola spec 013, docs/publishing-trust.md):
 #   A published `:<version>` NEVER changes bytes. The bundle is first built into a
 #   local OCI layout, then compared with what the registry already holds:
 #     - not published yet        -> copied up as built (exit 0)
-#     - same manifest digest     -> nothing pushed, nothing retagged (exit 0)
+#     - same manifest digest     -> nothing pushed (exit 0)
 #     - same files, other digest -> nothing pushed (an older oras encoded the same
 #                                   layers differently); the PUBLISHED digest is the
 #                                   one reported, so it is what gets signed (exit 0)
 #     - different files          -> IMMUTABLE_VERSION refusal: bump the version (exit 3)
 #     - registry error           -> cannot tell, refuse (exit 4); also when the
-#                                   published manifest cannot be read
+#                                   published manifest cannot be read, or when
+#                                   `:latest` cannot be read on a republish
+#   `:<version>` itself is never rewritten; in every exit-0 case `:latest` is then
+#   handled as described under "Tags".
 #   On success it prints `DIGEST=<digest>` and, under GitHub Actions, writes
 #   `digest=<digest>` to $GITHUB_OUTPUT so the workflow can sign exactly that digest.
 
@@ -204,39 +217,80 @@ report() { # report <digest>
   if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "digest=$1" >> "$GITHUB_OUTPUT"; fi
 }
 
+# FRESH=1 when this run copied the bundle up; 0 when the identical content was
+# already published (a re-run, a backfill, or a copy that landed but errored).
 if [ -z "$PUBLISHED" ]; then
   oras cp --from-oci-layout "$LAYOUT:$VERSION" "$REF" > /dev/null
   DIGEST="$LOCAL_DIGEST"
+  FRESH=1
   echo "Published $REF at $DIGEST"
 elif [ "$PUBLISHED" = "$LOCAL_DIGEST" ]; then
+  DIGEST="$PUBLISHED"
+  FRESH=0
   echo "identical bytes already published: $REF at $PUBLISHED (nothing pushed)"
-  report "$PUBLISHED"
-  exit 0
 else
   REMOTE_SET="$(layer_set "$REF")" || {
     echo "Error: cannot determine what $REF holds: its manifest could not be read" >&2
     exit 4
   }
   LOCAL_SET="$(layer_set --oci-layout "$LAYOUT:$VERSION")" || die "could not read the locally built bundle's manifest"
-  if [ "$REMOTE_SET" = "$LOCAL_SET" ]; then
-    echo "identical files already published: $REF at $PUBLISHED (manifest encoded differently; nothing pushed)"
-    report "$PUBLISHED"
-    exit 0
+  if [ "$REMOTE_SET" != "$LOCAL_SET" ]; then
+    echo "IMMUTABLE_VERSION: $REF is already published at $PUBLISHED; this content is $LOCAL_DIGEST. Bump the version." >&2
+    exit 3
   fi
-  echo "IMMUTABLE_VERSION: $REF is already published at $PUBLISHED; this content is $LOCAL_DIGEST. Bump the version." >&2
-  exit 3
+  DIGEST="$PUBLISHED"
+  FRESH=0
+  echo "identical files already published: $REF at $PUBLISHED (manifest encoded differently; nothing pushed)"
 fi
 
-# The immutable version tag was just published; `:latest` moves only for a release
-# version. A pre-release (`0.11.0-rc.1`) is offered through a catalog.json
-# `versions[]` entry with a `channel` marker, never by becoming the default
-# bundle every unpinned pull resolves to.
+# 3) The moving tag. `:latest` moves only for a release version. A pre-release
+# (`0.11.0-rc.1`) is offered through a catalog.json `versions[]` entry with a
+# `channel` marker, never by becoming the default bundle every unpinned pull
+# resolves to.
+#
+# It is applied on the identical-content paths too: a copy that landed but
+# reported an error, re-run, takes the identical path, and stopping there left
+# `:latest` on the previous version. There the write is skipped when `:latest`
+# already points at this digest, and refused (left alone) when `:latest` holds a
+# newer release version, so re-running an old run cannot move it backwards.
+LATEST_REF="$REGISTRY_PATH/$PACKAGE_NAME:latest"
+is_release() { [[ "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
+# version_gt A B: A is strictly newer than B (both release versions).
+version_gt() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]; }
+
 if [[ "$VERSION" == *-* ]]; then
   echo "Done: $REF (pre-release — :latest left untouched)"
-elif [ "$MOVING_TAG" = "latest" ]; then
+elif [ "$MOVING_TAG" != "latest" ]; then
+  echo "Done: $REF (moving-tag=none — :latest left untouched)"
+elif [ "$FRESH" = 1 ]; then
   oras tag "$REF" latest > /dev/null
   echo "Done: $REF (+ :latest)"
 else
-  echo "Done: $REF (moving-tag=none — :latest left untouched)"
+  set +e
+  LATEST_OUT="$(oras resolve "$LATEST_REF" 2>&1)"
+  LATEST_RC=$?
+  set -e
+  if [ "$LATEST_RC" -eq 0 ] && [[ "$LATEST_OUT" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+    if [ "$LATEST_OUT" = "$DIGEST" ]; then
+      echo "Done: $REF (:latest already at $DIGEST — nothing written)"
+      report "$DIGEST"
+      exit 0
+    fi
+    LATEST_MANIFEST="$(oras manifest fetch "$LATEST_REF")" || {
+      echo "Error: cannot determine what $LATEST_REF holds: its manifest could not be read" >&2
+      exit 4
+    }
+    LATEST_VERSION="$(jq -r '.annotations["org.opencontainers.image.version"] // empty' <<< "$LATEST_MANIFEST" 2> /dev/null || true)"
+    if is_release "$LATEST_VERSION" && version_gt "$LATEST_VERSION" "$VERSION"; then
+      echo "Done: $REF (:latest holds newer $LATEST_VERSION — left untouched)"
+      report "$DIGEST"
+      exit 0
+    fi
+  elif ! printf '%s' "$LATEST_OUT" | grep -qiE 'not ?found|name unknown|manifest unknown|404'; then
+    echo "Error: cannot determine whether $LATEST_REF exists: $LATEST_OUT" >&2
+    exit 4
+  fi
+  oras tag "$REF" latest > /dev/null
+  echo "Done: $REF (+ :latest, moved to the already-published $DIGEST)"
 fi
 report "$DIGEST"
