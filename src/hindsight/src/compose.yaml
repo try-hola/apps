@@ -54,7 +54,7 @@ services:
         condition: service_healthy
 
   hindsight-api:
-    image: ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8
+    image: ghcr.io/vectorize-io/hindsight-api:1.2.3@sha256:2f318da3489f6493a5ec78f3d7019cd70835383fe4f4ffd1af9e080babd91d6c
     # MCP credential. Hindsight accepts ONE credential on /mcp at a time: while
     # HINDSIGHT_API_MCP_AUTH_TOKEN is set it is the only one that works there (the REST key then
     # stops working on /mcp), and an EMPTY value would fall back to the REST key. So in
@@ -121,7 +121,7 @@ services:
     # nothing extra to pull. `restart: "no"` is REQUIRED: Hola applies a default
     # restart policy to services that declare none, which would restart this after
     # it exits 0, so it would never reach service_completed_successfully.
-    image: ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8
+    image: ghcr.io/vectorize-io/hindsight-api:1.2.3@sha256:2f318da3489f6493a5ec78f3d7019cd70835383fe4f4ffd1af9e080babd91d6c
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
