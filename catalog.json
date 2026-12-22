@@ -482,13 +482,49 @@
       "qualification": {
         "level": "community",
         "criteriaVersion": 1,
-        "assessedVersion": "0.2.0",
-        "assessedAt": "2026-12-15",
-        "assessedBy": "registry-api",
-        "platform": null,
-        "limitations": [],
+        "assessedVersion": "0.3.0",
+        "assessedAt": "2026-12-22",
+        "assessedBy": "local-docker",
+        "platform": "0.11.0-rc.20",
+        "limitations": [
+          {
+            "summary": "Hindsight has one MCP token for every memory bank; there is no per-bank key. Whoever holds it reaches every bank over MCP. Hola's gateway narrows a profile by endpoint (bank1 to bank3), not by credential.",
+            "severity": "degraded",
+            "issues": []
+          },
+          {
+            "summary": "Upstream labels the MCP-only token as legacy. It is re-checked on every version bump.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Hola's gateway works only while HINDSIGHT_MCP_DIRECT_ROUTE is gateway-only. In direct mode the app's /mcp takes the REST key and the gateway's MCP token is refused (401).",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "A bank named by an endpoint that does not exist yet is created on first use. Each endpoint exposes the full tool set, including tools that delete a bank or clear its memories.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Three fixed bank slots (bank1 to bank3) are available; an empty slot is shown as invalid and is not routed.",
+            "severity": "informational",
+            "issues": []
+          }
+        ],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/hindsight.json"
-      }
+      },
+      "gatedVersions": [
+        {
+          "version": "0.3.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/hindsight:0.3.0"
+          },
+          "minHolaVersion": "0.11.0-rc.20"
+        }
+      ]
     },
     {
       "id": "homepage",
@@ -851,10 +887,10 @@
       "qualification": {
         "level": "community",
         "criteriaVersion": 1,
-        "assessedVersion": "0.1.0",
-        "assessedAt": "2026-12-15",
-        "assessedBy": "registry-api",
-        "platform": null,
+        "assessedVersion": "0.2.0",
+        "assessedAt": "2026-12-22",
+        "assessedBy": "local-docker",
+        "platform": "0.11.0-rc.20",
         "limitations": [
           {
             "summary": "The upstream image is published for linux/amd64 only; it does not run on arm64 hosts.",
@@ -865,10 +901,40 @@
             "summary": "The private-ingress (tailnet) demo depends on readiness task 14, real-tailnet validation, which has not happened; until it does, only the public ingress path is claimed.",
             "severity": "informational",
             "issues": []
+          },
+          {
+            "summary": "Hola's MCP gateway authenticates as the actor hola-mcp, which is not in the cluster policy. It reaches only graphs whose graph policy names it; a graph without such a rule is refused, and so are the graph listing and every cluster action.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Hola's gateway reaches the app in both modes of OMNIGRAPH_MCP_DIRECT_ROUTE. In direct mode (what an upgraded install keeps) the app's own /mcp is also open on the public host to any token the app accepts; Hola's gateway does not protect that route.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "One MCP actor serves every graph it is granted; there is no per-graph actor, so a gateway profile cannot narrow access below the set of graphs the actor can reach.",
+            "severity": "informational",
+            "issues": []
+          },
+          {
+            "summary": "Bundle 0.1.1 does not clear a stale serve lock, so restoring 0.1.1 data copied from a running server (rollback --restore-data to 0.1.1, or a restore-on-install of 0.1.1) refuses to start with state_lock_held. 0.2.0 clears it at start.",
+            "severity": "informational",
+            "issues": []
           }
         ],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/omnigraph.json"
-      }
+      },
+      "gatedVersions": [
+        {
+          "version": "0.2.0",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/omnigraph:0.2.0"
+          },
+          "minHolaVersion": "0.11.0-rc.20"
+        }
+      ]
     },
     {
       "id": "open-webui",
