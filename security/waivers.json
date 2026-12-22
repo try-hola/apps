@@ -1,0 +1,1372 @@
+{
+  "waivers": [
+    {
+      "id": "CVE-2026-137199",
+      "repository": "docker.io/actualbudget/actual-server",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2024-24790",
+      "repository": "docker.io/codercom/code-server",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-68121",
+      "repository": "docker.io/codercom/code-server",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-137827",
+      "repository": "docker.io/freshrss/freshrss",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-111497",
+      "repository": "docker.io/garethgeorge/backrest",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-123158",
+      "repository": "docker.io/garethgeorge/backrest",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-60002",
+      "repository": "docker.io/garethgeorge/backrest",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-68121",
+      "repository": "docker.io/gitea/act_runner",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-123158",
+      "repository": "docker.io/gitea/act_runner",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-31789",
+      "repository": "docker.io/gitea/act_runner",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-33186",
+      "repository": "docker.io/gitea/act_runner",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-37236",
+      "repository": "docker.io/gitea/act_runner",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-60002",
+      "repository": "docker.io/gitea/act_runner",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-14813",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-118028",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-29145",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-41293",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-41409",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-41635",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-42778",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-42779",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-43512",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-43515",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-47065",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-53434",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-55276",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-59083",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-65182",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-65905",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-68525",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-8763",
+      "repository": "docker.io/guacamole/guacamole",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-68121",
+      "repository": "docker.io/library/mariadb",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-137827",
+      "repository": "docker.io/library/nextcloud",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-139281",
+      "repository": "docker.io/library/nextcloud",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-68121",
+      "repository": "docker.io/library/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2024-24790",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-68121",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-118333",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-118337",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-126837",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-137199",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-153128",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-41242",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-59873",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-77414",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-77415",
+      "repository": "docker.io/louislam/uptime-kuma",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-126837",
+      "repository": "docker.io/n8nio/n8n",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-137199",
+      "repository": "docker.io/n8nio/n8n",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-111497",
+      "repository": "docker.io/nginxinc/nginx-unprivileged",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-68121",
+      "repository": "docker.io/pgautoupgrade/pgautoupgrade",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-68121",
+      "repository": "docker.io/pgvector/pgvector",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-111497",
+      "repository": "docker.io/temporalio/auto-setup",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-118264",
+      "repository": "docker.io/temporalio/auto-setup",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-33186",
+      "repository": "docker.io/temporalio/auto-setup",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-37236",
+      "repository": "docker.io/temporalio/auto-setup",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-44172",
+      "repository": "docker.io/vaultwarden/server",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-49261",
+      "repository": "docker.io/vaultwarden/server",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-7783",
+      "repository": "ghcr.io/advplyr/audiobookshelf",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-59873",
+      "repository": "ghcr.io/advplyr/audiobookshelf",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-69240",
+      "repository": "ghcr.io/advplyr/audiobookshelf",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-90711",
+      "repository": "ghcr.io/advplyr/audiobookshelf",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-102268",
+      "repository": "ghcr.io/get2knowio/hangar",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-111497",
+      "repository": "ghcr.io/get2knowio/hangar",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-13221",
+      "repository": "ghcr.io/get2knowio/hangar",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-144304",
+      "repository": "ghcr.io/get2knowio/hangar",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-42496",
+      "repository": "ghcr.io/get2knowio/hangar",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-63374",
+      "repository": "ghcr.io/get2knowio/hangar",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-8376",
+      "repository": "ghcr.io/get2knowio/hangar",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-96760",
+      "repository": "ghcr.io/get2knowio/hangar",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-111497",
+      "repository": "ghcr.io/get2knowio/remo-web",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-144304",
+      "repository": "ghcr.io/get2knowio/remo-web",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-140097",
+      "repository": "ghcr.io/get2knowio/running-man",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-113425",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-114139",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-115905",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-123007",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-123633",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-137199",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-139281",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-140097",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-59873",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-97205",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99083",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99362",
+      "repository": "ghcr.io/gitroomhq/postiz-app",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-144304",
+      "repository": "ghcr.io/immich-app/immich-machine-learning",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-63374",
+      "repository": "ghcr.io/immich-app/immich-machine-learning",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-42216",
+      "repository": "ghcr.io/immich-app/immich-server",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-42217",
+      "repository": "ghcr.io/immich-app/immich-server",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2023-24538",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2023-24540",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2024-24790",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2025-68121",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-13221",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-31789",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-33845",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-42010",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-42496",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-8376",
+      "repository": "ghcr.io/immich-app/postgres",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-153128",
+      "repository": "ghcr.io/karakeep-app/karakeep-chrome",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-58016",
+      "repository": "ghcr.io/linuxserver/bookstack",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-135736",
+      "repository": "ghcr.io/mealie-recipes/mealie",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-144304",
+      "repository": "ghcr.io/mealie-recipes/mealie",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-102268",
+      "repository": "ghcr.io/open-webui/open-webui",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-68770",
+      "repository": "ghcr.io/open-webui/open-webui",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-96760",
+      "repository": "ghcr.io/open-webui/open-webui",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-128138",
+      "repository": "ghcr.io/paperless-ngx/paperless-ngx",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-132092",
+      "repository": "ghcr.io/paperless-ngx/paperless-ngx",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-135736",
+      "repository": "ghcr.io/paperless-ngx/paperless-ngx",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-44172",
+      "repository": "ghcr.io/paperless-ngx/paperless-ngx",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-49261",
+      "repository": "ghcr.io/paperless-ngx/paperless-ngx",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-111497",
+      "repository": "ghcr.io/try-hola/craft-apps-web",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-115905",
+      "repository": "lscr.io/linuxserver/calibre-web",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-144304",
+      "repository": "lscr.io/linuxserver/calibre-web",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-100026",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-100075",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-100100",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-138814",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-138816",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-74478",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-74587",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-74588",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-74597",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-74669",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-74746",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-80840",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89478",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89479",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89485",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89494",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89513",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89530",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89652",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89656",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89659",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89662",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89688",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89689",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89708",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-89970",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-90037",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-90162",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-93221",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-97413",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-97957",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98096",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98239",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98282",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98323",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98357",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98365",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98432",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98571",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98621",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98725",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98805",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-98911",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99064",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99287",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99306",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99310",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99343",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99344",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99355",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99362",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99366",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99441",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99460",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99540",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99852",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99890",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    },
+    {
+      "id": "CVE-2026-99896",
+      "repository": "lscr.io/linuxserver/webtop",
+      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "owner": "@pofallon",
+      "created": "2026-12-22",
+      "expires": "2027-01-21"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "waivers": [
+    {
+      "id": "CVE-2019-14697",
+      "repository": "docker.io/library/alpine",
+      "reason": "Fixture: an expired waiver must fail every run that reads it.",
+      "owner": "@pofallon",
+      "created": "2020-01-01",
+      "expires": "2020-02-01"
+    }
+  ]
+}

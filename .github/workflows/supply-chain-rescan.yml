@@ -1,0 +1,98 @@
+name: Supply-chain rescan
+
+# Weekly (try-hola/hola spec 023): rescan the images every published bundle pins
+# and keep one tracking issue per app. It REPORTS only: nothing is unpublished,
+# re-tagged, re-attested or committed, and no job here holds package-write,
+# signing or attestation permission.
+on:
+  schedule:
+    - cron: '37 3 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: supply-chain-rescan
+  cancel-in-progress: false
+
+jobs:
+  rescan:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        with:
+          version: 1.2.3
+
+      # One scanner and one database snapshot for the whole run.
+      - name: Install Trivy and the vulnerability database
+        run: |
+          set -euo pipefail
+          TRIVY_BIN="$(bash bin/lib/trivy.sh install "$RUNNER_TEMP/trivy")"
+          echo "TRIVY_BIN=$TRIVY_BIN" >> "$GITHUB_ENV"
+          TRIVY_BIN="$TRIVY_BIN" bash bin/lib/trivy.sh db "$RUNNER_TEMP/trivy-cache"
+
+      - name: Rescan every bundle in the catalog
+        run: bash bin/rescan-catalog.sh catalog.json "$RUNNER_TEMP/rescan" "$RUNNER_TEMP/trivy-cache"
+
+      # An expired or malformed waiver fails the run visibly, after the scan.
+      - name: Validate the waivers
+        if: ${{ !cancelled() }}
+        run: node bin/validate-waivers.mjs
+
+      - name: Upload the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rescan-reports
+          path: ${{ runner.temp }}/rescan
+          if-no-files-found: error
+          overwrite: true
+
+  report:
+    needs: rescan
+    if: ${{ !cancelled() && needs.rescan.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rescan-reports
+          path: ${{ runner.temp }}/rescan
+
+      - name: Create, update or close the tracking issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/labels/supply-chain-rescan" > /dev/null 2>&1 \
+            || gh api -X POST "repos/$REPO/labels" -f name=supply-chain-rescan -f color=5319e7 \
+              -f description='Weekly rescan of pinned images' > /dev/null
+          gh api --paginate "repos/$REPO/issues?labels=supply-chain-rescan&state=all&per_page=100" --jq '.[]' \
+            | jq -s . > "$RUNNER_TEMP/issues.json"
+          node bin/rescan-report.mjs --reports "$RUNNER_TEMP/rescan" --issues "$RUNNER_TEMP/issues.json" \
+            --repo "$REPO" --apply "$RUNNER_TEMP/actions"
+          bash "$RUNNER_TEMP/actions/apply.sh"

@@ -9,6 +9,8 @@ reviewer before approving it. CI checks the items marked **(CI)**; the rest need
 - [ ] Every image is the upstream's official image, or one built in this repo under `images/`.
 - [ ] Every image resolves anonymously and publishes `linux/amd64` (`node bin/check-registry.mjs --apps <app>`).
       An image without `linux/arm64` is a limitation in the record.
+- [ ] No pinned image has a fixable CRITICAL advisory without a waiver **(CI: `supply-chain-check`)**; a new entry
+      in `security/waivers.json` has a reason, an owner and an expiry ([waivers](../publishing-trust.md#vulnerability-gate-and-waivers)).
 - [ ] A lockstep companion (Immich's Postgres) is exactly the one upstream pins for the primary's release, and stays Renovate-disabled **(CI)**.
 
 ## Compose

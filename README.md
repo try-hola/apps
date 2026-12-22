@@ -53,6 +53,14 @@ dated runs behind both. Hola shows the level as a badge in the catalog. Verified
 on a real Hola host at the current bundle version; passing CI is never enough. Criteria,
 cases and how to record a run: [docs/qualification.md](docs/qualification.md).
 
+## What a published bundle carries
+
+Each bundle is signed and provenance-attested. The publish workflow also scans every image a
+bundle pins, stops on a fixable critical finding without a reviewed, expiring waiver, and
+attests an SBOM per image and a scan summary against the bundle digest (bundles published
+before this pipeline carry neither). See
+[docs/publishing-trust.md](docs/publishing-trust.md).
+
 ## Contributing
 
 - [Quickstart](docs/contributing/quickstart.md): your first bundle, from scaffold to pull request.

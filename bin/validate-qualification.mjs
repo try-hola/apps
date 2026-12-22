@@ -17,7 +17,8 @@
 // Exit 1 on any error; warnings never fail. Criteria: docs/qualification.md.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -26,6 +27,8 @@ import { backupParticipations, databaseServices, composeServiceImages } from './
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = dirname(SCRIPT_DIR);
 const SCHEMA_PATH = join(REPO_ROOT, 'schemas', 'qualification.schema.json');
+const SUMMARY_SCHEMA_PATH = join(REPO_ROOT, 'schemas', 'scan-summary.schema.json');
+const SUMMARY_SCHEMA_ID = 'https://github.com/try-hola/apps/schemas/scan-summary.v1.json';
 
 export const CASES = [
   'anonymous-pull',
@@ -56,10 +59,10 @@ const FLAGSHIP_AREAS = ['persistence', 'backup-restore', 'auth', 'upgrade'];
  */
 export const LOCKSTEP = { 'ghcr.io/immich-app/immich-server': 'ghcr.io/immich-app/postgres' };
 
-function runAjv(recordPath) {
+function runAjv(recordPath, schemaPath = SCHEMA_PATH) {
   const result = spawnSync(
     'npx',
-    ['--yes', 'ajv-cli', 'validate', '-s', SCHEMA_PATH, '-d', recordPath, '--spec=draft2020', '--strict=false'],
+    ['--yes', 'ajv-cli', 'validate', '-s', schemaPath, '-d', recordPath, '--spec=draft2020', '--strict=false'],
     { encoding: 'utf8' },
   );
   return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}`.trim() };
@@ -133,11 +136,53 @@ function imageRepo(ref) {
   return lastColon > noDigest.lastIndexOf('/') ? noDigest.slice(0, lastColon) : noDigest;
 }
 
+/** The `security` block holds scan-summary.v1 minus `schema` and `gate`; check it as one. */
+function checkSummaryShape(summary) {
+  const dir = mkdtempSync(join(tmpdir(), 'scan-summary-'));
+  try {
+    const file = join(dir, 'summary.json');
+    const full = { schema: SUMMARY_SCHEMA_ID, ...summary, gate: { result: 'pass', blocking: [] } };
+    writeFileSync(file, JSON.stringify(full));
+    return runAjv(file, SUMMARY_SCHEMA_PATH);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * The scan evidence the catalog bot wrote must describe this record's bundle. A
+ * block for an older version is stale (warned: the next publish replaces it), so
+ * its images and waivers are not compared with today's files.
+ */
+function checkSecurity(security, { version, images, waivers, err, warn }) {
+  const { bundleVersion, bundleDigest, summary } = security;
+  const shape = checkSummaryShape(summary ?? {});
+  if (!shape.ok) {
+    err(`security.summary is not a scan summary\n${shape.output}`);
+    return;
+  }
+  if (summary.bundle.version !== bundleVersion || summary.bundle.digest !== bundleDigest)
+    err('security.summary.bundle does not name security.bundleVersion and bundleDigest');
+  if (version !== undefined && bundleVersion !== version) {
+    warn(`stale security summary: it describes ${bundleVersion}, the bundle is ${version}`);
+    return;
+  }
+  const scanned = [...new Set(summary.images.map((i) => i.ref))].sort();
+  const pinned = [...new Set(images)].sort();
+  if (JSON.stringify(scanned) !== JSON.stringify(pinned)) {
+    err(`security.summary covers ${JSON.stringify(scanned)} but the compose pins ${JSON.stringify(pinned)}`);
+  }
+  for (const w of summary.waivers) {
+    if (!waivers.some((x) => x.id === w.id && x.repository === w.repository))
+      err(`security.summary lists waiver ${w.id} for ${w.repository}, which is not in security/waivers.json`);
+  }
+}
+
 /**
  * Check one record. `bundleDir` holds package.json + src/{compose.yaml,manifest.json}.
  * Returns { errors, warnings }, each message prefixed with the app.
  */
-export function checkRecord(record, { file, bundleDir, today, renovate }) {
+export function checkRecord(record, { file, bundleDir, today, renovate, waivers = [] }) {
   const errors = [];
   const warnings = [];
   const app = record?.app ?? basename(file ?? '', '.json');
@@ -344,6 +389,10 @@ export function checkRecord(record, { file, bundleDir, today, renovate }) {
         }
       }
 
+      if (record.security) {
+        checkSecurity(record.security, { version, images, waivers, err, warn });
+      }
+
       if (version && record.level === 'verified' && !qualifying.some((r) => r.bundleVersion === version)) {
         warn(
           `declared verified, but no qualifying run is at the current bundle version ${version}; the catalog will publish it as community`,
@@ -397,13 +446,16 @@ function main() {
   const renovatePath = join(root, 'renovate.json');
   const renovate = existsSync(renovatePath) ? readJson(renovatePath) : undefined;
 
+  const waiversPath = join(root, 'security', 'waivers.json');
+  const waivers = existsSync(waiversPath) ? (readJson(waiversPath).waivers ?? []) : [];
+
   const check = (file, bundleDir) => {
     const schema = runAjv(file);
     if (!schema.ok) {
       errors.push(`${basename(file)}: schema\n${schema.output}`);
       return;
     }
-    const res = checkRecord(readJson(file), { file, bundleDir, today, renovate });
+    const res = checkRecord(readJson(file), { file, bundleDir, today, renovate, waivers });
     errors.push(...res.errors);
     warnings.push(...res.warnings);
   };
