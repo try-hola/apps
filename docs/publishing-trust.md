@@ -148,6 +148,44 @@ release version (re-running an old run never moves it backwards), and a `:latest
 be read is refused (exit 4). `bin/push-oci-package.selftest.sh` covers each case against a
 stub registry and runs on every pull request.
 
+## When a publish fails
+
+`catalog.json` is regenerated on `main` even when a publish leg failed, so the catalog has
+to know which versions were really published. Its one test is the registry: a
+`package.json` version is listed only when `ghcr.io/try-hola/<app>:<version>` exists when
+`bin/build-catalog.sh` runs. The push is the step that creates that tag, and the step after
+which `:latest` names the new bundle, so the line falls there:
+
+- **Before the push** (the vulnerability gate refuses, the registry cannot be read): there
+  is no tag, and nothing in the registry changed. The app keeps its previous `catalog.json`
+  entry exactly as it was, or is left out if it had none (a new app whose first publish
+  failed), so no install is sent to a tag that does not exist. The catalog is still committed for every
+  other app, and the `build-catalog` job then fails, naming each app it held back.
+- **After the push** (signing, build provenance, or the SBOM and scan attestations fail):
+  the tag exists and, for a release version, `:latest` already points at the new bundle.
+  The catalog lists the new version, so it never contradicts the registry. That bundle is
+  not installable on a host that requires a signature or attestations, which refuses it
+  with the missing evidence named rather than installing it unchecked; the publish leg is
+  red until it is fixed. Reverting the entry instead would leave the catalog naming an older
+  version while `:latest` names the new one, and would need a second catalog change once
+  the re-run succeeds.
+
+An `IMMUTABLE_VERSION` refusal is neither: the tag already holds the bytes published
+earlier, and the catalog keeps listing that version as it was.
+
+To recover, fix the cause, then publish again. A transient failure (the registry, Sigstore)
+only needs **Re-run failed jobs** on that workflow run. A fix that lands on `main` without
+touching the package's bundle files (a waiver in `security/waivers.json`) does not put the
+package in the next run's matrix, and re-running the old run replays the old commit, so run
+the workflow manually on `main` with that package. An image bump changes the bundle and so
+publishes on its own merge. The push is idempotent: an identical bundle pushes nothing, its
+digest is signed and attested again, and the catalog job that follows lists it.
+
+The hold is not remembered anywhere: every regeneration checks the registry again, so a later merge of another app neither lists an
+unpublished version nor clears the failure; that run's `build-catalog` job fails too until
+the version is published. A version that will never be published is retired by moving
+`package.json` back to the published version.
+
 ## Who can publish
 
 - Fork pull requests **never** publish (excluded by repository and by the fork flag), so

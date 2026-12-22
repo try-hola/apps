@@ -499,6 +499,14 @@ jobs:
   # most ONE run waiting and drops an older waiting run when a newer one arrives,
   # which loses nothing, because the newer run's commit contains every earlier
   # merge and it regenerates the whole index from scratch.
+  #
+  # It runs even when a publish leg failed, so a version whose leg failed before
+  # its push (the vulnerability gate, a registry error) has no `:<version>` tag.
+  # The generator never lists such a version: the app keeps its previous entry,
+  # or is left out when it has none, and is named in held.txt. The catalog is
+  # still committed for every other app, then this job fails while any app is
+  # held, in this run and every later one, until the version is published
+  # (docs/publishing-trust.md, "When a publish fails").
   build-catalog:
     needs: build-and-publish
     # Run on any push to main, even when no package qualified for publish.
@@ -541,6 +549,7 @@ jobs:
       - name: Generate catalog.json
         env:
           CATALOG_PRERELEASES: require
+          CATALOG_HELD_OUT: ${{ runner.temp }}/held.txt
           OWNER: ${{ github.repository_owner }}
         run: ./bin/build-catalog.sh "$OWNER"
 
@@ -601,6 +610,19 @@ jobs:
             sleep $((attempt * 3))
           done
           echo "::error::could not push catalog.json after 5 attempts"
+          exit 1
+
+      # After the commit, so every other app's entry is current: an app held back
+      # because its package.json version is not in the registry fails the job.
+      - name: Fail on versions that are not published
+        if: ${{ !cancelled() }}
+        env:
+          HELD: ${{ runner.temp }}/held.txt
+        run: |
+          set -euo pipefail
+          [ -f "$HELD" ] || { echo "::error::no held-versions report: the catalog generator did not finish"; exit 1; }
+          [ -s "$HELD" ] || exit 0
+          while IFS= read -r line; do echo "::error title=Not in the catalog::$line"; done < "$HELD"
           exit 1
 
   # Validate EVERY manifest, not just the changed packages.
