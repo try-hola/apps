@@ -6,7 +6,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/281"
     },
     {
       "id": "CVE-2024-24790",
@@ -14,7 +15,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/286"
     },
     {
       "id": "CVE-2025-68121",
@@ -22,7 +24,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/286"
     },
     {
       "id": "CVE-2026-137827",
@@ -30,7 +33,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/288"
     },
     {
       "id": "CVE-2026-111497",
@@ -38,7 +42,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/283"
     },
     {
       "id": "CVE-2026-123158",
@@ -46,7 +51,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/283"
     },
     {
       "id": "CVE-2026-60002",
@@ -54,7 +60,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/283"
     },
     {
       "id": "CVE-2025-68121",
@@ -62,7 +69,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/289"
     },
     {
       "id": "CVE-2026-123158",
@@ -70,7 +78,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/289"
     },
     {
       "id": "CVE-2026-31789",
@@ -78,7 +87,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/289"
     },
     {
       "id": "CVE-2026-33186",
@@ -86,7 +96,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/289"
     },
     {
       "id": "CVE-2026-37236",
@@ -94,7 +105,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/289"
     },
     {
       "id": "CVE-2026-60002",
@@ -102,7 +114,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/289"
     },
     {
       "id": "CVE-2025-14813",
@@ -110,7 +123,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-118028",
@@ -118,7 +132,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-29145",
@@ -126,7 +141,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-41293",
@@ -134,7 +150,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-41409",
@@ -142,7 +159,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-41635",
@@ -150,7 +168,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-42778",
@@ -158,7 +177,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-42779",
@@ -166,7 +186,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-43512",
@@ -174,7 +195,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-43515",
@@ -182,7 +204,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-47065",
@@ -190,7 +213,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-53434",
@@ -198,7 +222,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-55276",
@@ -206,7 +231,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-59083",
@@ -214,7 +240,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-65182",
@@ -222,7 +249,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-65905",
@@ -230,7 +258,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-68525",
@@ -238,7 +267,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2026-8763",
@@ -246,7 +276,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2025-68121",
@@ -254,7 +285,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/284"
     },
     {
       "id": "CVE-2026-137827",
@@ -262,7 +294,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/297"
     },
     {
       "id": "CVE-2026-139281",
@@ -270,7 +303,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/297"
     },
     {
       "id": "CVE-2025-68121",
@@ -278,7 +312,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/297"
     },
     {
       "id": "CVE-2024-24790",
@@ -286,7 +321,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2025-68121",
@@ -294,7 +330,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-118333",
@@ -302,7 +339,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-118337",
@@ -310,7 +348,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-126837",
@@ -318,7 +357,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-137199",
@@ -326,7 +366,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-153128",
@@ -334,7 +375,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-41242",
@@ -342,7 +384,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-59873",
@@ -350,7 +393,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-77414",
@@ -358,7 +402,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-77415",
@@ -366,7 +411,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/303"
     },
     {
       "id": "CVE-2026-126837",
@@ -374,7 +420,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/296"
     },
     {
       "id": "CVE-2026-137199",
@@ -382,7 +429,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/296"
     },
     {
       "id": "CVE-2026-111497",
@@ -390,7 +438,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/286"
     },
     {
       "id": "CVE-2025-68121",
@@ -398,7 +447,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/290"
     },
     {
       "id": "CVE-2025-68121",
@@ -406,7 +456,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/292"
     },
     {
       "id": "CVE-2026-111497",
@@ -414,7 +465,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-118264",
@@ -422,7 +474,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-33186",
@@ -430,7 +483,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-37236",
@@ -438,7 +492,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-44172",
@@ -446,7 +501,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/304"
     },
     {
       "id": "CVE-2026-49261",
@@ -454,7 +510,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/304"
     },
     {
       "id": "CVE-2025-7783",
@@ -462,7 +519,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/282"
     },
     {
       "id": "CVE-2026-59873",
@@ -470,7 +528,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/282"
     },
     {
       "id": "CVE-2026-69240",
@@ -478,7 +537,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/282"
     },
     {
       "id": "CVE-2026-90711",
@@ -486,7 +546,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/282"
     },
     {
       "id": "CVE-2026-102268",
@@ -494,7 +555,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/291"
     },
     {
       "id": "CVE-2026-111497",
@@ -502,7 +564,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/291"
     },
     {
       "id": "CVE-2026-13221",
@@ -510,7 +573,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/291"
     },
     {
       "id": "CVE-2026-144304",
@@ -518,7 +582,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/291"
     },
     {
       "id": "CVE-2026-42496",
@@ -526,7 +591,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/291"
     },
     {
       "id": "CVE-2026-63374",
@@ -534,7 +600,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/291"
     },
     {
       "id": "CVE-2026-8376",
@@ -542,7 +609,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/291"
     },
     {
       "id": "CVE-2026-96760",
@@ -550,7 +618,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/291"
     },
     {
       "id": "CVE-2026-111497",
@@ -558,7 +627,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/301"
     },
     {
       "id": "CVE-2026-144304",
@@ -566,7 +636,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/301"
     },
     {
       "id": "CVE-2026-140097",
@@ -574,7 +645,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/302"
     },
     {
       "id": "CVE-2026-113425",
@@ -582,7 +654,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-114139",
@@ -590,7 +663,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-115905",
@@ -598,7 +672,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-123007",
@@ -606,7 +681,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-123633",
@@ -614,7 +690,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-137199",
@@ -622,7 +699,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-139281",
@@ -630,7 +708,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-140097",
@@ -638,7 +717,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-59873",
@@ -646,7 +726,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-97205",
@@ -654,7 +735,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-99083",
@@ -662,7 +744,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-99362",
@@ -670,7 +753,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/300"
     },
     {
       "id": "CVE-2026-144304",
@@ -678,7 +762,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-63374",
@@ -686,7 +771,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-42216",
@@ -694,7 +780,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-42217",
@@ -702,7 +789,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2023-24538",
@@ -710,7 +798,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2023-24540",
@@ -718,7 +807,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2024-24790",
@@ -726,7 +816,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2025-68121",
@@ -734,7 +825,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-13221",
@@ -742,7 +834,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-31789",
@@ -750,7 +843,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-33845",
@@ -758,7 +852,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-42010",
@@ -766,7 +861,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-42496",
@@ -774,7 +870,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-8376",
@@ -782,7 +879,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/293"
     },
     {
       "id": "CVE-2026-153128",
@@ -790,7 +888,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/294"
     },
     {
       "id": "CVE-2026-58016",
@@ -798,7 +897,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/284"
     },
     {
       "id": "CVE-2026-135736",
@@ -806,7 +906,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/295"
     },
     {
       "id": "CVE-2026-144304",
@@ -814,7 +915,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/295"
     },
     {
       "id": "CVE-2026-102268",
@@ -822,7 +924,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/298"
     },
     {
       "id": "CVE-2026-68770",
@@ -830,7 +933,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/298"
     },
     {
       "id": "CVE-2026-96760",
@@ -838,7 +942,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/298"
     },
     {
       "id": "CVE-2026-128138",
@@ -846,7 +951,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/299"
     },
     {
       "id": "CVE-2026-132092",
@@ -854,7 +960,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/299"
     },
     {
       "id": "CVE-2026-135736",
@@ -862,7 +969,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/299"
     },
     {
       "id": "CVE-2026-44172",
@@ -870,7 +978,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/299"
     },
     {
       "id": "CVE-2026-49261",
@@ -878,7 +987,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/299"
     },
     {
       "id": "CVE-2026-111497",
@@ -886,7 +996,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/287"
     },
     {
       "id": "CVE-2026-115905",
@@ -894,7 +1005,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/285"
     },
     {
       "id": "CVE-2026-144304",
@@ -902,7 +1014,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/285"
     },
     {
       "id": "CVE-2026-100026",
@@ -910,7 +1023,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-100075",
@@ -918,7 +1032,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-100100",
@@ -926,7 +1041,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-138814",
@@ -934,7 +1050,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-138816",
@@ -942,7 +1059,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-74478",
@@ -950,7 +1068,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-74587",
@@ -958,7 +1077,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-74588",
@@ -966,7 +1086,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-74597",
@@ -974,7 +1095,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-74669",
@@ -982,7 +1104,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-74746",
@@ -990,7 +1113,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-80840",
@@ -998,7 +1122,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89478",
@@ -1006,7 +1131,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89479",
@@ -1014,7 +1140,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89485",
@@ -1022,7 +1149,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89494",
@@ -1030,7 +1158,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89513",
@@ -1038,7 +1167,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89530",
@@ -1046,7 +1176,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89652",
@@ -1054,7 +1185,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89656",
@@ -1062,7 +1194,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89659",
@@ -1070,7 +1203,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89662",
@@ -1078,7 +1212,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89688",
@@ -1086,7 +1221,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89689",
@@ -1094,7 +1230,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89708",
@@ -1102,7 +1239,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-89970",
@@ -1110,7 +1248,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-90037",
@@ -1118,7 +1257,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-90162",
@@ -1126,7 +1266,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-93221",
@@ -1134,7 +1275,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-97413",
@@ -1142,7 +1284,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-97957",
@@ -1150,7 +1293,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98096",
@@ -1158,7 +1302,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98239",
@@ -1166,7 +1311,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98282",
@@ -1174,7 +1320,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98323",
@@ -1182,7 +1329,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98357",
@@ -1190,7 +1338,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98365",
@@ -1198,7 +1347,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98432",
@@ -1206,7 +1356,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98571",
@@ -1214,7 +1365,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98621",
@@ -1222,7 +1374,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98725",
@@ -1230,7 +1383,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98805",
@@ -1238,7 +1392,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-98911",
@@ -1246,7 +1401,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99064",
@@ -1254,7 +1410,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99287",
@@ -1262,7 +1419,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99306",
@@ -1270,7 +1428,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99310",
@@ -1278,7 +1437,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99343",
@@ -1286,7 +1446,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99344",
@@ -1294,7 +1455,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99355",
@@ -1302,7 +1464,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99362",
@@ -1310,7 +1473,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99366",
@@ -1318,7 +1482,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99441",
@@ -1326,7 +1491,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99460",
@@ -1334,7 +1500,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99540",
@@ -1342,7 +1509,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99852",
@@ -1350,7 +1518,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99890",
@@ -1358,7 +1527,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     },
     {
       "id": "CVE-2026-99896",
@@ -1366,7 +1536,8 @@
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
       "owner": "@pofallon",
       "created": "2026-12-22",
-      "expires": "2027-01-21"
+      "expires": "2027-01-21",
+      "issue": "https://github.com/try-hola/apps/issues/305"
     }
   ]
 }
