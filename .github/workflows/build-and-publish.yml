@@ -419,6 +419,12 @@ jobs:
       - name: Self-test the floor rules in the validators
         run: bash bin/validators.selftest.sh
 
+      # The MCP pilot bundles (try-hola/hola spec 002, slice 06): start-up wrappers,
+      # the closed-by-default /mcp, the gateway-credential lint. Runs the bundle's own
+      # nginx image on a private internal network; nothing is published.
+      - name: Self-test the MCP pilot bundles
+        run: bash bin/pilot-bundles.selftest.sh
+
       # Qualification records (try-hola/hola spec 017, docs/qualification.md): one
       # per advertised app, no level above its evidence, and every claim about the
       # bundle (backup hooks, database services, the Immich lockstep pin) matching

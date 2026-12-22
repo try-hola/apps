@@ -86,6 +86,64 @@ function checkParamSpec(app, entry, issues) {
     issues.push(`${path('generate')}: "generate" requires "isSecret": true`);
   }
 
+  if (typeof entry.upgradeValue === 'string') {
+    // The value an upgrade assigns must be one Hola would accept for this key (mirrors validateParamValue).
+    const uv = entry.upgradeValue;
+    const bad = (why) => issues.push(`${path('upgradeValue')}: "${uv}" is not a valid value of ${key} (${why})`);
+    if (entry.isSecret === true) {
+      issues.push(`${path('upgradeValue')}: not allowed on a secret (a manifest never stores a secret)`);
+    } else if (uv === '') {
+      const required = entry.required ?? entry.isSecret;
+      if (required === true) bad('the key is required');
+    } else {
+      if (Array.isArray(entry.options) && entry.options.length > 0 && !entry.options.some((o) => o?.value === uv)) {
+        bad(`not one of options[].value: ${entry.options.map((o) => o?.value).join(', ')}`);
+      }
+      if (typeof entry.pattern === 'string') {
+        try {
+          if (!new RegExp(entry.pattern).test(uv)) bad(`does not match pattern ${entry.pattern}`);
+        } catch {
+          // an uncompilable pattern is reported above
+        }
+      }
+      if (typeof entry.minLength === 'number' && uv.length < entry.minLength)
+        bad(`shorter than minLength ${entry.minLength}`);
+      if (typeof entry.maxLength === 'number' && uv.length > entry.maxLength)
+        bad(`longer than maxLength ${entry.maxLength}`);
+      if (entry.type === 'boolean' && uv !== (entry.trueValue ?? 'true') && uv !== (entry.falseValue ?? 'false'))
+        bad('neither trueValue nor falseValue');
+      // The typed checks Hola's validateParamValue makes: a value it would refuse is dropped by Hola's
+      // coercer, and the upgrade would then fall back to the fresh-install default.
+      if (entry.type === 'integer' || entry.type === 'port') {
+        const n = Number(uv);
+        if (!/^-?\d+$/.test(uv) || !Number.isSafeInteger(n)) bad(`not a whole number (type ${entry.type})`);
+        else {
+          const lo = entry.type === 'port' ? Math.max(1, entry.min ?? 1) : entry.min;
+          const hi = entry.type === 'port' ? Math.min(65535, entry.max ?? 65535) : entry.max;
+          if ((typeof lo === 'number' && n < lo) || (typeof hi === 'number' && n > hi))
+            bad(`outside ${lo ?? '-inf'}..${hi ?? 'inf'}`);
+        }
+      }
+      if (entry.type === 'url') {
+        let u;
+        try {
+          u = new URL(uv);
+        } catch {
+          bad('not a valid URL');
+        }
+        if (u && entry.httpsOnly === true && u.protocol !== 'https:') bad('not https (httpsOnly)');
+      }
+      if (entry.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(uv)) bad('not a valid email address');
+      if (
+        entry.type === 'timezone' &&
+        typeof Intl.supportedValuesOf === 'function' &&
+        !Intl.supportedValuesOf('timeZone').includes(uv)
+      ) {
+        bad('not an IANA timezone');
+      }
+    }
+  }
+
   if (entry.trueValue != null && entry.falseValue != null && entry.trueValue === entry.falseValue) {
     issues.push(`${path('trueValue')}: trueValue and falseValue must differ`);
   }
@@ -818,13 +876,19 @@ const HOLA_VERSION_RE = /^v?\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
 //   { path: ['auth', 'someNewMode'], since: '0.13.0' },
 const REQUIRED_FEATURES_SINCE = [];
 
-// The first Hola release that honours `mcp@1` (try-hola/hola spec 002, slice 02).
-// A bundle declaring `mcp` needs a floor at least this high or an older host
-// would run it with its endpoints unread. An ERROR, not a warning (unlike the
-// table above): a host that cannot read the block cannot offer the endpoint,
-// and nothing about the bundle tells the operator why. Set this to the release
-// that ships slice 02 before the first bundle declares `mcp`.
-const MCP_MIN_HOLA_VERSION = '0.11.0';
+// The first Hola release that honours `mcp@1` and carries the platform changes the pilot bundles need
+// (try-hola/hola spec 002, slices 02 and 06: the gateway sets each target's Host, and `defaultEnv`
+// `upgradeValue`). A bundle declaring `mcp` needs a floor at least this high or an older host would run
+// it with its endpoints unread. An ERROR, not a warning (unlike the table above): a host that cannot read
+// the block cannot offer the endpoint, and nothing about the bundle tells the operator why.
+//
+// `0.11.0-rc.19` (tag cli-v0.11.0-rc.19) is the first Hola release carrying them (try-hola/hola#769). A
+// pre-release floor is deliberate: Hola orders versions by semver (`compareVersions` in @hola/shared), so
+// it admits rc.19, every later release candidate and 0.11.0 itself, and refuses rc.18 and older.
+// This constant stays the first release that honours the block. The two pilot bundles set a higher floor
+// of their own, `0.11.0-rc.20`: their MCP route under enforced app-network isolation needs
+// try-hola/hola#779, which first shipped in rc.20 (on rc.19 the public MCP route answered 502).
+const MCP_MIN_HOLA_VERSION = '0.11.0-rc.19';
 
 // The first Hola release whose secret generator mints `generate.kind:
 // "base64-standard"` (standard base64 with `=` padding, try-hola/hola#707). An
@@ -915,6 +979,40 @@ function mcpComposeFacts(lines) {
   return facts;
 }
 
+// Mirrors appDnsNameProblem in try-hola/hola packages/shared/src/compose-validate.ts (hola#738 item 3): the
+// platform's reserved names and prefixes, and the deployment routing-name shapes, which an app may not hold.
+const RESERVED_DNS_NAMES = new Set([
+  'hola-docker-proxy',
+  'hola-tailscale',
+  'hola-server',
+  'hola-server-dev',
+  'hola-web',
+  'hola-web-dev',
+  'traefik',
+  'traefik-init',
+  'authentik-postgres',
+  'authentik-server',
+  'authentik-worker',
+  'authentik-ldap',
+  'hola-contracts',
+  'hola-api',
+  'hola-mcp-gateway',
+  'hola-mcp-auth',
+  'hola-mcp-init',
+  'mcp-init',
+  'mcp-gateway',
+  'mcp-auth',
+]);
+const RESERVED_DNS_PREFIXES = ['hola-', 'authentik-'];
+function appDnsNameProblem(name) {
+  const n = name.trim().toLowerCase().replace(/\.+$/, '');
+  if (RESERVED_DNS_NAMES.has(n) || RESERVED_DNS_PREFIXES.some((p) => n.startsWith(p)))
+    return 'a reserved platform name';
+  if (/-[0-9a-f]{8}$/i.test(n) || /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(n))
+    return 'the shape of a deployment routing name';
+  return undefined;
+}
+
 function checkMcp(app, manifest, manifestPath, issues) {
   const block = manifest?.mcp;
   if (block === undefined) return;
@@ -975,6 +1073,9 @@ function checkMcp(app, manifest, manifestPath, issues) {
     }
 
     if (typeof ep.service === 'string') {
+      const nameProblem = appDnsNameProblem(ep.service);
+      if (nameProblem)
+        issues.push(`${at}.service: "${ep.service}" is ${nameProblem}; Hola refuses an app service of that name`);
       if (!composeRead) {
         const composeText = readCompose(app, manifestPath, 'mcp', issues);
         blocks = composeText === undefined ? undefined : composeServiceBlocks(composeText);
@@ -1002,6 +1103,28 @@ function checkMcp(app, manifest, manifestPath, issues) {
   } else if (compareHolaVersions(floor, MCP_MIN_HOLA_VERSION) < 0) {
     issues.push(
       `${app}/minHolaVersion: "${floor}" is below ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours mcp@1; an older host would run the bundle with its endpoints unread`,
+    );
+  }
+}
+
+/**
+ * `defaultEnv[].upgradeValue` is honoured only by a Hola that carries it (the same release as `mcp@1`, spec 002
+ * slice 06): an older host would assign the fresh-install default on upgrade, silently changing an existing
+ * install. An ERROR, like the mcp floor, for that reason.
+ */
+function checkUpgradeValueFloor(app, manifest, issues) {
+  const uses = (Array.isArray(manifest?.defaultEnv) ? manifest.defaultEnv : []).filter(
+    (e) => e && e.upgradeValue !== undefined,
+  );
+  if (uses.length === 0) return;
+  const floor = manifest?.minHolaVersion;
+  if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor)) {
+    issues.push(
+      `${app}/minHolaVersion: uses defaultEnv upgradeValue (${uses.map((e) => e.key).join(', ')}) but declares no readable floor — set minHolaVersion to at least ${MCP_MIN_HOLA_VERSION}`,
+    );
+  } else if (compareHolaVersions(floor, MCP_MIN_HOLA_VERSION) < 0) {
+    issues.push(
+      `${app}/minHolaVersion: "${floor}" is below ${MCP_MIN_HOLA_VERSION}, the first Hola release that honours defaultEnv upgradeValue; an older host would give an upgraded install the fresh-install default`,
     );
   }
 }
@@ -1084,6 +1207,7 @@ function validateManifest(manifestPath) {
   checkProfiles(app, manifest, manifestPath, issues, warnings);
   checkContracts(app, manifest, manifestPath, issues, warnings);
   checkMcp(app, manifest, manifestPath, issues);
+  checkUpgradeValueFloor(app, manifest, issues);
   checkGenerateKinds(app, manifest, issues);
   checkMinHolaVersion(app, manifest, issues, warnings);
 

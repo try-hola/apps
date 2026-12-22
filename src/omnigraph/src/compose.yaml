@@ -24,16 +24,56 @@
 services:
   omnigraph:
     image: docker.io/modernrelay/omnigraph-server:v0.16.0@sha256:8668bbed2c267cd826143867cbfc5a01fd56e5e546ca4a8080eb840e39df2eb3
+    # The wrapper builds the MCP Host allow-list at start, then runs the image's own entrypoint.
+    # Exact entries only: never a wildcard, never a disabled check. Any mode other than the exact
+    # string `direct` behaves as `gateway-only`.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        hosts=""
+        for a in $$(hostname -i); do
+          case "$$a" in
+            "" | *[!0-9.]*) ;;
+            *.*.*.*) hosts="$${hosts:+$$hosts,}$$a" ;;
+          esac
+        done
+        if [ -z "$$hosts" ]; then
+          echo "[hola] cannot learn this container's address; refusing to start with an open Host check" >&2
+          exit 1
+        fi
+        if [ "$${PILOT_MCP_DIRECT_ROUTE:-}" = "direct" ] && [ -n "$${PILOT_PUBLIC_HOST:-}" ]; then
+          hosts="$$hosts,$$PILOT_PUBLIC_HOST"
+        fi
+        unset PILOT_MCP_DIRECT_ROUTE PILOT_PUBLIC_HOST
+        export OMNIGRAPH_MCP_ALLOWED_HOSTS="$$hosts"
+        # Only a running server holds a `serve` lock, and this container is about to become the
+        # only server for this root: Compose stops the previous container before it starts this
+        # one. So a `serve` lock found here is stale. It was copied from a live source (by a
+        # restore-on-install or a pre-upgrade snapshot), or a killed server left it behind. Left
+        # in place, the server refuses to start (state_lock_held) and restarts forever. A lock
+        # held for any other operation is left alone for the operator.
+        lock="$${OMNIGRAPH_CLUSTER:-/var/lib/omnigraph/cluster}/__cluster/lock.json"
+        if [ -f "$$lock" ] && grep -Eq '"operation"[[:space:]]*:[[:space:]]*"serve"' "$$lock"; then
+          echo "[hola] removing a stale serve lock: $$(tr -d ' \n' < "$$lock")" >&2
+          rm -f "$$lock"
+        fi
+        exec /usr/local/bin/omnigraph-entrypoint
     environment:
       # The image's entrypoint turns these into `--cluster … --bind …`.
       OMNIGRAPH_CLUSTER: "/var/lib/omnigraph/cluster"
       OMNIGRAPH_BIND: "0.0.0.0:8080"
-      # One static token, for actor `hola-admin`. The actor is what the cluster and graph
-      # policies name; the token only selects it. Hex, so it is safe inside the JSON.
-      OMNIGRAPH_SERVER_BEARER_TOKENS_JSON: '{"hola-admin":"${OMNIGRAPH_TOKEN}"}'
-      # The MCP SDK refuses any Host it does not know (403). Traefik forwards the public
-      # host, so name it.
-      OMNIGRAPH_MCP_ALLOWED_HOSTS: "${HOLA_APP_HOST}"
+      # Two static tokens, one per actor. The actor is what the cluster and graph policies name;
+      # the token only selects it. `hola-admin` keeps cluster configuration (CLI, SDK, Studio).
+      # `hola-mcp` is Hola's MCP gateway: it is NOT in the cluster policy, so it holds no cluster
+      # right and reaches only the graphs whose graph policy names it. Both are hex, so they are
+      # safe inside the JSON.
+      OMNIGRAPH_SERVER_BEARER_TOKENS_JSON: '{"hola-admin":"${OMNIGRAPH_TOKEN}","hola-mcp":"${OMNIGRAPH_MCP_TOKEN}"}'
+      # The MCP SDK refuses any Host it does not know (403). The start-up wrapper below builds
+      # OMNIGRAPH_MCP_ALLOWED_HOSTS from the container's own addresses (what Hola's gateway sends)
+      # and adds the public host only when the setting is exactly `direct`; these two are its inputs.
+      PILOT_PUBLIC_HOST: "${HOLA_APP_HOST}"
+      PILOT_MCP_DIRECT_ROUTE: "${OMNIGRAPH_MCP_DIRECT_ROUTE}"
       # Compose's default 10 s stop timeout is shorter than the server's 25 s drain;
       # stop_grace_period below gives it room.
       OMNIGRAPH_SHUTDOWN_GRACE_SECONDS: "25"

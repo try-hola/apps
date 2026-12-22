@@ -149,3 +149,6 @@ silent and global: an rc would become the default bundle for every install.
 | --- | --- |
 | `validate-catalog` (PRs) | Every manifest, plus `catalog.json` against `schemas/catalog.schema.json`: the channel grammar, no repeated version, no pre-release listed as stable, and `refs.oci` tagged with the version it claims. |
 | `build-catalog` (main) | Regenerates the index with `CATALOG_PRERELEASES=require` and validates it again before committing, so a malformed marker can't reach the hosted index through a bot commit no pull request reviewed. |
+
+See also [MCP pilot rollout](mcp-pilot-rollout.md): the order in which the two MCP pilot bundles
+reach the catalog, behind a platform floor.
