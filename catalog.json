@@ -437,6 +437,13 @@
           "refs": {
             "oci": "ghcr.io/try-hola/hangar:1.4.11"
           }
+        },
+        {
+          "version": "2.0.0-rc.1",
+          "channel": "rc",
+          "refs": {
+            "oci": "ghcr.io/try-hola/hangar:2.0.0-rc.1"
+          }
         }
       ],
       "qualification": {
