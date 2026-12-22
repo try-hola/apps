@@ -1,6 +1,6 @@
 {
   "name": "hangar",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "title": "Hangar",
   "description": "Self-hosted fleet control plane — aggregate your git repos across providers, score each against a best-practice policy, and remediate hygiene drift via pull requests",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/hangar.svg",
@@ -34,6 +34,14 @@
       "type": "boolean",
       "label": "Install on Organizations",
       "description": "When Hangar auto-creates its GitHub App during \"Connect with GitHub\", register it as PUBLIC so you can install it on your organizations and pick their repos — not just your personal account (one Hangar connection per org). \"Public\" only means installable beyond the owner account; it is NOT Marketplace-listed, and Hangar still solely holds the App's private key. Leave off to keep the App private (personal repos only). Applies to newly created Apps — set this before connecting."
+    },
+    {
+      "key": "HANGAR_AGENT_ACCESS",
+      "value": "false",
+      "isSecret": false,
+      "type": "boolean",
+      "label": "Agent access (MCP)",
+      "description": "Let coding agents read Hangar's findings over MCP at https://<this app>/mcp. Off by default. When on, an admin issues each agent a scoped, expiring token on Providers → Agent access, and the agent sends it as an Authorization: Bearer header; a browser session never opens these paths. Agents can read findings, fix plans and verifications, but cannot open pull requests."
     }
   ],
   "defaults": {
@@ -65,8 +73,8 @@
   },
   "upgrade": {
     "breaking": true,
-    "preUpgradeBackup": "recommended",
-    "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases"
+    "preUpgradeBackup": "required",
+    "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases/tag/v0.4.0"
   },
   "accepts": ["backup@1", "auth@1"]
 }

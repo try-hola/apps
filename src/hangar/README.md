@@ -11,7 +11,7 @@ Reachable at `https://hangar.<HOLA_BASE_DOMAIN>` once installed.
 
 ## Stack
 
-- **Single container** (`hangar`) — Python 3.12 + FastAPI backend that also serves the
+- **Single container** (`hangar`, upstream **0.4.0**) — Python 3.14 + FastAPI backend that also serves the
   built React SPA, on port **8000**. State is SQLite in the `data` volume (`/data`).
 - **No host ports** — Hola routes ingress through Traefik to container port **8000**.
 - A tiny one-shot `hangar-init` chowns the bind-mounted `/data` to Hangar's non-root
@@ -56,6 +56,9 @@ The install wizard collects:
   Hangar requires it in SSO mode, separate from the encryption key. Existing installs get one
   generated on upgrade; changing it signs everyone out.
 
+- **Agent access (MCP)** (`HANGAR_AGENT_ACCESS`, off by default) — see
+  [Agent access (MCP)](#agent-access-mcp).
+
 Everything else uses safe defaults (SQLite persistence, a 5-minute poll interval). After
 install, connect a provider from Hangar's *Providers* screen to start watching real
 repositories; until then the dashboard is empty. As of upstream **0.3.0** you can use the
@@ -67,12 +70,59 @@ on **Install on Organizations** (`HANGAR_GITHUB_APP_PUBLIC=true`) *before* conne
 want to pick repos from your orgs too — one Hangar connection per org. To explore with sample
 data instead, you can set `HANGAR_SEED_DEMO_DATA=true`.
 
+### Agent access (MCP)
+
+Hangar 0.4.0 can let coding agents read its findings over [MCP](https://modelcontextprotocol.io)
+(upstream [`docs/agent-mcp.md`](https://github.com/get2knowio/hangar/blob/v0.4.0/docs/agent-mcp.md)).
+The channel is **off** unless you tick **Agent access (MCP)** at install, which sets
+`HANGAR_AGENT_ACCESS=true`. With it on:
+
+- the endpoint is `https://hangar.<HOLA_BASE_DOMAIN>/mcp` (MCP streamable HTTP), plus the same
+  data as REST under `/api/v1/agent/`;
+- an admin issues each agent a scoped, expiring token (at most 90 days) on
+  **Providers → Agent access**; the agent sends it as `Authorization: Bearer <token>`, and a
+  browser session or cookie never opens these paths;
+- a token stops working when it is revoked or expires, or when the admin who issued it is no
+  longer in `hola-admins`.
+
+Nothing else is needed on Hola: in OIDC mode there is no forward-auth proxy to route around.
+Agents can read findings, fix plans and verifications; this package does **not** enable agent
+fix pull requests (`HANGAR_AGENT_FIX_PR`). With the toggle off, `/mcp` and `/api/v1/agent/`
+are refused.
+
 ### Postgres (optional)
 
 Hangar defaults to SQLite, which is plenty for a single-operator homelab. To run against
 an external Postgres instead, set the discrete `HANGAR_POSTGRES_*` environment variables
 (`HANGAR_POSTGRES_HOST` switches Hangar to Postgres and takes precedence over the SQLite
 default).
+
+## Upgrading to 2.0.0 (Hangar 0.4.0)
+
+This is a **breaking** bundle major, and Hola asks you to confirm it and takes a backup first
+(`preUpgradeBackup: required`):
+
+- **Access narrows to `hola-admins`** (see [Authentication](#authentication)). Other Authentik
+  users who could sign in before are turned away.
+- **`HANGAR_SESSION_SECRET` is new and required.** Hangar 0.4.0 refuses to start in OIDC mode
+  without an allowlist and a dedicated session secret; this package supplies both. Everyone is
+  signed out once, because sessions are no longer signed with the encryption key.
+- **One-way database migration.** On first start Hangar 0.4.0 writes its own pre-migration
+  backup under `/data` and migrates the SQLite database in one transaction (Alembic). An older
+  Hangar refuses to start on the migrated database, so going back means restoring the
+  pre-upgrade snapshot, not just the old bundle. Upstream's
+  [upgrade notes](https://github.com/get2knowio/hangar/blob/v0.4.0/CHANGELOG.md) and
+  [upgrade and rollback guide](https://github.com/get2knowio/hangar/blob/v0.4.0/docs/operations/upgrade-rollback.md)
+  have the details.
+- **Scores do not change on upgrade.** Checks added since your policy (for example
+  `dependency_graph`, `readme_badges`) appear as *Preview · not scored* until you accept them.
+
+### Pre-release
+
+`2.0.0-rc.1` is published on the `rc` channel from
+[try-hola/apps#263](https://github.com/try-hola/apps/pull/263) while it is qualified; the stable
+channel stays on 1.4.x until it graduates. Install it deliberately on the `rc` channel, as
+[release channels](../../docs/release-channels.md) describes.
 
 ## Deploy
 
