@@ -13,7 +13,7 @@ how the two bundles reach the catalog without publishing early.
 | Endpoints | `graphs` | `bank1`, `bank2`, `bank3`, each bound to a memory-bank setting |
 | Direct `/mcp` on a **new** install | closed (`gateway-only`) | closed (`gateway-only`) |
 | Direct `/mcp` on an **upgraded** install | stays open (`direct`) until the operator changes the setting | stays open (`direct`) until the operator changes the setting |
-| Floor | `minHolaVersion` `0.11.0-rc.19`, the first Hola release that honours `mcp@1` and the platform changes below | same |
+| Floor | `minHolaVersion` `0.11.0-rc.20`: `0.11.0-rc.19` is the first Hola release that honours `mcp@1` and the platform changes below, and rc.20 is the first with try-hola/hola#779, which the MCP route needs under enforced app-network isolation | same |
 
 An upgraded install keeps its direct route through the manifest field `upgradeValue` on the
 direct-route setting (see the [manifest reference](contributing/manifest-reference.md#defaultenv)).
@@ -22,10 +22,12 @@ direct-route setting (see the [manifest reference](contributing/manifest-referen
 
 1. **Hola release** with `mcp@1`, the gateway's per-target `Host`, and `defaultEnv` `upgradeValue`.
    Done: `cli-v0.11.0-rc.19` contains try-hola/hola#769.
-2. **Set the floors** in this repository: `MCP_MIN_HOLA_VERSION` in `bin/validate-manifest.mjs` and
-   both bundles' `minHolaVersion`, to that release. Done: `0.11.0-rc.19`. Hola orders versions by
-   semver, so this pre-release floor admits rc.19, every later release candidate and the stable
-   `0.11.0`, and refuses rc.18 and older.
+2. **Set the floors** in this repository. `MCP_MIN_HOLA_VERSION` in `bin/validate-manifest.mjs` is
+   `0.11.0-rc.19`, the first release that honours `mcp@1`, and stays there. Both bundles'
+   `minHolaVersion` is `0.11.0-rc.20`, because on rc.19 Hola's public MCP route answered 502 under
+   enforced app-network isolation (try-hola/hola#779, first fixed in `cli-v0.11.0-rc.20`). Hola orders
+   versions by semver, so this pre-release floor admits rc.20, every later release candidate and the
+   stable `0.11.0`, and refuses rc.19 and older.
 3. **Owner approval.**
 4. **Merge.** Merging publishes the two bundle versions to GHCR; a pre-release version would publish
    from the pull request itself, so the bundles carry release versions.

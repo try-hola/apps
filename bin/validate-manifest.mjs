@@ -885,6 +885,9 @@ const REQUIRED_FEATURES_SINCE = [];
 // `0.11.0-rc.19` (tag cli-v0.11.0-rc.19) is the first Hola release carrying them (try-hola/hola#769). A
 // pre-release floor is deliberate: Hola orders versions by semver (`compareVersions` in @hola/shared), so
 // it admits rc.19, every later release candidate and 0.11.0 itself, and refuses rc.18 and older.
+// This constant stays the first release that honours the block. The two pilot bundles set a higher floor
+// of their own, `0.11.0-rc.20`: their MCP route under enforced app-network isolation needs
+// try-hola/hola#779, which first shipped in rc.20 (on rc.19 the public MCP route answered 502).
 const MCP_MIN_HOLA_VERSION = '0.11.0-rc.19';
 
 // The first Hola release whose secret generator mints `generate.kind:

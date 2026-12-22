@@ -243,7 +243,7 @@ one line of manifest, and everything else is injected.
 | `backup@1` | app | declared | brokered | read-only mount of every app's data |
 | `push@1` | platform | declared | brokered | — |
 | `container-logs@1` | app | **implicit** | provisioned | a redacting, read-only Docker API façade |
-| `mcp@1` | platform | declared | provisioned | — (consent per endpoint; **pre-release Hola only** (0.11.0-rc.19 and later): accepted for the two pilot bundles, Omnigraph and Hindsight, which are floored at `0.11.0-rc.19`, the first Hola release that honours it, and held until the owner approves the rollout) |
+| `mcp@1` | platform | declared | provisioned | — (consent per endpoint; **pre-release Hola only** (0.11.0-rc.19 and later): accepted for the two pilot bundles, Omnigraph and Hindsight; `0.11.0-rc.19` is the first Hola release that honours it, and the two bundles are floored at `0.11.0-rc.20` because their MCP route under enforced app-network isolation needs try-hola/hola#779, first in rc.20; both are held until the owner approves the rollout) |
 
 CI (`bin/validate-manifest.mjs`) enforces the parts a schema can't:
 
