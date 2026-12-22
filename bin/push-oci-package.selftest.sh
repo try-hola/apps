@@ -32,7 +32,10 @@ mk_repo() { # mk_repo <version>
 
 # Stub oras. The local "build" digest is a hash of the files; the remote state comes
 # from $STUB/remote: empty file = not found, "ERR" = registry error, else a digest,
-# with the remote layer set in $STUB/remote-layers.
+# with the remote layer set in $STUB/remote-layers. `:latest` is separate:
+# $STUB/remote-latest (absent or empty = not found, "ERR" = registry error, else a
+# digest) and $STUB/remote-latest-manifest (served for `manifest fetch …:latest`;
+# "ERR" fails the fetch).
 mkdir -p "$T/bin" "$T/stub"
 cat > "$T/bin/oras" << 'ORAS'
 #!/usr/bin/env bash
@@ -55,6 +58,12 @@ case "$1" in
     ;;
   resolve)
     if [ "$2" = "--oci-layout" ]; then layout_digest "${3%%:*}"; exit 0; fi
+    if [[ "$2" == *:latest ]]; then
+      r="$(cat "$STUB/remote-latest" 2> /dev/null)"
+      if [ -z "$r" ]; then echo "Error: $2: not found" >&2; exit 1; fi
+      if [ "$r" = ERR ]; then echo "Error: unauthorized: authentication required" >&2; exit 1; fi
+      echo "$r"; exit 0
+    fi
     r="$(cat "$STUB/remote")"
     if [ -z "$r" ]; then echo "Error: $2: not found" >&2; exit 1; fi
     if [ "$r" = ERR ]; then echo "Error: unauthorized: authentication required" >&2; exit 1; fi
@@ -62,6 +71,11 @@ case "$1" in
     ;;
   manifest)
     # manifest fetch [--oci-layout dir:tag | ref]
+    if [[ "$3" == *:latest ]]; then
+      m="$(cat "$STUB/remote-latest-manifest" 2> /dev/null)"
+      if [ -z "$m" ] || [ "$m" = ERR ]; then echo "Error: unauthorized" >&2; exit 1; fi
+      printf '%s\n' "$m"; exit 0
+    fi
     if [ "$3" = "--oci-layout" ]; then src="${4%%:*}/files"; else src="$STUB/remote-layers"; fi
     # $STUB/remote-manifest, when present, is served verbatim; "ERR" fails the fetch.
     if [ "$3" != "--oci-layout" ] && [ -f "$STUB/remote-manifest" ]; then
@@ -79,6 +93,9 @@ chmod +x "$T/bin/oras"
 
 run() { # run <version> [moving-tag]; sets OUT, RC
   : > "$T/stub/calls"
+  rm -f "$T/stub/remote-latest" "$T/stub/remote-latest-manifest"
+  [ -n "${LATEST:-}" ] && echo "$LATEST" > "$T/stub/remote-latest"
+  [ -n "${LATEST_MANIFEST:-}" ] && echo "$LATEST_MANIFEST" > "$T/stub/remote-latest-manifest"
   rm -f "$T/stub/gh_output"
   OUT="$(cd "$T/repo" && PATH="$T/bin:$PATH" STUB="$T/stub" GITHUB_OUTPUT="$T/stub/gh_output" bash bin/push-oci-package.sh demo ghcr.io/acme apps "${2:-latest}" 2>&1)"
   RC=$?
@@ -112,25 +129,109 @@ mk_repo 1.2.3
 run 1.2.3 none
 if [ $RC -eq 0 ] && ! grep -q "^oras tag" "$T/stub/calls"; then ok "moving-tag none -> version only"; else ko "moving-tag none" "$OUT"; fi
 
-# 4. Identical digest already published: nothing pushed or retagged, digest reported.
+# 4. Identical digest already published (e.g. a re-run after a copy that landed but
+#    reported an error): nothing pushed, :latest still moved to it, digest reported.
 mk_repo 1.2.3
 D="$(local_digest)"
 echo "$D" > "$T/stub/remote"
 run 1.2.3
-if [ $RC -eq 0 ] && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && grep -q "identical bytes already published" <<< "$OUT" && grep -qx "DIGEST=$D" <<< "$OUT"; then
-  ok "identical digest -> no-op"
-else ko "identical digest" "$OUT"; fi
+if [ $RC -eq 0 ] && ! grep -q "^oras cp" "$T/stub/calls" && grep -q "identical bytes already published" <<< "$OUT" \
+  && [ "$(grep -c "^oras tag" "$T/stub/calls")" -eq 1 ] && grep -q "^oras tag ghcr.io/acme/demo:1.2.3 latest$" "$T/stub/calls" \
+  && grep -qx "DIGEST=$D" <<< "$OUT" && grep -qx "digest=$D" "$T/stub/gh_output"; then
+  ok "identical digest -> nothing pushed, :latest moved, digest reported"
+else ko "identical digest" "$OUT"$'\n'"$(cat "$T/stub/calls")"; fi
 
-# 5. Same files, different manifest encoding: no push, the PUBLISHED digest is reported.
+# 5. Same files, different manifest encoding: no push, :latest moved to the published
+#    manifest, the PUBLISHED digest is reported.
 mk_repo 1.2.3
 local_digest > /dev/null
 P="sha256:$(printf 'older-oras' | sha256sum | cut -c1-64)"
 echo "$P" > "$T/stub/remote"
 cp "$T/stub/local-files" "$T/stub/remote-layers"
 run 1.2.3
-if [ $RC -eq 0 ] && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && grep -qx "DIGEST=$P" <<< "$OUT" && grep -qx "digest=$P" "$T/stub/gh_output"; then
-  ok "same files, other encoding -> no-op, published digest"
-else ko "same files, other encoding" "$OUT"; fi
+if [ $RC -eq 0 ] && ! grep -q "^oras cp" "$T/stub/calls" && grep -q "^oras tag ghcr.io/acme/demo:1.2.3 latest$" "$T/stub/calls" \
+  && grep -qx "DIGEST=$P" <<< "$OUT" && grep -qx "digest=$P" "$T/stub/gh_output"; then
+  ok "same files, other encoding -> nothing pushed, :latest moved, published digest"
+else ko "same files, other encoding" "$OUT"$'\n'"$(cat "$T/stub/calls")"; fi
+
+# 5a. Identical + pre-release: :latest is never moved, digest still reported.
+mk_repo 1.3.0-rc.1
+D="$(local_digest)"
+echo "$D" > "$T/stub/remote"
+run 1.3.0-rc.1 latest
+if [ $RC -eq 0 ] && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && ! grep -q ":latest" "$T/stub/calls" && grep -qx "DIGEST=$D" <<< "$OUT"; then
+  ok "identical + pre-release -> :latest untouched"
+else ko "identical + pre-release" "$OUT"$'\n'"$(cat "$T/stub/calls")"; fi
+
+# 5b. Identical + moving-tag none: :latest is never moved, digest still reported.
+mk_repo 1.2.3
+D="$(local_digest)"
+echo "$D" > "$T/stub/remote"
+run 1.2.3 none
+if [ $RC -eq 0 ] && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && ! grep -q ":latest" "$T/stub/calls" && grep -qx "DIGEST=$D" <<< "$OUT"; then
+  ok "identical + moving-tag none -> :latest untouched"
+else ko "identical + moving-tag none" "$OUT"$'\n'"$(cat "$T/stub/calls")"; fi
+
+# 5c. Identical + :latest already at this digest: nothing written at all.
+mk_repo 1.2.3
+D="$(local_digest)"
+echo "$D" > "$T/stub/remote"
+LATEST="$D" run 1.2.3
+if [ $RC -eq 0 ] && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && grep -q "^oras resolve ghcr.io/acme/demo:latest$" "$T/stub/calls" \
+  && grep -qx "DIGEST=$D" <<< "$OUT" && grep -qx "digest=$D" "$T/stub/gh_output"; then
+  ok "identical + :latest already at digest -> nothing written"
+else ko "identical + :latest already at digest" "$OUT"$'\n'"$(cat "$T/stub/calls")"; fi
+
+# 5d. Identical files (other encoding) + :latest already at the PUBLISHED digest: no write.
+mk_repo 1.2.3
+local_digest > /dev/null
+P="sha256:$(printf 'older-oras' | sha256sum | cut -c1-64)"
+echo "$P" > "$T/stub/remote"
+cp "$T/stub/local-files" "$T/stub/remote-layers"
+LATEST="$P" run 1.2.3
+if [ $RC -eq 0 ] && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && grep -qx "DIGEST=$P" <<< "$OUT"; then
+  ok "identical files + :latest already at published digest -> nothing written"
+else ko "identical files + :latest already at published digest" "$OUT"$'\n'"$(cat "$T/stub/calls")"; fi
+
+# 5e. Identical + :latest on an OLDER release (the stuck state): moved forward.
+mk_repo 1.2.3
+D="$(local_digest)"
+echo "$D" > "$T/stub/remote"
+O="sha256:$(printf 'older-release' | sha256sum | cut -c1-64)"
+LATEST="$O" LATEST_MANIFEST='{"annotations":{"org.opencontainers.image.version":"1.1.9"},"layers":[]}' run 1.2.3
+if [ $RC -eq 0 ] && grep -q "^oras tag ghcr.io/acme/demo:1.2.3 latest$" "$T/stub/calls" && grep -qx "DIGEST=$D" <<< "$OUT"; then
+  ok "identical + :latest on an older release -> moved forward"
+else ko "identical + :latest on an older release" "$OUT"$'\n'"$(cat "$T/stub/calls")"; fi
+
+# 5f. Identical + :latest on a NEWER release (re-running an old run): never moved back.
+#     1.10.0 vs 1.9.0 also checks the comparison is numeric, not lexical.
+mk_repo 1.9.0
+D="$(local_digest)"
+echo "$D" > "$T/stub/remote"
+N="sha256:$(printf 'newer-release' | sha256sum | cut -c1-64)"
+LATEST="$N" LATEST_MANIFEST='{"annotations":{"org.opencontainers.image.version":"1.10.0"},"layers":[]}' run 1.9.0
+if [ $RC -eq 0 ] && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && grep -q "newer 1.10.0" <<< "$OUT" && grep -qx "DIGEST=$D" <<< "$OUT"; then
+  ok "identical + :latest on a newer release -> left untouched"
+else ko "identical + :latest on a newer release" "$OUT"$'\n'"$(cat "$T/stub/calls")"; fi
+
+# 5g. Identical + :latest cannot be read (registry error): exit 4, nothing written or signed.
+mk_repo 1.2.3
+D="$(local_digest)"
+echo "$D" > "$T/stub/remote"
+LATEST=ERR run 1.2.3
+if [ $RC -eq 4 ] && grep -q "cannot determine whether ghcr.io/acme/demo:latest exists" <<< "$OUT" && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && [ ! -s "$T/stub/gh_output" ]; then
+  ok "identical + unreadable :latest -> exit 4"
+else ko "identical + unreadable :latest (rc=$RC)" "$OUT"; fi
+
+# 5h. Identical + :latest at another digest whose manifest cannot be read: exit 4.
+mk_repo 1.2.3
+D="$(local_digest)"
+echo "$D" > "$T/stub/remote"
+O="sha256:$(printf 'other-latest' | sha256sum | cut -c1-64)"
+LATEST="$O" LATEST_MANIFEST=ERR run 1.2.3
+if [ $RC -eq 4 ] && grep -q "cannot determine what ghcr.io/acme/demo:latest holds" <<< "$OUT" && ! grep -qE "^oras (cp|tag)" "$T/stub/calls" && [ ! -s "$T/stub/gh_output" ]; then
+  ok "identical + unreadable :latest manifest -> exit 4"
+else ko "identical + unreadable :latest manifest (rc=$RC)" "$OUT"; fi
 
 # 6. Different bytes under an existing version: refused with exit 3, nothing pushed.
 mk_repo 1.2.3

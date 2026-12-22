@@ -510,8 +510,11 @@ request, `:latest` untouched, listed on its own channel. See
 
 The fourth argument is the **moving tag**: `latest` (the default) also moves `:latest`; `none`
 publishes only the immutable `:<version>`. A pre-release version never moves `:latest` either way.
-An already-published version is never overwritten: identical content is a no-op, different content
-is refused (`IMMUTABLE_VERSION`) — bump the version instead.
+An already-published version is never overwritten: identical content pushes nothing, different
+content is refused (`IMMUTABLE_VERSION`) — bump the version instead. Identical content still moves
+`:latest` to the published version (when the rules above allow it and `:latest` does not already
+hold it or a newer release), so re-running a publish whose push landed but reported an error
+leaves the tags right.
 
 ## catalog.json
 

@@ -35,13 +35,19 @@ A published `:<version>` never changes bytes. `bin/push-oci-package.sh` builds t
 into a local OCI layout first and compares it with the registry:
 
 - not published yet: copied up, then signed;
-- identical (same digest, or the same files encoded by an older oras): **nothing pushed,
-  nothing retagged**, and the already-published digest is signed;
+- identical (same digest, or the same files encoded by an older oras): **nothing pushed**,
+  and the already-published digest is signed;
 - different files: refused with `IMMUTABLE_VERSION … Bump the version.` (exit 3);
 - the registry (the tag, or the published manifest) cannot be read: refused (exit 4).
 
-`:latest` moves only for a release version. `bin/push-oci-package.selftest.sh` covers each
-case against a stub registry and runs on every pull request.
+`:latest` moves only for a release version published with moving tag `latest` (a pre-release
+or moving tag `none` never touches it), and it is applied whether or not this run pushed: on
+the identical path it is pointed at the already-published digest, so re-running a run whose
+copy landed but reported an error still moves `:latest`. On that path nothing is written when
+`:latest` already resolves to that digest, `:latest` is left alone when it holds a newer
+release version (re-running an old run never moves it backwards), and a `:latest` that cannot
+be read is refused (exit 4). `bin/push-oci-package.selftest.sh` covers each case against a
+stub registry and runs on every pull request.
 
 ## Who can publish
 
@@ -59,8 +65,9 @@ case against a stub registry and runs on every pull request.
 
 1. Merge the change that introduced this signing. New publishes are signed from then on.
 2. **Backfill:** run *Build and Publish Changed Packages* manually on `main` with the
-   package field **empty**. Every package's current version is an identical no-op that
-   gets signed with the `main` identity (stable and pre-release entries alike).
+   package field **empty**. Every package's current version is identical, pushes nothing, and
+   gets signed with the `main` identity (stable and pre-release entries alike); a release
+   version's `:latest` is also pointed at it if it is not there already.
 3. Hola cuts its first release that checks official bundles.
 4. Confirm from a hola checkout:
    `bun run --cwd packages/release artifacts check --catalog <this repo>/catalog.json`
