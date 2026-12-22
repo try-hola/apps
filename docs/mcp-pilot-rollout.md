@@ -55,8 +55,17 @@ bundle defects, both fixed on this branch with self-test cases:
 
 It also found Hola defects, reported to the Hola repository and not fixed here. One of them: the
 public MCP route answers 502 under enforced network isolation (try-hola/hola#779). Hola
-`cli-v0.11.0-rc.20` carries the fix, so both bundles are now floored at `0.11.0-rc.20`. A re-run of
-the same cases on rc.20, including the public MCP route under enforced isolation, is still owed.
+`cli-v0.11.0-rc.20` carries the fix, so both bundles are now floored at `0.11.0-rc.20`.
+
+On 2026-12-22 the same cases ran again on a disposable `cli-v0.11.0-rc.20` host, again built with
+Docker inside a CI container (not a VM). Every gateway scenario went through the public MCP route
+under enforced isolation and answered, and containers outside the `hola` network were still refused
+by the gateway. The upgrade from the published `0.1.1` now shows the new release's harvested values
+(try-hola/hola#781), and restore-on-install from a `0.1.1` source gives `0.2.0`'s values to untouched
+harvested settings while keeping the operator's own (try-hola/hola#784). That host cannot reach
+Sigstore, so it ran with `HOLA_SIGNATURE_POLICY=optional`, which rc.20 requires for the published
+`ghcr.io/try-hola/*` bundles there. Signature verification itself was not run. The records hold the
+cases (`local-docker` runs). A run on a VM, private ingress and signature verification are still owed.
 
 ## Building the bundles locally (no publish)
 

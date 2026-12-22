@@ -3,7 +3,7 @@
   "app": "omnigraph",
   "criteriaVersion": 1,
   "level": "community",
-  "levelReason": "No qualifying (VM) run yet. A local-docker run on 2026-12-21 (disposable Hola rc.19 host in a CI container) passed install, upgrade from 0.1.1, restore, the gateway scenarios and token rotation at bundle 0.2.0, but local-docker does not qualify, so the level stays community until a VM run passes every case (docs/qualification.md).",
+  "levelReason": "No qualifying (VM) run yet. Local-docker runs on 2026-12-21 (Hola rc.19) and 2026-12-22 (Hola rc.20, every gateway scenario through the public MCP route) passed install, upgrade from 0.1.1, restore, the gateway scenarios and token rotation at bundle 0.2.0, but local-docker does not qualify, so the level stays community until a VM run passes every case (docs/qualification.md).",
   "flagship": true,
   "limitations": [
     {
@@ -73,10 +73,10 @@
       "title": "An applied graph and its data survive a container restart",
       "area": "persistence",
       "status": "pass",
-      "date": "2026-12-21",
-      "reason": "pilot-rw and pilot-private with their notes survived hola stop + start, redeploys and a docker kill + restart (local-docker run, not qualifying)",
+      "date": "2026-12-22",
+      "reason": "pilot-rw and pilot-private with their notes survived hola stop + start, redeploys and a docker kill + hola restart (local-docker run on Hola rc.20, not qualifying)",
       "evidence": [
-        "local-docker 2026-12-21 (PR #273 evidence section)"
+        "local-docker 2026-12-22 (PR #273 evidence section)"
       ]
     },
     {
@@ -84,10 +84,10 @@
       "title": "A backup restores the cluster and its graphs",
       "area": "backup-restore",
       "status": "pass",
-      "date": "2026-12-21",
-      "reason": "restore-on-install from the running deployment brought back both graphs, their notes and their policies, with MCP off on the copy (local-docker run, final digest 5db5ad11)",
+      "date": "2026-12-22",
+      "reason": "restore-on-install of 0.2.0 from a running 0.1.1 deployment brought back both graphs, their notes and their policies, with MCP off on the copy and 0.2.0's harvested values (local-docker run on Hola rc.20)",
       "evidence": [
-        "local-docker 2026-12-21 (PR #273 evidence section)"
+        "local-docker 2026-12-22 (PR #273 evidence section)"
       ]
     },
     {
@@ -95,10 +95,10 @@
       "title": "The generated admin token authenticates as hola-admin, and a request without it is refused",
       "area": "auth",
       "status": "pass",
-      "date": "2026-12-21",
-      "reason": "no token: 401; the generated admin token acts as hola-admin (cluster apply, load, query); the MCP token is refused config_manage and graph_list (local-docker run)",
+      "date": "2026-12-22",
+      "reason": "no token: 401; the generated admin token acts as hola-admin (cluster apply, load, query); through the gateway the MCP actor was refused graph_list and the graph its policy does not name (local-docker run on Hola rc.20)",
       "evidence": [
-        "local-docker 2026-12-21 (PR #273 evidence section)"
+        "local-docker 2026-12-22 (PR #273 evidence section)"
       ]
     },
     {
@@ -106,10 +106,10 @@
       "title": "Promote from the previous published bundle keeps the graphs; the matching CLI version connects",
       "area": "upgrade",
       "status": "pass",
-      "date": "2026-12-21",
-      "reason": "published 0.1.1 → 0.2.0 kept the graphs; the omnigraph 0.16.0 CLI connected before and after (local-docker run)",
+      "date": "2026-12-22",
+      "reason": "published 0.1.1 → 0.2.0 kept the graphs; the omnigraph 0.16.0 CLI connected before and after (local-docker run on Hola rc.20)",
       "evidence": [
-        "local-docker 2026-12-21 (PR #273 evidence section)"
+        "local-docker 2026-12-22 (PR #273 evidence section)"
       ]
     },
     {
@@ -117,8 +117,8 @@
       "title": "The private-ingress demo: an agent reaches the MCP endpoint over a tailnet only",
       "area": "ingress",
       "status": "blocked",
-      "date": "2026-12-21",
-      "reason": "needs readiness task 14 (real-tailnet validation); the 2026-12-21 local-docker run had no tailnet",
+      "date": "2026-12-22",
+      "reason": "needs readiness task 14 (real-tailnet validation); the 2026-12-21 and 2026-12-22 local-docker runs had no tailnet",
       "dependsOn": "14"
     },
     {
@@ -126,10 +126,10 @@
       "title": "An agent reads and writes a granted graph through the Hola MCP gateway",
       "area": "other",
       "status": "pass",
-      "date": "2026-12-21",
-      "reason": "through Hola's gateway a granted profile wrote and read pilot-rw as actor hola-mcp, in direct and in gateway-only mode. The gateway was reached at its own hola-network address because Hola's public MCP route answered 502 on that host (a Hola defect, not the bundle) (local-docker run)",
+      "date": "2026-12-22",
+      "reason": "through Hola's public MCP route (https://mcp.<domain>/mcp, enforced isolation, exposure public) a granted profile wrote and read pilot-rw as actor hola-mcp, in direct and in gateway-only mode (local-docker run on Hola rc.20)",
       "evidence": [
-        "local-docker 2026-12-21 (PR #273 evidence section)"
+        "local-docker 2026-12-22 (PR #273 evidence section)"
       ]
     },
     {
@@ -137,10 +137,10 @@
       "title": "A graph whose policy does not name hola-mcp, the graph listing and cluster actions are refused through the gateway",
       "area": "other",
       "status": "pass",
-      "date": "2026-12-21",
-      "reason": "through the gateway pilot-private (policy without hola-mcp) was refused for read and change, and the graphs listing was refused (graph_list) (local-docker run)",
+      "date": "2026-12-22",
+      "reason": "through the public MCP route pilot-private (policy without hola-mcp) was refused for read and change, the graph listing was refused (graph_list), and a tool the profile was not granted was unknown (local-docker run on Hola rc.20)",
       "evidence": [
-        "local-docker 2026-12-21 (PR #273 evidence section)"
+        "local-docker 2026-12-22 (PR #273 evidence section)"
       ]
     },
     {
@@ -148,10 +148,10 @@
       "title": "On a new install the public /mcp is closed and REST still answers; upgraded installs keep it open",
       "area": "other",
       "status": "pass",
-      "date": "2026-12-21",
-      "reason": "a fresh install got gateway-only and its public /mcp answered 403 while REST answered; an upgraded install kept direct (admin token 200 on /mcp) until switched (local-docker run)",
+      "date": "2026-12-22",
+      "reason": "a fresh install got gateway-only and its public /mcp answered 403 while REST and the CLI worked; an upgraded install kept direct (admin token 200 on /mcp) until switched, then answered 403 while the gateway kept working (local-docker run on Hola rc.20)",
       "evidence": [
-        "local-docker 2026-12-21 (PR #273 evidence section)"
+        "local-docker 2026-12-22 (PR #273 evidence section)"
       ]
     },
     {
@@ -159,10 +159,10 @@
       "title": "Rotating the MCP token refuses the old one and the gateway continues once the credential file is rewritten",
       "area": "other",
       "status": "pass",
-      "date": "2026-12-21",
-      "reason": "after hola config --set OMNIGRAPH_MCP_TOKEN the old token got 401, the new one answered, the gateway's credential file held the new token and gateway reads continued (local-docker run)",
+      "date": "2026-12-22",
+      "reason": "after hola config --set OMNIGRAPH_MCP_TOKEN the old token got 401, the new one answered, the gateway's credential file held the new token and reads through the public MCP route continued (local-docker run on Hola rc.20)",
       "evidence": [
-        "local-docker 2026-12-21 (PR #273 evidence section)"
+        "local-docker 2026-12-22 (PR #273 evidence section)"
       ]
     }
   ],
@@ -379,6 +379,133 @@
           "reason": "README updated with the run and the lock handling; bin/check-docs.mjs OK",
           "evidence": [
             "local-docker 2026-12-21 (PR #273 evidence section)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "2026-12-22-local-docker",
+      "date": "2026-12-22",
+      "bundleVersion": "0.2.0",
+      "bundleDigest": "sha256:6621c0223cc1ced671cea055934c7d90cf7815f6340e55cee87c0860fdc8dd9e",
+      "platform": {
+        "release": "0.11.0-rc.20",
+        "reason": "hola cli-v0.11.0-rc.20 = 69d3584d89d32c69b790458673f93fb55205d8f6; server@sha256:160b4be72e0c932cf9c942d0a1d459a3dfaabf5e2156462e54aaba6a0349c162, web@sha256:42ea52c99c445b09a5046f657b02dc20dac0013c5249a44e3ad92f518487973b"
+      },
+      "os": "Ubuntu 24.04.5 LTS (container host)",
+      "arch": "amd64",
+      "environment": {
+        "kind": "local-docker",
+        "description": "disposable Docker host in a CI container, not a VM: Hola cli-v0.11.0-rc.20 (tag 69d3584d89d32c69b790458673f93fb55205d8f6) from its published GHCR images and that tag's compose bundle (SHA256SUMS verified; scripts/install.sh from a fresh .env, HOLA_AUTH_MODE=authentik, COMPOSE_PROFILES=authentik,mcp, enforced app-network isolation, MCP exposure public, HOLA_SIGNATURE_POLICY=optional because this host cannot reach Sigstore), Traefik with a throwaway test CA for *.q273.test, a throwaway local OCI registry (registry:2 over TLS) holding the bundles built from the pull-request branch, and a local catalog pointing at it; Docker 29.9.3 on Ubuntu 24.04.5, kernel 6.18; no tailnet"
+      },
+      "command": "hola install omnigraph@0.1.1 / hola config --set / hola upgrade --app-version 0.2.0 [--snapshot] / hola rollback [--restore-data] / hola stop + hola start / docker kill + hola restart / hola install --restore-from / hola install --allow-multiple --name omnigraph2 / hola uninstall --yes / hola mcp enable|exposure public|target enable|profile grant|token create; omnigraph 0.16.0 CLI (cluster apply, load, query) and an MCP client through the public MCP route https://mcp.<domain>/mcp",
+      "harnessRef": "try-hola/hola cli-v0.11.0-rc.20 (69d3584d) compose bundle + scripts/install.sh, hola CLI 0.11.0-rc.20 (SHA256SUMS verified); try-hola/apps 002-mcp-slice06 at c5b3912 (bundle files as at 5a3619e; bin/push-oci-package.sh to the local registry)",
+      "notes": "Re-run of the 2026-12-21 rc.19 cases on Hola rc.20. Bundle 0.2.0 built from 5a3619e (files unchanged at c5b3912): sha256:6621c022…; published 0.1.1 from GHCR: sha256:95da433d5cac87f23b5c5c4b0a33717385f00870e76446451f43e9dafcafb352. Signatures: rc.20 requires a verified signature for the official catalog's ghcr.io/try-hola/* bundles by default; this host cannot reach Sigstore, so it ran with HOLA_SIGNATURE_POLICY=optional, and the server reported 0.1.1 as unverifiable (cosign could not reach the transparency service) and the local-registry 0.2.0 as having no trust root. Signature verification was not run. Public MCP route (try-hola/hola#779 fix): every gateway scenario went through https://mcp.<domain>/mcp under enforced isolation with exposure public; Traefik reached the gateway at its hola-network address and the calls answered (no 502). Containers outside the hola network were still refused: from the app's own network the gateway reset the connection, and from another network it was unreachable. Upgrade 0.1.1 → 0.2.0: the untouched harvested token template took 0.2.0's two-actor value and the 0.1.1-only harvested key was dropped (try-hola/hola#781; the stale hola config display seen on rc.19 is gone), while a harvested key the operator set on 0.1.1 kept the operator's value and its operatorSet mark through the upgrade, a rollback and a re-upgrade. Restore-on-install of 0.2.0 from a 0.1.1 source gave untouched harvested settings 0.2.0's values and kept the operator's (try-hola/hola#784). Hola behaviour seen, not a bundle defect: a value set with hola config on a key the compose file sets literally is stored and displayed but does not reach the container (the compose literal wins). `hola mcp target enable` now reports `applied without a restart`. Rollback --restore-data to 0.1.1 again needed the stale serve lock deleted (limitation old-bundle-restore-serve-lock); 0.2.0 removed it on its own after restore-on-install and after a docker kill. Local-build digests: the publish workflow will produce different ones.",
+      "cases": {
+        "anonymous-pull": {
+          "status": "blocked",
+          "reason": "0.2.0 is not published (the pull request is held), so it came from a local registry; the published 0.1.1 bundle (sha256:95da433d…) and the pinned omnigraph-server image pulled with no credentials",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "image-pins": {
+          "status": "pass",
+          "reason": "the running container's image is the pinned v0.16.0@sha256:8668bbed… from compose.yaml",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "install": {
+          "status": "pass",
+          "reason": "fresh install of 0.2.0 (omnigraph2), a restore-on-install (omnigraph-r) and a reinstall after uninstall all reached running; the init service applied the empty cluster",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "ingress": {
+          "status": "pass",
+          "reason": "Traefik route https://omnigraph.q273.test (test CA, TLS verified): /healthz 200, REST and the CLI through it; MCP through the public route https://mcp.q273.test/mcp",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "auth": {
+          "status": "not-applicable",
+          "reason": "auth mode \"none\": the server's own bearer auth is checked by the admin-token scenario",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "initialization": {
+          "status": "pass",
+          "reason": "omnigraph-init applied the empty cluster; `omnigraph cluster apply` from the CLI added graphs and policies",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "persistence-restart": {
+          "status": "pass",
+          "reason": "graphs and notes survived hola stop + hola start, configuration redeploys, and a docker kill followed by hola restart (the wrapper removed the stale serve lock)",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "upgrade": {
+          "status": "pass",
+          "reason": "published 0.1.1 → 0.2.0 kept every graph and note, minted OMNIGRAPH_MCP_TOKEN (64 hex, distinct from the admin token), kept the direct route (upgradeValue), left the MCP target declared (off), took 0.2.0's harvested token template and kept the operator's own setting (hola#781); repeated twice after rollbacks",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "uninstall-reinstall": {
+          "status": "pass",
+          "reason": "hola uninstall removed the deployment and its data root; a reinstall from the catalog came up",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "backup": {
+          "status": "pass",
+          "reason": "hola upgrade --snapshot took the pre-upgrade snapshot and restore-on-install captured a running source; no hooks are declared (file copy)",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "restore": {
+          "status": "pass",
+          "reason": "restore-on-install of 0.2.0 from the running 0.1.1 deployment brought back both graphs, their notes and their policies (hola-mcp reads pilot-rw, is refused on pilot-private), with the MCP target declared (off) and 0.2.0's harvested values (hola#784). Rolling back to the published 0.1.1 with --restore-data restored the snapshot (the post-upgrade note was gone) but 0.1.1 refused to start on the copied serve lock until it was deleted; see the limitation",
+          "limitation": "old-bundle-restore-serve-lock",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "privileges": {
+          "status": "not-applicable",
+          "reason": "declares no elevated permission and provides or consumes no capability",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "resources": {
+          "status": "pass",
+          "reason": "idle after use: 9–11 MiB RAM, ~0% CPU per server container",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "architecture": {
+          "status": "pass",
+          "reason": "ran on linux/amd64; the image is amd64-only (limitation amd64-only)",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
+          ]
+        },
+        "documentation": {
+          "status": "pass",
+          "reason": "README updated with the rc.20 run; bin/check-docs.mjs OK",
+          "evidence": [
+            "local-docker 2026-12-22 (PR #273 evidence section)"
           ]
         }
       }
