@@ -21,7 +21,8 @@ direct-route setting (see the [manifest reference](contributing/manifest-referen
 ## Order
 
 1. **Hola release** with `mcp@1`, the gateway's per-target `Host`, and `defaultEnv` `upgradeValue`.
-   Done: `cli-v0.11.0-rc.19` contains try-hola/hola#769.
+   Done: `cli-v0.11.0-rc.19` contains try-hola/hola#769, and `cli-v0.11.0-rc.20` adds the fix for
+   the MCP route under enforced app-network isolation (try-hola/hola#779).
 2. **Set the floors** in this repository. `MCP_MIN_HOLA_VERSION` in `bin/validate-manifest.mjs` is
    `0.11.0-rc.19`, the first release that honours `mcp@1`, and stays there. Both bundles'
    `minHolaVersion` is `0.11.0-rc.20`, because on rc.19 Hola's public MCP route answered 502 under
@@ -53,7 +54,9 @@ bundle defects, both fixed on this branch with self-test cases:
 - A restored or rolled-back Omnigraph copy refused to start on the source's `serve` lock.
 
 It also found Hola defects, reported to the Hola repository and not fixed here. One of them: the
-public MCP route answers 502 under enforced network isolation.
+public MCP route answers 502 under enforced network isolation (try-hola/hola#779). Hola
+`cli-v0.11.0-rc.20` carries the fix, so both bundles are now floored at `0.11.0-rc.20`. A re-run of
+the same cases on rc.20, including the public MCP route under enforced isolation, is still owed.
 
 ## Building the bundles locally (no publish)
 

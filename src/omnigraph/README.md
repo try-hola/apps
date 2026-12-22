@@ -188,7 +188,9 @@ host, built with Docker inside a CI container (not a VM), behind Traefik and a t
 covered install, the upgrade from the published 0.1.1, rollback, stop and start, restore-on-install,
 two instances, the gateway scenarios and token rotation, with the `omnigraph` 0.16.0 CLI. Hola's
 public MCP route (`https://<mcp host>/mcp`) answered 502 on that host, a Hola defect, so the gateway
-was reached at its own address. A run on a VM is still owed. See `qualification/omnigraph.json`.
+was reached at its own address. That defect is try-hola/hola#779, fixed in `cli-v0.11.0-rc.20`, so
+this version requires Hola `0.11.0-rc.20` or later. A re-run on rc.20, through the public MCP route,
+and a run on a VM are still owed. See `qualification/omnigraph.json`.
 
 ## How it is packaged
 

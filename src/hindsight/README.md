@@ -88,7 +88,10 @@ covered install, the upgrade from the published 0.2.1, rollback, stop and start,
 the public route, and the gateway scenarios. That sandbox blocks `huggingface.co`, and the API
 crashes at start when it cannot reach it. So the host ran a test-only copy of each bundle with one
 added line, `HF_HUB_OFFLINE: "1"` on `hindsight-api`. Memory retention with a real LLM provider was
-not exercised. A run on a VM is still owed. See `qualification/hindsight.json`.
+not exercised. Hola's public MCP route answered 502 on that host under enforced app-network
+isolation (try-hola/hola#779, fixed in `cli-v0.11.0-rc.20`), so this version requires Hola
+`0.11.0-rc.20` or later. A re-run on rc.20, through the public MCP route, and a run on a VM are still
+owed. See `qualification/hindsight.json`.
 
 ## How it is packaged
 
