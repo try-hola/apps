@@ -955,15 +955,6 @@
       "issue": "https://github.com/try-hola/apps/issues/299"
     },
     {
-      "id": "CVE-2026-111497",
-      "repository": "ghcr.io/try-hola/craft-apps-web",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
-      "owner": "@pofallon",
-      "created": "2026-12-22",
-      "expires": "2027-01-21",
-      "issue": "https://github.com/try-hola/apps/issues/287"
-    },
-    {
       "id": "CVE-2026-115905",
       "repository": "lscr.io/linuxserver/calibre-web",
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
