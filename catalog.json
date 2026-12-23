@@ -256,10 +256,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.3",
+          "version": "0.1.4",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/craft-apps:0.1.3"
+            "oci": "ghcr.io/try-hola/craft-apps:0.1.4"
           }
         }
       ],
