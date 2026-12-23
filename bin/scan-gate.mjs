@@ -68,7 +68,14 @@ export function gate(entries, waivers, now = utcToday()) {
     const findings = findingsOf(e.report);
     for (const id of fixableIds(findings, 'CRITICAL')) {
       const waiver = isWaived(waivers, id, e.repository, now);
-      if (waiver) applied.set(`${id}\n${e.repository}`, { id, repository: e.repository, expires: waiver.expires });
+      if (waiver)
+        applied.set(`${id}\n${e.repository}`, {
+          id,
+          repository: e.repository,
+          expires: waiver.expires,
+          reason: waiver.reason,
+          ...(waiver.issue !== undefined && { issue: waiver.issue }),
+        });
       else
         blocking.set(`${id}\n${e.ref}\n${e.platform}`, {
           id,

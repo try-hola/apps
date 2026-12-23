@@ -46,6 +46,17 @@ const rejected = [
   ['expiry not after creation', { expires: '2026-12-22' }, /after created/],
   ['an expired entry', { created: '2026-11-01', expires: '2026-12-21' }, /expired on 2026-12-21/],
   ['an issue elsewhere', { issue: 'https://example.com/1' }, /issue must be/],
+  // Copied into the attested summary (scan-summary amendment A1): Hola's bounds.
+  ['a reason over 500 characters', { reason: 'x'.repeat(501) }, /at most 500 characters/],
+  ['a reason over two lines', { reason: 'Upstream fix pending\nin the next minor release.' }, /one line/],
+  ['a reason with a terminal escape', { reason: 'Upstream fix pending \u001b[2J soon.' }, /control characters/],
+  ['an issue with a space', { issue: 'https://github.com/try-hola/apps/issues/1 x' }, /issue must be/],
+  [
+    'an issue over 200 characters',
+    { issue: `https://github.com/try-hola/apps/issues/1#${'x'.repeat(200)}` },
+    /issue must be/,
+  ],
+  ['an issue that is not a string', { issue: 1 }, /issue must be/],
   ['an extra key', { severity: 'CRITICAL' }, /unexpected key "severity"/],
 ];
 for (const [what, changes, message] of rejected) {

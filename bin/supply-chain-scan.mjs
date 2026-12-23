@@ -10,11 +10,17 @@
 //   node bin/supply-chain-scan.mjs --app <name> | --compose <file> --out <dir> --cache-dir <dir>
 //        [--waivers <file>] [--today <date>] [--report-only]
 //   node bin/supply-chain-scan.mjs finalize --out <dir> --bundle-ref <ref> --version <v> --digest <sha256:…>
+//        [--waiver-details on|off]
 //   node bin/supply-chain-scan.mjs check-declarations      # every src/*/supply-chain.json
 //
 // <cache-dir> is the one `bin/lib/trivy.sh db` filled (it holds snapshot.json).
 // --report-only (the weekly rescan) records findings without waivers and without
 // failing on them.
+//
+// --waiver-details on copies each applied waiver's reviewed `reason` and `issue`
+// (security/waivers.json) into the summary (hola contracts/scan-summary.md
+// amendment A1). Default off: a Hola release without A1 refuses a summary that
+// carries them. The switch and when to turn it on: docs/publishing-trust.md.
 //
 // Env: TRIVY_BIN (default trivy), COSIGN_BIN (default cosign).
 // Exit 0 ok, 1 the gate failed, 2 anything else (the scan did not happen).
@@ -255,11 +261,30 @@ export function scanImages({
   return { result, gate: g };
 }
 
+/**
+ * An applied waiver as the summary carries it: `{ id, repository, expires }`, plus the
+ * reviewed `reason` and `issue` only with waiver details on (amendment A1).
+ */
+export function summaryWaiver({ id, repository, expires, reason, issue }, waiverDetails = false) {
+  const w = { id, repository, expires };
+  if (!waiverDetails) return w;
+  if (reason !== undefined) w.reason = reason;
+  if (issue !== undefined) w.issue = issue;
+  return w;
+}
+
+/** The `--waiver-details` value: `on` or `off` (default), nothing else. */
+export function waiverDetailsFlag(value = 'off') {
+  if (value !== 'on' && value !== 'off') throw new Error(`--waiver-details must be "on" or "off", not "${value}"`);
+  return value === 'on';
+}
+
 /** scan-summary.v1 and the vuln predicate, once the bundle digest is known. */
-export function finalize(result, bundle) {
+export function finalize(result, bundle, { waiverDetails = false } = {}) {
   if (result.gate.result !== 'pass') throw new Error('the gate failed: a failing scan is never attested');
   if (!/^sha256:[0-9a-f]{64}$/.test(bundle.digest)) throw new Error(`bad bundle digest "${bundle.digest}"`);
-  const { scanner, db, scannedAt, images, waivers, gate: verdict } = result;
+  const { scanner, db, scannedAt, images, gate: verdict } = result;
+  const waivers = result.waivers.map((w) => summaryWaiver(w, waiverDetails));
   const summary = { schema: SUMMARY_SCHEMA, bundle, scanner, db, scannedAt, images, waivers, gate: verdict };
   const predicate = {
     scanner: {
@@ -330,11 +355,12 @@ async function main() {
   if (command === 'finalize') {
     const out = resolve(need('out'));
     const result = JSON.parse(readFileSync(join(out, 'scan-result.json'), 'utf8'));
-    const { summary, predicate } = finalize(result, {
-      ref: need('bundle-ref'),
-      version: need('version'),
-      digest: need('digest'),
-    });
+    const waiverDetails = waiverDetailsFlag(flags['waiver-details']);
+    const { summary, predicate } = finalize(
+      result,
+      { ref: need('bundle-ref'), version: need('version'), digest: need('digest') },
+      { waiverDetails },
+    );
     writeFileSync(join(out, 'scan-summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
     writeFileSync(join(out, 'vuln.json'), `${JSON.stringify(predicate)}\n`);
     return 0;

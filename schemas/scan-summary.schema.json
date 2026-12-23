@@ -67,12 +67,15 @@
     "count": { "type": "integer", "minimum": 0 },
     "appliedWaiver": {
       "type": "object",
+      "description": "reason and issue are optional (try-hola/hola contracts/scan-summary.md amendment A1), copied from security/waivers.json; a Hola release without A1 refuses a summary that carries them, so bin/supply-chain-scan.mjs emits them only with --waiver-details on.",
       "additionalProperties": false,
       "required": ["id", "repository", "expires"],
       "properties": {
         "id": { "$ref": "#/$defs/advisoryId" },
         "repository": { "type": "string" },
-        "expires": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+        "expires": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "reason": { "type": "string", "minLength": 20, "maxLength": 500, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$" },
+        "issue": { "type": "string", "maxLength": 200, "pattern": "^https://github\\.com/try-hola/[!-~]+$" }
       }
     },
     "image": {

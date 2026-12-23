@@ -453,11 +453,16 @@ jobs:
           PACKAGE: ${{ matrix.package }}
           REGISTRY_PATH: ghcr.io/${{ github.repository_owner }}
           DIGEST: ${{ steps.publish.outputs.digest }}
+          # Copy each applied waiver's reason and issue into the attested summary.
+          # Stays "off" until the oldest Hola release the catalog supports accepts
+          # them (docs/publishing-trust.md, "Waiver details in the scan summary").
+          WAIVER_DETAILS: 'off'
         run: |
           set -euo pipefail
           VERSION=$(jq -r .version "src/$PACKAGE/package.json")
           node bin/supply-chain-scan.mjs finalize --out "$RUNNER_TEMP/scan" \
-            --bundle-ref "$REGISTRY_PATH/$PACKAGE:$VERSION" --version "$VERSION" --digest "$DIGEST"
+            --bundle-ref "$REGISTRY_PATH/$PACKAGE:$VERSION" --version "$VERSION" --digest "$DIGEST" \
+            --waiver-details "$WAIVER_DETAILS"
           WF="https://github.com/${GITHUB_REPOSITORY}/.github/workflows/build-and-publish.yml"
           WF_RE="^${WF//./\\.}@refs/(heads/main|pull/[1-9][0-9]*/merge)\$"
           if [[ "$VERSION" == *-* ]]; then

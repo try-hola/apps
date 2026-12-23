@@ -119,6 +119,23 @@ The publish workflow records what it attested in
 `qualification/<app>.json#security`, committed by the catalog bot together with
 `catalog.json`.
 
+### Waiver details in the scan summary
+
+The attested scan summary lists each waiver that applied as `{ id, repository, expires }`.
+`bin/supply-chain-scan.mjs finalize --waiver-details on` also copies the waiver's `reason` and
+`issue` from this file, so Hola can show why a finding is waived and link its tracking issue
+(try-hola/hola `specs/023-catalog-supply-chain/contracts/scan-summary.md`, amendment A1). Because
+they are copied, `reason` is at most 500 characters on one line with no control characters, and
+`issue` is at most 200 characters with no spaces.
+
+The switch is **off**: `WAIVER_DETAILS: 'off'` in the "Attest the SBOMs and the scan summary"
+step of `build-and-publish.yml`, and `off` is also the default without the flag. A Hola server
+that predates amendment A1 treats a summary carrying `reason` or `issue` as malformed and, under
+the official `required` policy, refuses to install the bundle. Turn it on only once the oldest
+Hola release the catalog supports accepts A1: in a reviewed pull request, change that line to
+`'on'` together with the `bin/scan-summary.test.mjs` assertion that pins it off. Summaries
+attested while it was off stay valid; they just show no reason.
+
 ## Weekly rescan
 
 `supply-chain-rescan.yml` (Mondays 03:37 UTC, or manually on `main`) pulls every bundle
