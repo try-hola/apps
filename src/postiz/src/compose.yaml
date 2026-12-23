@@ -65,7 +65,7 @@ services:
     # pgautoupgrade: on boot, detects an older PGDATA and runs `pg_upgrade` in place
     # before starting — so an existing install's data migrates across the Postgres
     # major automatically. A fresh install just initializes a new PG18 cluster.
-    image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a
+    image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:2d289087b20924322e97841d845f03ad7e6df921f736d813f62c7f28e7eee3a1
     environment:
       POSTGRES_USER: postiz-user
       POSTGRES_PASSWORD: postiz-password
@@ -208,7 +208,7 @@ services:
     # postiz-postgres). Temporal's own databases (`temporal` and, from the
     # temporal-schema one-shot, `temporal_visibility`) — quiesced by its own
     # backup@1 participation, same as the primary Postiz database.
-    image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a
+    image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:2d289087b20924322e97841d845f03ad7e6df921f736d813f62c7f28e7eee3a1
     environment:
       POSTGRES_USER: temporal
       POSTGRES_PASSWORD: temporal
