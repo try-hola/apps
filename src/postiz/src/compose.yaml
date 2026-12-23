@@ -58,6 +58,8 @@ services:
         condition: service_healthy
       temporal:
         condition: service_healthy
+      temporal-namespace-init:
+        condition: service_completed_successfully
 
   postiz-postgres:
     # pgautoupgrade: on boot, detects an older PGDATA and runs `pg_upgrade` in place
@@ -98,39 +100,114 @@ services:
       retries: 5
       start_period: 5s
 
+  # Temporal's schema, created on a fresh install and migrated on an upgrade.
+  #
+  # Upstream stopped publishing `temporalio/auto-setup` after 1.29.7, which used to
+  # do this (and the namespace below) inside the server container on every boot.
+  # The server image does neither, so two one-shots from Temporal's own
+  # `admin-tools` image take over, running the same `temporal-sql-tool` steps
+  # auto-setup ran: create `temporal_visibility` (`temporal` is the role's own
+  # database, created by the Postgres container), `setup-schema -v 0.0` (a no-op on
+  # an existing database), then `update-schema` to the versions THIS release ships.
+  # Every step is idempotent, so it runs on every start, like auto-setup did.
+  #
+  # Moving the server minor (1.29 -> 1.30) migrates the visibility schema forward
+  # (1.9 -> 1.13). Temporal supports upgrading one minor at a time only: bump
+  # `temporalio/server` and `temporalio/admin-tools` together, one minor per bundle
+  # release.
+  temporal-schema:
+    image: temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d
+    # One-shot. `restart: "no"` is REQUIRED — Hola applies an install-wide default
+    # restart policy to services that declare none, which would restart this after
+    # it exits 0, so it never reaches `service_completed_successfully` and the
+    # server (which depends on that) would sit in `Created` forever.
+    restart: "no"
+    environment:
+      SQL_PLUGIN: postgres12
+      SQL_HOST: temporal-postgres
+      SQL_PORT: "5432"
+      SQL_USER: temporal
+      SQL_PASSWORD: temporal
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        schema=/etc/temporal/schema/postgresql/v12
+        temporal-sql-tool --db temporal_visibility create-database
+        temporal-sql-tool --db temporal setup-schema -v 0.0
+        temporal-sql-tool --db temporal update-schema -d "$$schema/temporal/versioned"
+        temporal-sql-tool --db temporal_visibility setup-schema -v 0.0
+        temporal-sql-tool --db temporal_visibility update-schema -d "$$schema/visibility/versioned"
+    depends_on:
+      temporal-postgres:
+        condition: service_healthy
+
   # Temporal server, configured for Postgres-backed visibility (no Elasticsearch).
+  # The image renders its configuration from these variables (the same names and
+  # defaults auto-setup's template used, so the existing data — 4 history shards,
+  # the `temporal` and `temporal_visibility` databases — is read unchanged).
   temporal:
-    image: temporalio/auto-setup:1.29.7@sha256:f14912b699cf73015ad5c4fc18d522d4b014db90e794039214dfb7c022c2644f
+    image: temporalio/server:1.30.10@sha256:20a463dc43b4a68816fdcc3ac3827cf0d0390c623d98e888121215001ded0822
     environment:
       DB: postgres12
       DB_PORT: "5432"
       POSTGRES_USER: temporal
       POSTGRES_PWD: temporal
       POSTGRES_SEEDS: temporal-postgres
-      # Don't register Temporal's demo custom search attributes (CustomTextField,
-      # CustomStringField, …). Postgres-backed visibility allows only 3 of type Text,
-      # and two of those demo attrs are Text; the Postiz backend registers two more
-      # of its own (organizationId, postId) on boot, which would make 4 > 3 — Temporal
-      # rejects it, the backend's NestJS init throws, and it never binds :3000, so every
-      # /api call (incl. the "Sign in with Authentik" login-link endpoint) 502s. Skipping
-      # the unused demo attrs keeps Text usage at 2/3. (Elasticsearch visibility, which
-      # upstream uses, has no such limit — see README.)
-      SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES: "true"
+      # The server refuses to start without a dynamic config file, and the image
+      # ships none (auto-setup shipped an empty one). An empty file is what
+      # auto-setup ran with: every setting at its default.
+      DYNAMIC_CONFIG_FILE_PATH: /dev/null
     depends_on:
-      temporal-postgres:
-        condition: service_healthy
+      temporal-schema:
+        condition: service_completed_successfully
+    # The server image has no `temporal` CLI (auto-setup did), so probe the
+    # frontend's HTTP API instead: it answers only once the frontend is serving.
     healthcheck:
-      test: ["CMD", "temporal", "operator", "cluster", "health", "--address", "temporal:7233"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://temporal:7243/api/v1/cluster-info"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
 
+  # Registers the `default` namespace Postiz uses, as auto-setup did (retention
+  # 24h, auto-setup's default). Leaves an existing one alone. Temporal's demo
+  # search attributes (CustomTextField, CustomStringField, …) are NOT registered,
+  # which is what the old `SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES=true` achieved:
+  # Postgres-backed visibility allows only 3 custom attributes of type Text, two of
+  # the demo ones are Text, and the Postiz backend registers two of its own
+  # (organizationId, postId) on boot — 4 > 3 would make Temporal reject them, the
+  # backend's NestJS init throw, and every /api call 502. (Elasticsearch
+  # visibility, which upstream uses, has no such limit — see README.)
+  temporal-namespace-init:
+    image: temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d
+    # One-shot; `restart: "no"` is REQUIRED (see temporal-schema).
+    restart: "no"
+    environment:
+      TEMPORAL_ADDRESS: "temporal:7233"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -u
+        for i in $$(seq 1 30); do
+          if temporal operator namespace describe -n default > /dev/null 2>&1; then
+            echo "namespace default is registered"
+            exit 0
+          fi
+          temporal operator namespace create -n default --retention 24h && exit 0
+          sleep 2
+        done
+        echo "could not register namespace default" >&2
+        exit 1
+    depends_on:
+      temporal:
+        condition: service_healthy
+
   temporal-postgres:
     # pgautoupgrade: migrates this DB across the Postgres major in place on boot (see
-    # postiz-postgres). Temporal's own databases (`temporal` and, from auto-setup,
-    # `temporal_visibility`) — quiesced by its own backup@1 participation, same as
-    # the primary Postiz database.
+    # postiz-postgres). Temporal's own databases (`temporal` and, from the
+    # temporal-schema one-shot, `temporal_visibility`) — quiesced by its own
+    # backup@1 participation, same as the primary Postiz database.
     image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a
     environment:
       POSTGRES_USER: temporal
