@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { checkWaivers, loadWaivers } from './validate-waivers.mjs';
+import { NOT_AFFECTED, checkWaivers, loadWaivers } from './validate-waivers.mjs';
 
 const BIN = dirname(fileURLToPath(import.meta.url));
 const TODAY = '2026-12-22';
@@ -58,6 +58,9 @@ const rejected = [
   ],
   ['an issue that is not a string', { issue: 1 }, /issue must be/],
   ['an extra key', { severity: 'CRITICAL' }, /unexpected key "severity"/],
+  // try-hola/hola spec 024: only the fixed VEX vocabulary.
+  ['an unknown not-affected justification', { notAffected: 'not_relevant' }, /notAffected must be one of/],
+  ['a not-affected justification that is not a string', { notAffected: true }, /notAffected must be one of/],
 ];
 for (const [what, changes, message] of rejected) {
   test(`rejects ${what}`, () => {
@@ -65,6 +68,12 @@ for (const [what, changes, message] of rejected) {
     assert.ok(errors.length && errors.some((e) => message.test(e)), errors.join('; '));
   });
 }
+
+test('accepts each VEX not-affected justification (spec 024)', () => {
+  for (const notAffected of NOT_AFFECTED) assert.deepEqual(errorsFor({ notAffected }), [], notAffected);
+  const schema = JSON.parse(readFileSync(join(BIN, '..', 'schemas', 'waivers.schema.json'), 'utf8'));
+  assert.deepEqual(schema.properties.waivers.items.properties.notAffected.enum, NOT_AFFECTED);
+});
 
 test('rejects a duplicate (id, repository) and a global switch', () => {
   assert.match(checkWaivers({ waivers: [good, good] }, TODAY).join(), /duplicate/);

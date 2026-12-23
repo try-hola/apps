@@ -457,12 +457,19 @@ jobs:
           # Stays "off" until the oldest Hola release the catalog supports accepts
           # them (docs/publishing-trust.md, "Waiver details in the scan summary").
           WAIVER_DETAILS: 'off'
+          # try-hola/hola spec 024 (amendment A2): copy each waiver's notAffected
+          # justification and add the KEV record from security/kev-snapshot.json.
+          # Stays "off" until the oldest Hola release the catalog supports accepts
+          # A2 (docs/publishing-trust.md, "Superseded-version data in the scan summary").
+          SUPERSESSION_DATA: 'off'
         run: |
           set -euo pipefail
           VERSION=$(jq -r .version "src/$PACKAGE/package.json")
           node bin/supply-chain-scan.mjs finalize --out "$RUNNER_TEMP/scan" \
             --bundle-ref "$REGISTRY_PATH/$PACKAGE:$VERSION" --version "$VERSION" --digest "$DIGEST" \
-            --waiver-details "$WAIVER_DETAILS"
+            --waiver-details "$WAIVER_DETAILS" \
+            --supersession-data "$SUPERSESSION_DATA" --kev-snapshot security/kev-snapshot.json \
+            --previous-record "qualification/$PACKAGE.json"
           WF="https://github.com/${GITHUB_REPOSITORY}/.github/workflows/build-and-publish.yml"
           WF_RE="^${WF//./\\.}@refs/(heads/main|pull/[1-9][0-9]*/merge)\$"
           if [[ "$VERSION" == *-* ]]; then
@@ -750,10 +757,16 @@ jobs:
       - name: Validate the waivers
         run: node bin/validate-waivers.mjs
 
+      # Spec 024: the reviewed KEV snapshot, once one is committed.
+      - name: Validate the KEV snapshot
+        if: ${{ hashFiles('security/kev-snapshot.json') != '' }}
+        run: node bin/kev-snapshot.mjs check
+
       - name: Unit-test the supply-chain tooling
         run: >-
           node --test bin/lib/bundle-images.test.mjs bin/validate-waivers.test.mjs bin/scan-gate.test.mjs
           bin/scan-summary.test.mjs bin/rescan-report.test.mjs bin/write-security-summary.test.mjs
+          bin/kev-snapshot.test.mjs
 
       - name: Self-test the supply-chain tooling
         run: |

@@ -36,6 +36,7 @@
     "scannedAt": { "$ref": "#/$defs/time" },
     "images": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/image" } },
     "waivers": { "type": "array", "items": { "$ref": "#/$defs/appliedWaiver" } },
+    "kev": { "$ref": "#/$defs/kev" },
     "gate": {
       "type": "object",
       "additionalProperties": false,
@@ -75,7 +76,23 @@
         "repository": { "type": "string" },
         "expires": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
         "reason": { "type": "string", "minLength": 20, "maxLength": 500, "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f]*$" },
-        "issue": { "type": "string", "maxLength": 200, "pattern": "^https://github\\.com/try-hola/[!-~]+$" }
+        "issue": { "type": "string", "maxLength": 200, "pattern": "^https://github\\.com/try-hola/[!-~]+$" },
+        "notAffected": {
+          "description": "VEX justification copied from security/waivers.json (try-hola/hola amendment A2); emitted only with --supersession-data on.",
+          "enum": ["component_not_present", "vulnerable_code_not_present", "vulnerable_code_not_in_execute_path", "vulnerable_code_cannot_be_controlled_by_adversary", "inline_mitigations_already_exist"]
+        }
+      }
+    },
+    "kev": {
+      "type": "object",
+      "description": "Which of the ids this summary considers are listed in the committed snapshot of CISA's Known Exploited Vulnerabilities catalog (try-hola/hola amendment A2); emitted only with --supersession-data on. Ids, a version, a date and the feed digest only.",
+      "additionalProperties": false,
+      "required": ["catalogVersion", "dateReleased", "sha256", "exploited"],
+      "properties": {
+        "catalogVersion": { "type": "string", "pattern": "^[0-9A-Za-z._-]{1,32}$" },
+        "dateReleased": { "type": "string", "minLength": 10, "maxLength": 64, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[0-9A-Za-z:.+-]*$" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "exploited": { "type": "array", "maxItems": 10000, "uniqueItems": true, "items": { "$ref": "#/$defs/advisoryId" } }
       }
     },
     "image": {

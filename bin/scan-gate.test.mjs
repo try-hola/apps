@@ -52,6 +52,13 @@ test('a valid waiver passes and is listed, with its reviewed reason and issue', 
   ]);
 });
 
+test('a not-affected justification rides along on the applied entry and changes nothing else (spec 024)', () => {
+  const g = gate([entry('critical-fixable')], [waiver({ notAffected: 'component_not_present' })], TODAY);
+  assert.equal(g.result, 'pass');
+  assert.equal(g.applied[0].notAffected, 'component_not_present');
+  assert.equal(gate([entry('critical-fixable')], [waiver()], TODAY).applied[0].notAffected, undefined);
+});
+
 test('an expired waiver, another repository or another id does not waive', () => {
   for (const w of [
     waiver({ created: '2026-11-01', expires: '2026-12-21' }),
