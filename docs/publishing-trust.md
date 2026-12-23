@@ -203,6 +203,52 @@ unpublished version nor clears the failure; that run's `build-catalog` job fails
 the version is published. A version that will never be published is retired by moving
 `package.json` back to the published version.
 
+## Concurrent merges to main
+
+Every push to `main` starts its own run, so merges landing seconds apart run side by side.
+A run whose merge publishes nothing reaches `build-catalog` within a minute, while an
+earlier run's publish legs may still be pushing; looking the version up then finds no tag,
+holds the app back and fails the job for a version that was seconds from being published
+(2026-12-23: runs 765 and 766, while run 764 published backrest, code-server and
+hindsight). So `build-catalog` first runs `bin/await-main-runs.mjs`, which waits until,
+for every other push or manual run of this workflow on `main`:
+
+- an **earlier** run (lower run number) has completed, so catalog regenerations run one at
+  a time and in order; and
+- a **later** run has finished publishing (`detect-changes` and every `build-and-publish`
+  leg complete, its `build-catalog` job created). Never its catalog job, which waits for
+  this one, so the waits cannot form a cycle;
+- and the newest commit on `main` that changes a bundle (`src/<app>/package.json`,
+  `src/<app>/src/**`) is covered by a listed push run, so a merge whose run GitHub has not
+  created yet is waited for too.
+
+The catalog is then generated from the commit `main` was at when that held. Anything merged
+after it has a later run, which regenerates after this one. The wait is bounded at 60
+minutes; past that the job fails naming the runs it waited for, and the catalog is left to
+the next run. Use **Re-run failed jobs** on that run once they finish, so the scan summaries
+it attested are recorded.
+
+The wait changes **when** the registry is read, never **what** counts as published: once it
+returns, a version with no `:<version>` tag is held back and fails the job exactly as in
+[When a publish fails](#when-a-publish-fails).
+
+Why not a `concurrency` group: GitHub keeps at most one job or run waiting per group and
+cancels the older waiting one when another arrives.
+
+- On the **workflow** (or the publish jobs) that would lose publishes: `detect-changes`
+  diffs each push's own `before..after` range, so a cancelled run's packages are in no
+  other run's matrix.
+- On the **`build-catalog` job** it loses no catalog state (the newer run regenerates from a
+  newer `main`, and the bot commit is `[skip ci]`), but it loses the cancelled run's scan
+  summaries: they are artifacts of that run, and only its own catalog job writes them to
+  `qualification/<app>.json#security`. The previous group did exactly this whenever a
+  third catalog job arrived while one was waiting.
+
+Waiting cancels nothing. The commit step's loop (fetch `main`, re-apply the generated files
+on top, push, retry) is still there for a package merge landing between generation and
+push; catalog commits no longer race each other, because no other run's catalog job starts
+until this run completes.
+
 ## Who can publish
 
 - Fork pull requests **never** publish (excluded by repository and by the fork flag), so
@@ -245,7 +291,8 @@ published:
 
 ## Catalog regeneration and review
 
-`catalog.json` is still regenerated automatically on every merge to `main` and committed by
+`catalog.json` is still regenerated automatically on every merge to `main` (one run at a
+time, see [Concurrent merges to main](#concurrent-merges-to-main)) and committed by
 `github-actions[bot]`, after `bin/validate-catalog.mjs` re-checks it. The same commit writes
 the `security` block of `qualification/<app>.json` for bundles the run attested, after
 `bin/validate-qualification.mjs` re-checks the records. Everything else
