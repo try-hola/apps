@@ -11,7 +11,7 @@ Reachable at `https://hangar.<HOLA_BASE_DOMAIN>` once installed.
 
 ## Stack
 
-- **Single container** (`hangar`, upstream **0.4.0**) — Python 3.14 + FastAPI backend that also serves the
+- **Single container** (`hangar`, upstream **0.5.0**) — Python 3.14 + FastAPI backend that also serves the
   built React SPA, on port **8000**. State is SQLite in the `data` volume (`/data`).
 - **No host ports** — Hola routes ingress through Traefik to container port **8000**.
 - A tiny one-shot `hangar-init` chowns the bind-mounted `/data` to Hangar's non-root
@@ -72,8 +72,8 @@ data instead, you can set `HANGAR_SEED_DEMO_DATA=true`.
 
 ### Agent access (MCP)
 
-Hangar 0.4.0 can let coding agents read its findings over [MCP](https://modelcontextprotocol.io)
-(upstream [`docs/agent-mcp.md`](https://github.com/get2knowio/hangar/blob/v0.4.0/docs/agent-mcp.md)).
+Hangar 0.5.0 can let coding agents read its findings over [MCP](https://modelcontextprotocol.io)
+(upstream [`docs/agent-mcp.md`](https://github.com/get2knowio/hangar/blob/v0.5.0/docs/agent-mcp.md)).
 The channel is **off** unless you tick **Agent access (MCP)** at install, which sets
 `HANGAR_AGENT_ACCESS=true`. With it on:
 
@@ -97,29 +97,34 @@ an external Postgres instead, set the discrete `HANGAR_POSTGRES_*` environment v
 (`HANGAR_POSTGRES_HOST` switches Hangar to Postgres and takes precedence over the SQLite
 default).
 
-## Upgrading to 2.0.0 (Hangar 0.4.0)
+## Upgrading to 2.0.0 (Hangar 0.5.0)
 
 This is a **breaking** bundle major, and Hola asks you to confirm it and takes a backup first
 (`preUpgradeBackup: required`):
 
 - **Access narrows to `hola-admins`** (see [Authentication](#authentication)). Other Authentik
   users who could sign in before are turned away.
-- **`HANGAR_SESSION_SECRET` is new and required.** Hangar 0.4.0 refuses to start in OIDC mode
-  without an allowlist and a dedicated session secret; this package supplies both. Everyone is
+- **`HANGAR_SESSION_SECRET` is new and required.** Hangar refuses to start in OIDC mode (since
+  0.4.0) without an allowlist and a dedicated session secret; this package supplies both. Everyone is
   signed out once, because sessions are no longer signed with the encryption key.
-- **One-way database migration.** On first start Hangar 0.4.0 writes its own pre-migration
+- **One-way database migration.** On first start Hangar 0.5.0 writes its own pre-migration
   backup under `/data` and migrates the SQLite database in one transaction (Alembic). An older
   Hangar refuses to start on the migrated database, so going back means restoring the
   pre-upgrade snapshot, not just the old bundle. Upstream's
-  [upgrade notes](https://github.com/get2knowio/hangar/blob/v0.4.0/CHANGELOG.md) and
-  [upgrade and rollback guide](https://github.com/get2knowio/hangar/blob/v0.4.0/docs/operations/upgrade-rollback.md)
+  [upgrade notes](https://github.com/get2knowio/hangar/blob/v0.5.0/CHANGELOG.md) (read those of
+  0.4.0 and 0.5.0: 1.4.x ships Hangar 0.3.11, and upstream rehearses 0.3.11 → 0.5.0 directly) and
+  [upgrade and rollback guide](https://github.com/get2knowio/hangar/blob/v0.5.0/docs/operations/upgrade-rollback.md)
   have the details.
-- **Scores do not change on upgrade.** Checks added since your policy (for example
-  `dependency_graph`, `readme_badges`) appear as *Preview · not scored* until you accept them.
+- **Scores change once, honestly.** Hangar 0.5.0 leaves checks that do not apply to a repository
+  out of its score (for example `pinned_deps` on a repository with no Dockerfile, `two_fa` on a
+  user-owned one) instead of counting them as passes or permanent unknowns, and records one
+  entry in the score history saying so. Repositories read *awaiting the next sync* until they
+  sync. Checks added since your policy (for example `dependency_graph`, `readme_badges`) still
+  appear as *Preview · not scored* until you accept them.
 
 ### Pre-release
 
-`2.0.0-rc.1` is published on the `rc` channel from
+`2.0.0-rc.2` (Hangar 0.5.0) is published on the `rc` channel from
 [try-hola/apps#263](https://github.com/try-hola/apps/pull/263) while it is qualified; the stable
 channel stays on 1.4.x until it graduates. Install it deliberately on the `rc` channel, as
 [release channels](../../docs/release-channels.md) describes.
