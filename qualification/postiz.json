@@ -27,7 +27,7 @@
       "H7"
     ],
     "metadata": "partial",
-    "notes": "Two bundled Postgres instances, both pgautoupgrade (H3 mitigated); forward-only app migrations (H1); backup required (H7). Temporal's search-attribute coupling is handled by the bundle. The apps#45 audit item for this app is still open.",
+    "notes": "Two bundled Postgres instances, both pgautoupgrade (H3 mitigated); forward-only app migrations (H1); backup required (H7). Temporal's search-attribute coupling is handled by the bundle. Bundle 3.0 moves Temporal from auto-setup 1.29.7 to server 1.30.10, a forward-only visibility schema migration (one minor at a time, per Temporal). The apps#45 audit item for this app is still open.",
     "issues": [
       "https://github.com/try-hola/apps/issues/45",
       "https://github.com/try-hola/hola/issues/284"
@@ -62,6 +62,20 @@
       ],
       "issues": [
         "https://github.com/try-hola/apps/issues/274"
+      ]
+    },
+    {
+      "id": "temporal-server-upgrade",
+      "title": "Bundle 3.0's Temporal 1.30 image set upgrades a 2.2.5 install in place and installs fresh",
+      "area": "upgrade",
+      "status": "pass",
+      "date": "2026-12-23",
+      "reason": "Bundle 3.0.0 compose run with docker compose on local Docker, not through a Hola install, upgrade or rollback; the postiz container needed a test-only CA override because the sandbox intercepts TLS and the backend runs `pnpm dlx prisma` from npm at boot.",
+      "evidence": [
+        "local-docker 2026-12-23: the 2.2.5 stack (temporalio/auto-setup 1.29.7) with namespace default, an extra namespace, search attributes organizationId/postId (Text), a schedule and running workflows; switched to 3.0.0 on the same temporal-postgres data, temporal-schema migrated temporal_visibility 1.9 -> 1.13 (temporal stayed 1.18) and exited 0, temporalio/server 1.30.10 reported healthy with 4 history shards, temporal-namespace-init left the existing default namespace alone, and every namespace, search attribute, schedule and running workflow (same run ids) was present",
+        "local-docker 2026-12-23: the full 2.2.5 stack with Postiz healthy and its missing-post-workflow running, upgraded to 3.0.0 on the same data: Postiz healthy again (GET /api/auth/can-register 200) and the workflow still Running with the same run id",
+        "local-docker 2026-12-23: fresh 3.0.0 install: temporal-schema created temporal_visibility and both schemas, temporal-namespace-init registered default (retention 24h, no demo search attributes), the Postiz backend connected to temporal:7233, registered organizationId and postId, its workers ran and missing-post-workflow executed activities; a second down/up re-ran both one-shots as no-ops",
+        "local-docker 2026-12-23: the 1.29.7 auto-setup image started on the migrated 1.13 visibility schema and served the existing workflows; Temporal does not support downgrades, so the bundle still requires a pre-upgrade backup and treats the release as one-way"
       ]
     }
   ],
@@ -157,24 +171,24 @@
     }
   ],
   "security": {
-    "bundleVersion": "2.2.5",
-    "bundleDigest": "sha256:3b6468c0a1e166e56194b30d9883da2f6048eef65bf8a290d90a0cdcd76e76ab",
-    "attestedAt": "2026-12-23T15:32:54Z",
+    "bundleVersion": "3.0.0",
+    "bundleDigest": "sha256:4276c4adcf2f8cf2aa303403c49341a36af27de5c9b361a738a31ca36f5ad522",
+    "attestedAt": "2026-12-23T22:53:02Z",
     "summary": {
       "bundle": {
-        "ref": "ghcr.io/try-hola/postiz:2.2.5",
-        "version": "2.2.5",
-        "digest": "sha256:3b6468c0a1e166e56194b30d9883da2f6048eef65bf8a290d90a0cdcd76e76ab"
+        "ref": "ghcr.io/try-hola/postiz:3.0.0",
+        "version": "3.0.0",
+        "digest": "sha256:4276c4adcf2f8cf2aa303403c49341a36af27de5c9b361a738a31ca36f5ad522"
       },
       "scanner": {
         "name": "trivy",
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:2d91f4172bba9d8706b893f94bad1eee94732766e596c420b682639a0756089b",
+        "updatedAt": "2026-12-23T19:14:37Z"
       },
-      "scannedAt": "2026-12-23T15:30:19Z",
+      "scannedAt": "2026-12-23T22:49:59Z",
       "images": [
         {
           "service": "postiz",
@@ -184,14 +198,14 @@
           "sbomName": "ghcr.io/gitroomhq/postiz-app:v2.26.0@sha256:875e61ac5d0ac43c3dec78a78a7032dfb03d9a8c6d4936ebb18adb606cc207c5",
           "counts": {
             "critical": 15,
-            "high": 573,
-            "medium": 3113,
-            "low": 798,
-            "unknown": 333
+            "high": 586,
+            "medium": 3123,
+            "low": 804,
+            "unknown": 304
           },
           "fixable": {
             "critical": 12,
-            "high": 446
+            "high": 447
           },
           "fixableIds": {
             "critical": [
@@ -486,6 +500,7 @@
               "CVE-2026-146227",
               "CVE-2026-150246",
               "CVE-2026-15176",
+              "CVE-2026-157696",
               "CVE-2026-23171",
               "CVE-2026-23208",
               "CVE-2026-23226",
@@ -667,14 +682,14 @@
           "sbomName": "ghcr.io/gitroomhq/postiz-app:v2.26.0@sha256:875e61ac5d0ac43c3dec78a78a7032dfb03d9a8c6d4936ebb18adb606cc207c5",
           "counts": {
             "critical": 15,
-            "high": 573,
-            "medium": 3113,
-            "low": 798,
-            "unknown": 333
+            "high": 586,
+            "medium": 3123,
+            "low": 804,
+            "unknown": 304
           },
           "fixable": {
             "critical": 12,
-            "high": 446
+            "high": 447
           },
           "fixableIds": {
             "critical": [
@@ -969,6 +984,7 @@
               "CVE-2026-146227",
               "CVE-2026-150246",
               "CVE-2026-15176",
+              "CVE-2026-157696",
               "CVE-2026-23171",
               "CVE-2026-23208",
               "CVE-2026-23226",
@@ -1378,176 +1394,120 @@
         },
         {
           "service": "temporal",
-          "ref": "temporalio/auto-setup:1.29.7@sha256:f14912b699cf73015ad5c4fc18d522d4b014db90e794039214dfb7c022c2644f",
-          "digest": "sha256:f14912b699cf73015ad5c4fc18d522d4b014db90e794039214dfb7c022c2644f",
+          "ref": "temporalio/server:1.30.10@sha256:20a463dc43b4a68816fdcc3ac3827cf0d0390c623d98e888121215001ded0822",
+          "digest": "sha256:20a463dc43b4a68816fdcc3ac3827cf0d0390c623d98e888121215001ded0822",
           "platform": "linux/amd64",
-          "sbomName": "temporalio/auto-setup:1.29.7@sha256:f14912b699cf73015ad5c4fc18d522d4b014db90e794039214dfb7c022c2644f",
+          "sbomName": "temporalio/server:1.30.10@sha256:20a463dc43b4a68816fdcc3ac3827cf0d0390c623d98e888121215001ded0822",
           "counts": {
-            "critical": 4,
-            "high": 59,
-            "medium": 71,
-            "low": 48,
-            "unknown": 2
+            "critical": 0,
+            "high": 6,
+            "medium": 3,
+            "low": 2,
+            "unknown": 0
           },
           "fixable": {
-            "critical": 4,
-            "high": 59
+            "critical": 0,
+            "high": 6
           },
           "fixableIds": {
-            "critical": [
-              "CVE-2026-111497",
-              "CVE-2026-118264",
-              "CVE-2026-33186",
-              "CVE-2026-37236"
-            ],
+            "critical": [],
             "high": [
-              "CVE-2025-22868",
-              "CVE-2026-102941",
-              "CVE-2026-107494",
-              "CVE-2026-107891",
-              "CVE-2026-111943",
-              "CVE-2026-11352",
-              "CVE-2026-11586",
-              "CVE-2026-116587",
-              "CVE-2026-116591",
-              "CVE-2026-118260",
-              "CVE-2026-118261",
-              "CVE-2026-118650",
-              "CVE-2026-12064",
-              "CVE-2026-124709",
               "CVE-2026-124747",
-              "CVE-2026-140044",
-              "CVE-2026-14456",
-              "CVE-2026-25681",
-              "CVE-2026-27136",
-              "CVE-2026-33630",
-              "CVE-2026-33814",
-              "CVE-2026-33818",
               "CVE-2026-38754",
-              "CVE-2026-39821",
-              "CVE-2026-39822",
-              "CVE-2026-41602",
-              "CVE-2026-43871",
-              "CVE-2026-46600",
-              "CVE-2026-48586",
-              "CVE-2026-55677",
-              "CVE-2026-56851",
-              "CVE-2026-56852",
-              "CVE-2026-56853",
-              "CVE-2026-56854",
-              "CVE-2026-56858",
-              "CVE-2026-56859",
-              "CVE-2026-56860",
-              "CVE-2026-56862",
-              "CVE-2026-5773",
-              "CVE-2026-6276",
-              "CVE-2026-63209",
-              "CVE-2026-78661",
-              "CVE-2026-78667",
-              "CVE-2026-78669",
-              "CVE-2026-8286",
-              "CVE-2026-84304",
-              "CVE-2026-84445",
-              "CVE-2026-8458",
-              "CVE-2026-85091",
-              "CVE-2026-8925",
-              "CVE-2026-8927",
-              "CVE-2026-92392",
-              "CVE-2026-9547",
-              "CVE-2026-97031",
               "CVE-2026-97044",
               "CVE-2026-97048",
               "CVE-2026-97049",
-              "CVE-2026-97053",
-              "GHSA-hrxh-6v49-42gf"
+              "CVE-2026-97053"
             ]
           },
           "upstreamSignature": "not-declared"
         },
         {
           "service": "temporal",
-          "ref": "temporalio/auto-setup:1.29.7@sha256:f14912b699cf73015ad5c4fc18d522d4b014db90e794039214dfb7c022c2644f",
-          "digest": "sha256:f14912b699cf73015ad5c4fc18d522d4b014db90e794039214dfb7c022c2644f",
+          "ref": "temporalio/server:1.30.10@sha256:20a463dc43b4a68816fdcc3ac3827cf0d0390c623d98e888121215001ded0822",
+          "digest": "sha256:20a463dc43b4a68816fdcc3ac3827cf0d0390c623d98e888121215001ded0822",
           "platform": "linux/arm64",
-          "sbomName": "temporalio/auto-setup:1.29.7@sha256:f14912b699cf73015ad5c4fc18d522d4b014db90e794039214dfb7c022c2644f",
+          "sbomName": "temporalio/server:1.30.10@sha256:20a463dc43b4a68816fdcc3ac3827cf0d0390c623d98e888121215001ded0822",
           "counts": {
-            "critical": 4,
-            "high": 59,
-            "medium": 71,
-            "low": 48,
-            "unknown": 2
+            "critical": 0,
+            "high": 6,
+            "medium": 3,
+            "low": 2,
+            "unknown": 0
           },
           "fixable": {
-            "critical": 4,
-            "high": 59
+            "critical": 0,
+            "high": 6
           },
           "fixableIds": {
-            "critical": [
-              "CVE-2026-111497",
-              "CVE-2026-118264",
-              "CVE-2026-33186",
-              "CVE-2026-37236"
-            ],
+            "critical": [],
             "high": [
-              "CVE-2025-22868",
-              "CVE-2026-102941",
-              "CVE-2026-107494",
-              "CVE-2026-107891",
-              "CVE-2026-111943",
-              "CVE-2026-11352",
-              "CVE-2026-11586",
-              "CVE-2026-116587",
-              "CVE-2026-116591",
-              "CVE-2026-118260",
-              "CVE-2026-118261",
-              "CVE-2026-118650",
-              "CVE-2026-12064",
-              "CVE-2026-124709",
               "CVE-2026-124747",
-              "CVE-2026-140044",
-              "CVE-2026-14456",
-              "CVE-2026-25681",
-              "CVE-2026-27136",
-              "CVE-2026-33630",
-              "CVE-2026-33814",
-              "CVE-2026-33818",
               "CVE-2026-38754",
-              "CVE-2026-39821",
-              "CVE-2026-39822",
-              "CVE-2026-41602",
-              "CVE-2026-43871",
-              "CVE-2026-46600",
-              "CVE-2026-48586",
-              "CVE-2026-55677",
-              "CVE-2026-56851",
-              "CVE-2026-56852",
-              "CVE-2026-56853",
-              "CVE-2026-56854",
-              "CVE-2026-56858",
-              "CVE-2026-56859",
-              "CVE-2026-56860",
-              "CVE-2026-56862",
-              "CVE-2026-5773",
-              "CVE-2026-6276",
-              "CVE-2026-63209",
-              "CVE-2026-78661",
-              "CVE-2026-78667",
-              "CVE-2026-78669",
-              "CVE-2026-8286",
-              "CVE-2026-84304",
-              "CVE-2026-84445",
-              "CVE-2026-8458",
-              "CVE-2026-85091",
-              "CVE-2026-8925",
-              "CVE-2026-8927",
-              "CVE-2026-92392",
-              "CVE-2026-9547",
-              "CVE-2026-97031",
               "CVE-2026-97044",
               "CVE-2026-97048",
               "CVE-2026-97049",
-              "CVE-2026-97053",
-              "GHSA-hrxh-6v49-42gf"
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "temporal-namespace-init",
+          "ref": "temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "digest": "sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "platform": "linux/amd64",
+          "sbomName": "temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 3,
+            "low": 2,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-124747",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "temporal-namespace-init",
+          "ref": "temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "digest": "sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "platform": "linux/arm64",
+          "sbomName": "temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 3,
+            "low": 2,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-124747",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
             ]
           },
           "upstreamSignature": "not-declared"
@@ -1724,6 +1684,66 @@
               "CVE-2026-97049",
               "CVE-2026-97053",
               "CVE-2026-9947"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "temporal-schema",
+          "ref": "temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "digest": "sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "platform": "linux/amd64",
+          "sbomName": "temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 3,
+            "low": 2,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-124747",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "temporal-schema",
+          "ref": "temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "digest": "sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "platform": "linux/arm64",
+          "sbomName": "temporalio/admin-tools:1.30.10@sha256:69cc22d81fa291fcae71266615377c1f2224c6e5f85a1545d8782f383b6cbe1d",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 3,
+            "low": 2,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-124747",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
             ]
           },
           "upstreamSignature": "not-declared"
@@ -1793,26 +1813,6 @@
         {
           "id": "CVE-2025-68121",
           "repository": "docker.io/pgautoupgrade/pgautoupgrade",
-          "expires": "2027-01-21"
-        },
-        {
-          "id": "CVE-2026-111497",
-          "repository": "docker.io/temporalio/auto-setup",
-          "expires": "2027-01-21"
-        },
-        {
-          "id": "CVE-2026-118264",
-          "repository": "docker.io/temporalio/auto-setup",
-          "expires": "2027-01-21"
-        },
-        {
-          "id": "CVE-2026-33186",
-          "repository": "docker.io/temporalio/auto-setup",
-          "expires": "2027-01-21"
-        },
-        {
-          "id": "CVE-2026-37236",
-          "repository": "docker.io/temporalio/auto-setup",
           "expires": "2027-01-21"
         }
       ]
