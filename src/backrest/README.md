@@ -148,6 +148,20 @@ repository; if you already wired them by hand, it recognises them and leaves the
 alone. Your repos, plans, schedules, retention and encryption passwords are
 untouched.
 
+## Upgrading to 3.0
+
+3.0 moves Backrest from v1.14.1 to v1.15.1, the first release whose image no
+longer carries CVE-2026-111497 (Brotli). On its first start, v1.15.1 migrates its
+own config (`config.json` version 6 → 7) and its operation log (oplog spec 6 → 7).
+The migration is **one-way**: v1.14.1 refuses to start on the migrated data
+("oplog spec 7 is greater than the latest known spec 6"). So 3.0 requires a
+pre-upgrade backup, and rolling back to 2.x means restoring that backup, not only
+the old image. Your repositories, plans, hooks and encryption passwords are carried
+over unchanged, and the bolt-ons keep working against the same API.
+
+Backrest also moves from restic 0.19.1 to restic 0.20.0. Existing repositories are
+read and written as they are; nothing in a repository is migrated.
+
 ## Notes
 
 - **Trust:** Backrest can read all app data and holds your destination

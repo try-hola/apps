@@ -406,11 +406,12 @@ for app in omnigraph hindsight; do cp -R "$REPO_ROOT/src/$app" "$P/src/$app"; do
 jq '{apps: [.apps[] | select(.id == "omnigraph" or .id == "hindsight")]}' "$REPO_ROOT/catalog.json" > "$P/catalog.json"
 pq() { jq -c "$1" "$P/catalog.json"; }
 CATALOG_PRERELEASES=skip bash "$P/bin/build-catalog.sh" try-hola "$P/catalog.json" > /dev/null 2>&1 || fail "build of the pilot bundles failed"
-for spec in omnigraph:0.2.0:0.1.1 hindsight:0.3.0:0.2.1; do
+# The pilot version is whatever the bundle is at now (a patch bump must not break this case);
+# the previous release is the one older hosts keep.
+for spec in omnigraph:0.1.1 hindsight:0.2.1; do
   app="${spec%%:*}"
-  rest="${spec#*:}"
-  new="${rest%%:*}"
-  old="${rest#*:}"
+  old="${spec#*:}"
+  new="$(jq -r .version "$REPO_ROOT/src/$app/package.json")"
   [ "$(pq "[.apps[] | select(.id == \"$app\") | .gatedVersions[] | select(.version == \"$new\") | .minHolaVersion] | length")" = '1' ] \
     || fail "$app $new is not listed under gatedVersions with a floor: $(pq ".apps[] | select(.id == \"$app\")")"
   [ "$(pq "[.apps[] | select(.id == \"$app\") | .versions[] | select(.version == \"$new\")] | length")" = '0' ] \

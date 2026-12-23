@@ -1,6 +1,6 @@
 {
   "name": "backrest",
-  "version": "2.2.4",
+  "version": "3.0.0",
   "title": "Backrest",
   "description": "Backup orchestrator (restic) with a web UI",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/backrest.svg",
@@ -81,7 +81,7 @@
   },
   "upgrade": {
     "breaking": true,
-    "preUpgradeBackup": "recommended",
-    "upgradeNotesUrl": "https://github.com/try-hola/apps/blob/main/src/backrest/README.md#upgrading-from-1x"
+    "preUpgradeBackup": "required",
+    "upgradeNotesUrl": "https://github.com/try-hola/apps/blob/main/src/backrest/README.md#upgrading-to-30"
   }
 }
