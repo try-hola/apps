@@ -1,6 +1,6 @@
 {
   "name": "stirling-pdf",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Stirling-PDF — self-hosted web PDF toolkit (Hola app package)",
   "license": "MIT",
   "oci": {

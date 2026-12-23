@@ -7,7 +7,7 @@ sign, redact, watermark and more — packaged for Hola.
 ## What you get at install
 
 - **One container**, `stirling-pdf`, running upstream's **standard** image
-  (`ghcr.io/stirling-tools/stirling-pdf:3.6.1`, pinned by digest; `linux/amd64` and
+  (`ghcr.io/stirling-tools/stirling-pdf:3.6.2`, pinned by digest; `linux/amd64` and
   `linux/arm64`). Standard is the variant upstream's README runs by default: it
   includes OCR (Tesseract/OCRmyPDF) and the office conversion tools. The `-fat`
   variant adds extra fonts and tools; `-ultra-lite` drops OCR and most conversions.

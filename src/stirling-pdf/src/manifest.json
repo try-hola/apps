@@ -1,6 +1,6 @@
 {
   "name": "stirling-pdf",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "Stirling-PDF",
   "description": "Self-hosted web PDF toolkit: merge, split, convert, OCR, sign, redact and compress PDFs",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/stirling-pdf.svg",
