@@ -160,7 +160,7 @@
   "security": {
     "bundleVersion": "1.4.4",
     "bundleDigest": "sha256:49d50efa3db07e23f5c5e560c67a79af9563d367239207826804b92f9ce4c4ce",
-    "attestedAt": "2026-12-23T15:36:51Z",
+    "attestedAt": "2026-12-23T15:34:25Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/homepage:1.4.4",
@@ -175,7 +175,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:35:38Z",
+      "scannedAt": "2026-12-23T15:33:32Z",
       "images": [
         {
           "service": "homepage",

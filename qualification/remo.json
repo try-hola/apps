@@ -118,7 +118,7 @@
   "security": {
     "bundleVersion": "0.10.3",
     "bundleDigest": "sha256:aa8a3ed6fd2d9820bd1b92ce65bcea3ccc9c37aa395c7be88ec54943e00a4dc8",
-    "attestedAt": "2026-12-23T15:37:45Z",
+    "attestedAt": "2026-12-23T15:31:20Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/remo:0.10.3",
@@ -133,7 +133,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:36:58Z",
+      "scannedAt": "2026-12-23T15:30:43Z",
       "images": [
         {
           "service": "remo-web",

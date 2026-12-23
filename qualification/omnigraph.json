@@ -514,7 +514,7 @@
   "security": {
     "bundleVersion": "0.2.0",
     "bundleDigest": "sha256:80eaccbdf3e873d07d7d5f554c0f0e38fb1a6acfdc5512078373b9cf0236897d",
-    "attestedAt": "2026-12-23T15:38:39Z",
+    "attestedAt": "2026-12-23T15:34:17Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/omnigraph:0.2.0",
@@ -529,7 +529,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:37:54Z",
+      "scannedAt": "2026-12-23T15:33:45Z",
       "images": [
         {
           "service": "omnigraph",

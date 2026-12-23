@@ -455,7 +455,7 @@
   "security": {
     "bundleVersion": "0.3.0",
     "bundleDigest": "sha256:634670cbb97f68990d79d2165fdc6ca7501b9bf55042ea22860a40215332e221",
-    "attestedAt": "2026-12-23T15:39:59Z",
+    "attestedAt": "2026-12-23T15:32:14Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/hindsight:0.3.0",
@@ -470,7 +470,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:37:45Z",
+      "scannedAt": "2026-12-23T15:30:22Z",
       "images": [
         {
           "service": "hindsight",

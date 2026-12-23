@@ -186,7 +186,7 @@
   "security": {
     "bundleVersion": "2.1.6",
     "bundleDigest": "sha256:e3548e510ace28f33ea54a3f4cc08eb6eec1529ffc9e508e6196b770ad264265",
-    "attestedAt": "2026-12-23T15:37:32Z",
+    "attestedAt": "2026-12-23T15:44:09Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/immich:2.1.6",
@@ -201,7 +201,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:35:39Z",
+      "scannedAt": "2026-12-23T15:41:12Z",
       "images": [
         {
           "service": "immich-machine-learning",

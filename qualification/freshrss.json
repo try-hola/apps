@@ -146,7 +146,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:96356c74ff99a875abb942987052daef4ce347abc522e451e0c9e57109f2e8b5",
-    "attestedAt": "2026-12-23T15:36:26Z",
+    "attestedAt": "2026-12-23T15:30:58Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/freshrss:0.1.0",
@@ -161,7 +161,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:35:44Z",
+      "scannedAt": "2026-12-23T15:30:20Z",
       "images": [
         {
           "service": "freshrss",

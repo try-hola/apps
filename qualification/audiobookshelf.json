@@ -147,7 +147,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:8a907565c3f64fc3fe3eb44deb31745dc6011294269ab2ee00f13e1f913fea85",
-    "attestedAt": "2026-12-23T15:39:28Z",
+    "attestedAt": "2026-12-23T15:31:05Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/audiobookshelf:0.1.0",
@@ -162,7 +162,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:38:34Z",
+      "scannedAt": "2026-12-23T15:30:17Z",
       "images": [
         {
           "service": "audiobookshelf",

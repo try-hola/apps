@@ -123,7 +123,7 @@
   "security": {
     "bundleVersion": "1.4.6",
     "bundleDigest": "sha256:a161541c01b5b8bc965ee3cac76611b1ea27fb5a72743175088e5dbacdf71e34",
-    "attestedAt": "2026-12-23T15:38:36Z",
+    "attestedAt": "2026-12-23T15:33:43Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/n8n:1.4.6",
@@ -138,7 +138,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:37:30Z",
+      "scannedAt": "2026-12-23T15:32:46Z",
       "images": [
         {
           "service": "n8n",

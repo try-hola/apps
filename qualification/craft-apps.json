@@ -113,7 +113,7 @@
   "security": {
     "bundleVersion": "0.1.3",
     "bundleDigest": "sha256:9d62905ff7b733332f9634512bc3e6baae5715558b01b3cf43773f3b55ba13c1",
-    "attestedAt": "2026-12-23T15:36:57Z",
+    "attestedAt": "2026-12-23T15:31:11Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/craft-apps:0.1.3",
@@ -128,7 +128,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:35:42Z",
+      "scannedAt": "2026-12-23T15:30:22Z",
       "images": [
         {
           "service": "craft-apps",

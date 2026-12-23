@@ -169,7 +169,7 @@
   "security": {
     "bundleVersion": "0.1.2",
     "bundleDigest": "sha256:a3769de9bafe633f88f54201bb8b1306fc963b05a60946f000cc05143c1328f9",
-    "attestedAt": "2026-12-23T15:41:02Z",
+    "attestedAt": "2026-12-23T15:37:07Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/open-webui:0.1.2",
@@ -184,7 +184,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:37:36Z",
+      "scannedAt": "2026-12-23T15:33:59Z",
       "images": [
         {
           "service": "ollama",

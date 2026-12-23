@@ -132,7 +132,7 @@
   "security": {
     "bundleVersion": "1.4.6",
     "bundleDigest": "sha256:9e5297445d1d5624322206e434a089725fe18a192825e72a211ed366a2726304",
-    "attestedAt": "2026-12-23T15:36:35Z",
+    "attestedAt": "2026-12-23T15:30:56Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/vaultwarden:1.4.6",
@@ -147,7 +147,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:35:53Z",
+      "scannedAt": "2026-12-23T15:30:21Z",
       "images": [
         {
           "service": "vaultwarden",
