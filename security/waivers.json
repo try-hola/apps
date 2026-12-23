@@ -3,7 +3,7 @@
     {
       "id": "CVE-2026-137199",
       "repository": "docker.io/actualbudget/actual-server",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "cross-spawn 7.0.6 (fixed 7.1.0) in the image's Node modules. The advisory limits the flaw to Windows, where cmd.exe re-parses arguments passed to batch files; other platforms are not affected. This image is published and runs only as a Linux container (linux/amd64, linux/arm64), so the vulnerable path cannot run.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -273,7 +273,7 @@
     {
       "id": "CVE-2026-139281",
       "repository": "docker.io/library/nextcloud",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 6.12.118-1 (fixed 6.12.121-1), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -336,7 +336,7 @@
     {
       "id": "CVE-2026-137199",
       "repository": "docker.io/louislam/uptime-kuma",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "cross-spawn 7.0.6 (fixed 7.1.0) in the image's Node modules. The advisory limits the flaw to Windows, where cmd.exe re-parses arguments passed to batch files; other platforms are not affected. This image is published and runs only as a Linux container (linux/amd64, linux/arm64), so the vulnerable path cannot run.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -399,7 +399,7 @@
     {
       "id": "CVE-2026-137199",
       "repository": "docker.io/n8nio/n8n",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "cross-spawn 7.0.6 (fixed 7.1.0) in the image's Node modules. The advisory limits the flaw to Windows, where cmd.exe re-parses arguments passed to batch files; other platforms are not affected. This image is published and runs only as a Linux container (linux/amd64, linux/arm64), so the vulnerable path cannot run.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -660,7 +660,7 @@
     {
       "id": "CVE-2026-137199",
       "repository": "ghcr.io/gitroomhq/postiz-app",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "cross-spawn 7.0.6 (fixed 7.1.0) in the image's Node modules. The advisory limits the flaw to Windows, where cmd.exe re-parses arguments passed to batch files; other platforms are not affected. This image is published and runs only as a Linux container (linux/amd64, linux/arm64), so the vulnerable path cannot run.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -669,7 +669,7 @@
     {
       "id": "CVE-2026-139281",
       "repository": "ghcr.io/gitroomhq/postiz-app",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 6.1.190-1 (fixed 6.1.194-1), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -705,7 +705,7 @@
     {
       "id": "CVE-2026-99083",
       "repository": "ghcr.io/gitroomhq/postiz-app",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 6.1.190-1 (fixed 6.1.192-1), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -714,7 +714,7 @@
     {
       "id": "CVE-2026-99362",
       "repository": "ghcr.io/gitroomhq/postiz-app",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 6.1.190-1 (fixed 6.1.192-3), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -984,7 +984,7 @@
     {
       "id": "CVE-2026-100026",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -993,7 +993,7 @@
     {
       "id": "CVE-2026-100075",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1002,7 +1002,7 @@
     {
       "id": "CVE-2026-100100",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1011,7 +1011,7 @@
     {
       "id": "CVE-2026-138814",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1020,7 +1020,7 @@
     {
       "id": "CVE-2026-138816",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1029,7 +1029,7 @@
     {
       "id": "CVE-2026-74478",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1038,7 +1038,7 @@
     {
       "id": "CVE-2026-74587",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1047,7 +1047,7 @@
     {
       "id": "CVE-2026-74588",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1056,7 +1056,7 @@
     {
       "id": "CVE-2026-74597",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1065,7 +1065,7 @@
     {
       "id": "CVE-2026-74669",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1074,7 +1074,7 @@
     {
       "id": "CVE-2026-74746",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1083,7 +1083,7 @@
     {
       "id": "CVE-2026-80840",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1092,7 +1092,7 @@
     {
       "id": "CVE-2026-89478",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1101,7 +1101,7 @@
     {
       "id": "CVE-2026-89479",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1110,7 +1110,7 @@
     {
       "id": "CVE-2026-89485",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1119,7 +1119,7 @@
     {
       "id": "CVE-2026-89494",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1128,7 +1128,7 @@
     {
       "id": "CVE-2026-89513",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1137,7 +1137,7 @@
     {
       "id": "CVE-2026-89530",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1146,7 +1146,7 @@
     {
       "id": "CVE-2026-89652",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1155,7 +1155,7 @@
     {
       "id": "CVE-2026-89656",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1164,7 +1164,7 @@
     {
       "id": "CVE-2026-89659",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1173,7 +1173,7 @@
     {
       "id": "CVE-2026-89662",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1182,7 +1182,7 @@
     {
       "id": "CVE-2026-89688",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1191,7 +1191,7 @@
     {
       "id": "CVE-2026-89689",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1200,7 +1200,7 @@
     {
       "id": "CVE-2026-89708",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1209,7 +1209,7 @@
     {
       "id": "CVE-2026-89970",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1218,7 +1218,7 @@
     {
       "id": "CVE-2026-90037",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1227,7 +1227,7 @@
     {
       "id": "CVE-2026-90162",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-43.43), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1236,7 +1236,7 @@
     {
       "id": "CVE-2026-93221",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1245,7 +1245,7 @@
     {
       "id": "CVE-2026-97413",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1254,7 +1254,7 @@
     {
       "id": "CVE-2026-97957",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1263,7 +1263,7 @@
     {
       "id": "CVE-2026-98096",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1272,7 +1272,7 @@
     {
       "id": "CVE-2026-98239",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1281,7 +1281,7 @@
     {
       "id": "CVE-2026-98282",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1290,7 +1290,7 @@
     {
       "id": "CVE-2026-98323",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1299,7 +1299,7 @@
     {
       "id": "CVE-2026-98357",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1308,7 +1308,7 @@
     {
       "id": "CVE-2026-98365",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1317,7 +1317,7 @@
     {
       "id": "CVE-2026-98432",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-43.43), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1326,7 +1326,7 @@
     {
       "id": "CVE-2026-98571",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1335,7 +1335,7 @@
     {
       "id": "CVE-2026-98621",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1344,7 +1344,7 @@
     {
       "id": "CVE-2026-98725",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-43.43), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1353,7 +1353,7 @@
     {
       "id": "CVE-2026-98805",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-43.43), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1362,7 +1362,7 @@
     {
       "id": "CVE-2026-98911",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-42.42), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1371,7 +1371,7 @@
     {
       "id": "CVE-2026-99064",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-43.43), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1380,7 +1380,7 @@
     {
       "id": "CVE-2026-99287",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1389,7 +1389,7 @@
     {
       "id": "CVE-2026-99306",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1398,7 +1398,7 @@
     {
       "id": "CVE-2026-99310",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1407,7 +1407,7 @@
     {
       "id": "CVE-2026-99343",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1416,7 +1416,7 @@
     {
       "id": "CVE-2026-99344",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1425,7 +1425,7 @@
     {
       "id": "CVE-2026-99355",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1434,7 +1434,7 @@
     {
       "id": "CVE-2026-99362",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1443,7 +1443,7 @@
     {
       "id": "CVE-2026-99366",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1452,7 +1452,7 @@
     {
       "id": "CVE-2026-99441",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1461,7 +1461,7 @@
     {
       "id": "CVE-2026-99460",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1470,7 +1470,7 @@
     {
       "id": "CVE-2026-99540",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1479,7 +1479,7 @@
     {
       "id": "CVE-2026-99852",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1488,7 +1488,7 @@
     {
       "id": "CVE-2026-99890",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
@@ -1497,7 +1497,7 @@
     {
       "id": "CVE-2026-99896",
       "repository": "lscr.io/linuxserver/webtop",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+      "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 7.0.0-38.38 (fixed 7.0.0-48.48), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
       "owner": "@pofallon",
       "created": "2026-12-22",
       "expires": "2027-01-21",
