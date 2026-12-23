@@ -1,7 +1,10 @@
 # Craft Apps: the upstream web builds of the storytold "Craft" apps plus a landing
 # page, served as static files by unprivileged nginx (uid 101, port 8080).
 # Build context is this directory after `node scripts/build.mjs` has filled dist/.
-FROM nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+# The -slim variant is the same nginx without the optional dynamic modules and the
+# libraries they pull in (image-filter -> libgd -> freetype -> brotli-libs); this
+# config loads no module.
+FROM nginxinc/nginx-unprivileged:1.31-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
 
 LABEL org.opencontainers.image.title="craft-apps-web" \
       org.opencontainers.image.description="Official web builds of the open-source Craft apps (MIT OR Apache-2.0), served by nginx" \
