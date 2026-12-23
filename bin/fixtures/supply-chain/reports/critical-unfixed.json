@@ -1,0 +1,31 @@
+{
+  "SchemaVersion": 2,
+  "Results": [
+    {
+      "Target": "debian",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-0020",
+          "Severity": "CRITICAL",
+          "Status": "affected",
+          "PkgName": "a",
+          "Title": "advisory text that must not reach the summary"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-0021",
+          "Severity": "CRITICAL",
+          "Status": "will_not_fix",
+          "PkgName": "b",
+          "Title": "advisory text that must not reach the summary"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-0022",
+          "Severity": "UNKNOWN",
+          "Status": "fix_deferred",
+          "PkgName": "c",
+          "Title": "advisory text that must not reach the summary"
+        }
+      ]
+    }
+  ]
+}

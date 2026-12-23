@@ -20,6 +20,12 @@ name: Build and Publish Changed Packages
 # bytes (bin/push-oci-package.sh refuses), fork pull requests never publish, and a manual
 # run publishes only from main. Actions are pinned to commit SHAs; the workflow token has
 # no permissions by default and each job is granted only what it uses.
+#
+# Supply chain (try-hola/hola spec 023): before a bundle is published, every image
+# it pins is inventoried (SPDX SBOM) and scanned with a pinned Trivy; a fixable
+# CRITICAL finding without a waiver in security/waivers.json stops the publish. The
+# SBOMs and the scan summary are then attested against the bundle digest by the
+# same identity that signs it.
 on:
   push:
     branches: [main]
@@ -29,6 +35,7 @@ on:
       - 'schemas/**'
       - 'catalog.json'
       - 'retired-versions.json'
+      - 'security/**'
       - 'qualification/**'
       - 'examples/**'
       - 'docs/**'
@@ -43,6 +50,7 @@ on:
       - 'schemas/**'
       - 'catalog.json'
       - 'retired-versions.json'
+      - 'security/**'
       - 'qualification/**'
       - 'examples/**'
       - 'docs/**'
@@ -69,6 +77,7 @@ jobs:
       contents: read
     outputs:
       changed_packages: ${{ steps.filter.outputs.changes }}
+      supply_chain_tooling: ${{ steps.tooling.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,8 +105,9 @@ jobs:
               [[ -f "src/$INPUT_PACKAGE/package.json" ]] || { echo "::error::src/$INPUT_PACKAGE does not exist"; exit 1; }
               CHANGED=$(printf '%s\n' "$INPUT_PACKAGE" | jq -R . | jq -s -c .)
             else
-              # Every package: identical bytes are a no-op that still signs the
-              # published digest (the backfill; docs/publishing-trust.md).
+              # Every package: identical bytes push nothing but still sign the
+              # published digest and, for a release version, point :latest at it
+              # (the backfill; docs/publishing-trust.md).
               CHANGED=$(find src -mindepth 2 -maxdepth 2 -name package.json | cut -d/ -f2 \
                 | grep -E "$NAME_RE" | sort -u | jq -R . | jq -s -c .)
             fi
@@ -126,6 +136,123 @@ jobs:
           echo "changes=${CHANGED}" >> "$GITHUB_OUTPUT"
           echo "Changed packages: ${CHANGED}"
 
+      # Whether a pull request touches the scan, gate or waiver tooling.
+      - name: Detect supply-chain tooling changes
+        id: tooling
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if git diff --name-only "$BASE_SHA" "$HEAD_SHA" \
+            | grep -qE '^(bin|security|schemas)/|^\.github/workflows/build-and-publish\.yml$'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Inventory, scan and gate the images each changed bundle pins, so a pull request
+  # shows the result before anything is merged. Read-only: it runs for forks too.
+  supply-chain-check:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.changed_packages != '[]' && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.detect-changes.outputs.changed_packages) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Install Trivy and the vulnerability database
+        run: |
+          set -euo pipefail
+          TRIVY_BIN="$(bash bin/lib/trivy.sh install "$RUNNER_TEMP/trivy")"
+          echo "TRIVY_BIN=$TRIVY_BIN" >> "$GITHUB_ENV"
+          TRIVY_BIN="$TRIVY_BIN" bash bin/lib/trivy.sh db "$RUNNER_TEMP/trivy-cache"
+
+      # Only needed where a publisher's signing identity is declared.
+      - name: Install cosign
+        if: ${{ hashFiles(format('src/{0}/supply-chain.json', matrix.package)) != '' }}
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+
+      - name: Validate the waivers
+        run: node bin/validate-waivers.mjs
+
+      - name: Scan the pinned images and apply the gate
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          set -euo pipefail
+          if [ ! -d "src/$PACKAGE/src" ]; then
+            echo "src/$PACKAGE no longer present (deleted) — nothing to scan"
+            exit 0
+          fi
+          node bin/supply-chain-scan.mjs --app "$PACKAGE" --out "$RUNNER_TEMP/scan" --cache-dir "$RUNNER_TEMP/trivy-cache"
+
+      - name: Summarise the findings
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f "$RUNNER_TEMP/scan/summary.md" ]; then
+            cat "$RUNNER_TEMP/scan/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # The gate must be able to fail (spec 023 FR-009): a deliberately outdated image
+  # pinned by digest must be refused, and so must an expired waiver.
+  supply-chain-perturbation:
+    needs: detect-changes
+    if: ${{ github.event_name == 'pull_request' && needs.detect-changes.outputs.supply_chain_tooling == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Install Trivy and the vulnerability database
+        run: |
+          set -euo pipefail
+          TRIVY_BIN="$(bash bin/lib/trivy.sh install "$RUNNER_TEMP/trivy")"
+          echo "TRIVY_BIN=$TRIVY_BIN" >> "$GITHUB_ENV"
+          TRIVY_BIN="$TRIVY_BIN" bash bin/lib/trivy.sh db "$RUNNER_TEMP/trivy-cache"
+
+      - name: The gate fails an outdated pinned image
+        run: |
+          set +e -uo pipefail
+          node bin/supply-chain-scan.mjs --compose bin/fixtures/supply-chain/perturbation/compose.yaml \
+            --out "$RUNNER_TEMP/scan" --cache-dir "$RUNNER_TEMP/trivy-cache" | tee "$RUNNER_TEMP/gate.log"
+          status=${PIPESTATUS[0]}
+          [ "$status" = 1 ] || { echo "::error::expected the gate to fail (exit 1), got exit $status"; exit 1; }
+          grep -q 'BLOCKING fixable CRITICAL CVE-' "$RUNNER_TEMP/gate.log" \
+            || { echo "::error::the gate failed without naming a fixable CRITICAL"; exit 1; }
+
+      - name: An expired waiver fails validation
+        run: |
+          set +e -uo pipefail
+          node bin/validate-waivers.mjs --file bin/fixtures/supply-chain/waivers-expired.json 2> "$RUNNER_TEMP/waivers.log"
+          status=$?
+          if [ "$status" != 1 ] || ! grep -q 'expired on' "$RUNNER_TEMP/waivers.log"; then
+            cat "$RUNNER_TEMP/waivers.log"
+            echo "::error::an expired waiver was not refused (exit $status)"
+            exit 1
+          fi
+
   # Publish changed packages as loose OCI layers.
   #
   # Release versions publish on merge to main, as they always have. A
@@ -143,6 +270,10 @@ jobs:
   # (an untrusted fork must not reach a job holding packages:write or an OIDC
   # token). A manual run publishes only from main, so every signature this job
   # makes carries the main identity or a same-repo pull request's.
+  #
+  # push-oci-package.sh moves :latest on the identical path too (a re-run after a
+  # copy that landed but errored), and always reports the :<version> digest, so
+  # signing below is unaffected by whether this run pushed.
   #
   # Each published (or already-published, identical) digest is then signed with
   # cosign keyless and given a build-provenance attestation; id-token:write
@@ -162,6 +293,9 @@ jobs:
       id-token: write
       attestations: write
     strategy:
+      # One package refused by the gate must not cancel another between its push
+      # and its signature or attestations.
+      fail-fast: false
       matrix:
         package: ${{ fromJson(needs.detect-changes.outputs.changed_packages) }}
     steps:
@@ -191,6 +325,53 @@ jobs:
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
           cosign-release: v3.1.6
+
+      # Scan exactly what the publish step below will publish: nothing for a deleted
+      # package, or for a release version on a pull request.
+      - name: Decide whether this package publishes
+        id: plan
+        env:
+          PACKAGE: ${{ matrix.package }}
+          IS_PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
+        run: |
+          set -euo pipefail
+          publishes=false
+          if [ -d "src/$PACKAGE/src" ]; then
+            VERSION=$(jq -r .version "src/$PACKAGE/package.json")
+            if [ "$IS_PULL_REQUEST" != "true" ] || [[ "$VERSION" == *-* ]]; then publishes=true; fi
+          fi
+          echo "publishes=$publishes" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.plan.outputs.publishes == 'true'
+        with:
+          node-version: '26'
+
+      - name: Verify the pinned Trivy checksums against the signed release list
+        if: steps.plan.outputs.publishes == 'true'
+        run: bash bin/lib/trivy.sh verify-pins "$RUNNER_TEMP/trivy-pins"
+
+      - name: Install Trivy and the vulnerability database
+        if: steps.plan.outputs.publishes == 'true'
+        run: |
+          set -euo pipefail
+          TRIVY_BIN="$(bash bin/lib/trivy.sh install "$RUNNER_TEMP/trivy")"
+          echo "TRIVY_BIN=$TRIVY_BIN" >> "$GITHUB_ENV"
+          TRIVY_BIN="$TRIVY_BIN" bash bin/lib/trivy.sh db "$RUNNER_TEMP/trivy-cache"
+
+      # A failure here stops the job before anything is pushed. An identical
+      # re-publish or backfill is gated too, so nothing attests a failing gate.
+      - name: Scan the pinned images and apply the gate
+        if: steps.plan.outputs.publishes == 'true'
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          set -euo pipefail
+          node bin/validate-waivers.mjs
+          status=0
+          node bin/supply-chain-scan.mjs --app "$PACKAGE" --out "$RUNNER_TEMP/scan" --cache-dir "$RUNNER_TEMP/trivy-cache" || status=$?
+          if [ -f "$RUNNER_TEMP/scan/summary.md" ]; then cat "$RUNNER_TEMP/scan/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          exit "$status"
 
       # The matrix is built from the diff, which includes deletions — skip a
       # package that was removed in this push.
@@ -263,6 +444,42 @@ jobs:
           subject-digest: ${{ steps.publish.outputs.digest }}
           push-to-registry: true
 
+      # The SBOMs and the scan summary, against the bundle digest only, by this
+      # workflow identity; then verified with the identity the Hola server pins.
+      # After provenance, so a failure here never costs the bundle its provenance.
+      - name: Attest the SBOMs and the scan summary
+        if: steps.publish.outputs.digest != ''
+        env:
+          PACKAGE: ${{ matrix.package }}
+          REGISTRY_PATH: ghcr.io/${{ github.repository_owner }}
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          VERSION=$(jq -r .version "src/$PACKAGE/package.json")
+          node bin/supply-chain-scan.mjs finalize --out "$RUNNER_TEMP/scan" \
+            --bundle-ref "$REGISTRY_PATH/$PACKAGE:$VERSION" --version "$VERSION" --digest "$DIGEST"
+          WF="https://github.com/${GITHUB_REPOSITORY}/.github/workflows/build-and-publish.yml"
+          WF_RE="^${WF//./\\.}@refs/(heads/main|pull/[1-9][0-9]*/merge)\$"
+          if [[ "$VERSION" == *-* ]]; then
+            bash bin/attest-supply-chain.sh "$REGISTRY_PATH/$PACKAGE@$DIGEST" "$RUNNER_TEMP/scan" \
+              --certificate-identity-regexp "$WF_RE"
+          else
+            bash bin/attest-supply-chain.sh "$REGISTRY_PATH/$PACKAGE@$DIGEST" "$RUNNER_TEMP/scan" \
+              --certificate-identity "$WF@refs/heads/main"
+          fi
+          mkdir -p "$RUNNER_TEMP/evidence"
+          cp "$RUNNER_TEMP/scan/scan-summary.json" "$RUNNER_TEMP/evidence/scan-summary-$PACKAGE.json"
+          jq -n --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{attestedAt: $at}' > "$RUNNER_TEMP/evidence/attested-$PACKAGE.json"
+
+      - name: Upload the scan summary
+        if: steps.publish.outputs.digest != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scan-summary-${{ matrix.package }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: error
+          overwrite: true
+
   # Regenerate + commit catalog.json on merge to main so the hosted index
   # (raw.githubusercontent.com/<owner>/<repo>/main/catalog.json) stays in sync.
   #
@@ -282,6 +499,14 @@ jobs:
   # most ONE run waiting and drops an older waiting run when a newer one arrives,
   # which loses nothing, because the newer run's commit contains every earlier
   # merge and it regenerates the whole index from scratch.
+  #
+  # It runs even when a publish leg failed, so a version whose leg failed before
+  # its push (the vulnerability gate, a registry error) has no `:<version>` tag.
+  # The generator never lists such a version: the app keeps its previous entry,
+  # or is left out when it has none, and is named in held.txt. The catalog is
+  # still committed for every other app, then this job fails while any app is
+  # held, in this run and every later one, until the version is published
+  # (docs/publishing-trust.md, "When a publish fails").
   build-catalog:
     needs: build-and-publish
     # Run on any push to main, even when no package qualified for publish.
@@ -324,6 +549,7 @@ jobs:
       - name: Generate catalog.json
         env:
           CATALOG_PRERELEASES: require
+          CATALOG_HELD_OUT: ${{ runner.temp }}/held.txt
           OWNER: ${{ github.repository_owner }}
         run: ./bin/build-catalog.sh "$OWNER"
 
@@ -334,13 +560,24 @@ jobs:
       - name: Validate catalog.json
         run: node bin/validate-catalog.mjs
 
+      # What the publish matrix attested in this run (spec 023). None is normal.
+      - name: Download the scan summaries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: scan-summary-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/summaries
+
       # A merge can still land while this job runs. The generated file is
       # committed on top of the branch as it is at push time, and the push
       # retries if the branch moves in between. Catalog commits themselves are
       # serialized by the concurrency group, so what can land meanwhile is a
       # package merge, and that merge's own run is queued behind this one and
       # regenerates after it.
-      - name: Commit catalog.json if changed
+      # The security blocks are merged into the records on top of the branch as it
+      # is at push time. If they do not validate, catalog.json is still committed
+      # and the job fails afterwards.
+      - name: Commit catalog.json and qualification records if changed
         run: |
           generated="$(mktemp)"
           cp catalog.json "$generated"
@@ -351,20 +588,41 @@ jobs:
             git fetch --quiet origin "$branch"
             git reset --quiet --hard "origin/$branch"
             cp "$generated" catalog.json
-            if git diff --quiet -- catalog.json; then
-              echo "catalog.json unchanged"
+            security=ok
+            if ! { node bin/write-security-summary.mjs --dir "$RUNNER_TEMP/summaries" \
+              && node bin/validate-qualification.mjs; }; then
+              security=failed
+              git checkout --quiet -- qualification
+            fi
+            if git diff --quiet -- catalog.json qualification; then
+              echo "catalog.json and qualification records unchanged"
+              [ "$security" = ok ] || { echo "::error::the security summaries could not be recorded"; exit 1; }
               exit 0
             fi
-            git add catalog.json
+            git add catalog.json qualification/*.json
             git commit --quiet -m "chore(catalog): regenerate catalog.json [skip ci]"
             if git push --quiet origin "HEAD:$branch"; then
               echo "catalog.json committed (attempt $attempt)"
+              [ "$security" = ok ] || { echo "::error::the security summaries could not be recorded"; exit 1; }
               exit 0
             fi
             echo "push rejected (main moved); retrying on the new main"
             sleep $((attempt * 3))
           done
           echo "::error::could not push catalog.json after 5 attempts"
+          exit 1
+
+      # After the commit, so every other app's entry is current: an app held back
+      # because its package.json version is not in the registry fails the job.
+      - name: Fail on versions that are not published
+        if: ${{ !cancelled() }}
+        env:
+          HELD: ${{ runner.temp }}/held.txt
+        run: |
+          set -euo pipefail
+          [ -f "$HELD" ] || { echo "::error::no held-versions report: the catalog generator did not finish"; exit 1; }
+          [ -s "$HELD" ] || exit 0
+          while IFS= read -r line; do echo "::error title=Not in the catalog::$line"; done < "$HELD"
           exit 1
 
   # Validate EVERY manifest, not just the changed packages.
@@ -419,6 +677,12 @@ jobs:
       - name: Self-test the floor rules in the validators
         run: bash bin/validators.selftest.sh
 
+      # The MCP pilot bundles (try-hola/hola spec 002, slice 06): start-up wrappers,
+      # the closed-by-default /mcp, the gateway-credential lint. Runs the bundle's own
+      # nginx image on a private internal network; nothing is published.
+      - name: Self-test the MCP pilot bundles
+        run: bash bin/pilot-bundles.selftest.sh
+
       # Qualification records (try-hola/hola spec 017, docs/qualification.md): one
       # per advertised app, no level above its evidence, and every claim about the
       # bundle (backup hooks, database services, the Immich lockstep pin) matching
@@ -446,6 +710,22 @@ jobs:
         run: |
           node bin/check-docs.mjs
           node --test bin/check-docs.test.mjs
+
+      # Supply chain (spec 023). An expired or malformed waiver fails the pull
+      # request; every bundle's images are digest-pinned and seen alike by both
+      # parsers; the gate, summary, rescan and record rules are tested hermetically.
+      - name: Validate the waivers
+        run: node bin/validate-waivers.mjs
+
+      - name: Unit-test the supply-chain tooling
+        run: >-
+          node --test bin/lib/bundle-images.test.mjs bin/validate-waivers.test.mjs bin/scan-gate.test.mjs
+          bin/scan-summary.test.mjs bin/rescan-report.test.mjs bin/write-security-summary.test.mjs
+
+      - name: Self-test the supply-chain tooling
+        run: |
+          bash bin/supply-chain.selftest.sh
+          bash bin/lib/trivy.selftest.sh
 
   # Verify package structure on PRs (loose-layer contract).
   verify-packages:

@@ -56,6 +56,15 @@ Typed environment variables the install wizard shows: each with a key, a type, a
 a generator (for secrets), and whether it is required. Defaults may use platform tokens such
 as `${HOLA_APP_HOST}` only once the Hola release you target resolves them.
 
+`upgradeValue` (optional string) is the value an **upgrade** gives a key the running release
+did not declare; a fresh install gets `value`. Use it when a setting you add would otherwise
+change what an existing install does (for example a new access setting that closes a route a
+fresh install should not have, while existing installs keep it). It must be a valid value of
+its own key (an enum option, matching `pattern` and length, valid for its `type` and range,
+non-empty when `required`), is
+never allowed on a secret, and needs a `minHolaVersion` at or above the Hola release that
+honours it (the same release as `mcp@1`). A key the running release declared keeps its value.
+
 A generator (`generate`, only with `isSecret: true`) is a `kind` and an optional `length` in
 bytes (default 32): `hex` (lowercase hex), `base64` (urlsafe base64 without padding),
 `base64-standard` (standard base64 with `=` padding, the part after `base64:` in a
@@ -134,9 +143,10 @@ media tree). Requires `push@1` in `accepts`.
 
 ### `mcp`
 
-> **Not shipped yet.** No Hola release reads this block today, and this repository holds it
-> until the Hola release that honours `mcp@1` (try-hola/hola spec 002). No bundle may declare
-> it before then; CI fails one that does.
+> **Not shipped yet.** No Hola release reads this block today. Only the two pilot bundles,
+> Omnigraph and Hindsight, declare it; they are floored at the Hola release that honours
+> `mcp@1` and stay unmerged until it ships (see [MCP pilot rollout](../mcp-pilot-rollout.md)).
+> CI fails any other bundle or example that declares it (try-hola/hola spec 002).
 
 Internal MCP endpoints the app offers to the platform's aggregate endpoint. An array of
 1 to 8 entries (a single object is not accepted); each names a compose `service`, a `port`, a

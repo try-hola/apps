@@ -53,6 +53,14 @@ dated runs behind both. Hola shows the level as a badge in the catalog. Verified
 on a real Hola host at the current bundle version; passing CI is never enough. Criteria,
 cases and how to record a run: [docs/qualification.md](docs/qualification.md).
 
+## What a published bundle carries
+
+Each bundle is signed and provenance-attested. The publish workflow also scans every image a
+bundle pins, stops on a fixable critical finding without a reviewed, expiring waiver, and
+attests an SBOM per image and a scan summary against the bundle digest (bundles published
+before this pipeline carry neither). See
+[docs/publishing-trust.md](docs/publishing-trust.md).
+
 ## Contributing
 
 - [Quickstart](docs/contributing/quickstart.md): your first bundle, from scaffold to pull request.
@@ -243,7 +251,7 @@ one line of manifest, and everything else is injected.
 | `backup@1` | app | declared | brokered | read-only mount of every app's data |
 | `push@1` | platform | declared | brokered | — |
 | `container-logs@1` | app | **implicit** | provisioned | a redacting, read-only Docker API façade |
-| `mcp@1` | platform | declared | provisioned | — (consent per endpoint; **not shipped**: held until the Hola release that honours it) |
+| `mcp@1` | platform | declared | provisioned | — (consent per endpoint; **pre-release Hola only** (0.11.0-rc.19 and later): accepted for the two pilot bundles, Omnigraph and Hindsight; `0.11.0-rc.19` is the first Hola release that honours it, and the two bundles are floored at `0.11.0-rc.20` because their MCP route under enforced app-network isolation needs try-hola/hola#779, first in rc.20; both are held until the owner approves the rollout) |
 
 CI (`bin/validate-manifest.mjs`) enforces the parts a schema can't:
 
@@ -258,7 +266,8 @@ CI (`bin/validate-manifest.mjs`) enforces the parts a schema can't:
 | **warn** | The app runs a database server, accepts `backup@1`, and declares no hooks — the snapshot will copy live database files. |
 | **warn** | A database service no participation's `preHook` names — that one database is copied live while the rest of the app is quiesced. |
 | **error** | A plural `backup` participation with a missing, empty or duplicate `id`. |
-| **error** | An `mcp` endpoint that breaks a rule the schema cannot express: a duplicate `id`, a `{placeholder}` without a `params` entry (or the reverse), a `secretEnv` that is not an `isSecret` `defaultEnv` entry, a param bound to a secret, a service that is missing, scaled, off the default network or on `network_mode`, or a `minHolaVersion` below the first release that honours `mcp@1`. Held: no bundle may declare `mcp` until that release. |
+| **error** | An `mcp` endpoint that breaks a rule the schema cannot express: a duplicate `id`, a `{placeholder}` without a `params` entry (or the reverse), a `secretEnv` that is not an `isSecret` `defaultEnv` entry, a param bound to a secret, a service that is missing, scaled, off the default network or on `network_mode`, a service name Hola reserves, or a `minHolaVersion` below the first release that honours `mcp@1`. Held: only the two pilot bundles, `omnigraph` and `hindsight`, may declare `mcp`; a third bundle or an example that does fails CI. |
+| **error** | A `defaultEnv` `upgradeValue` that is not a valid value of its own key, sits on a secret, or comes with a `minHolaVersion` below the first release that honours it. |
 
 Warnings don't fail the build; whether an app is backed up is the author's call to
 make, but it shouldn't be made by accident.
@@ -509,8 +518,11 @@ request, `:latest` untouched, listed on its own channel. See
 
 The fourth argument is the **moving tag**: `latest` (the default) also moves `:latest`; `none`
 publishes only the immutable `:<version>`. A pre-release version never moves `:latest` either way.
-An already-published version is never overwritten: identical content is a no-op, different content
-is refused (`IMMUTABLE_VERSION`) — bump the version instead.
+An already-published version is never overwritten: identical content pushes nothing, different
+content is refused (`IMMUTABLE_VERSION`) — bump the version instead. Identical content still moves
+`:latest` to the published version (when the rules above allow it and `:latest` does not already
+hold it or a newer release), so re-running a publish whose push landed but reported an error
+leaves the tags right.
 
 ## catalog.json
 

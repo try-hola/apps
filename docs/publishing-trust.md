@@ -29,19 +29,162 @@ cosign verify ghcr.io/try-hola/<app>:<version> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
+## SBOM and scan attestations
+
+Every image a bundle pins (all services, sidecars and profile-gated helpers included) is
+inventoried and scanned before the bundle is published, and the results are attested
+against the **bundle digest** by the same workflow identity that signs the bundle
+(try-hola/hola spec 023).
+
+| Attestation | cosign `--type` | Predicate type | How many | Content |
+|---|---|---|---|---|
+| SBOM | `spdxjson` | `https://spdx.dev/Document` | one per image and platform | SPDX 2.3 JSON from Trivy; its `name` is the pinned image reference |
+| Scan | `vuln` | `https://cosign.sigstore.dev/attestation/vuln/v1` | one per bundle | scanner and database snapshot; `scanner.result` is a [`scan-summary.v1`](../schemas/scan-summary.schema.json) |
+
+The images are those of the rendered compose (`bin/lib/bundle-images.mjs`); every one must
+be pinned `tag@sha256:…`, and a `build:` section is refused. Each is covered for
+`linux/amd64` and `linux/arm64` where it publishes them. The scanner is Trivy 0.70.0 from a
+checksummed release tarball, against one vulnerability-database snapshot per run, addressed
+by digest and recorded in the summary. An identical re-publish or backfill is scanned, gated
+and attested again; a re-run adds attestations and any one that verifies counts.
+
+After attesting, the publish job verifies what it attested with the identity Hola pins for
+that version and fails otherwise. If it fails after the bundle was published, re-run the
+job: identical bytes push nothing, and the attestations are made again.
+
+**What is not attested:** the third-party images themselves (nothing is signed or written to
+their registries); that an image has no vulnerabilities (a scan reports the advisories in one
+database snapshot at one time); bundles published before this pipeline, unless backfilled.
+
+### Verify an attestation by hand
+
+```bash
+REF=ghcr.io/try-hola/<app>@sha256:<bundle digest>
+ID=https://github.com/try-hola/apps/.github/workflows/build-and-publish.yml@refs/heads/main
+ISS=https://token.actions.githubusercontent.com
+cosign verify-attestation --type spdxjson --certificate-identity "$ID" --certificate-oidc-issuer "$ISS" "$REF" \
+  | jq -r '.payload' | base64 -d | jq '{subject, name: .predicate.name}'
+cosign verify-attestation --type vuln --certificate-identity "$ID" --certificate-oidc-issuer "$ISS" "$REF" \
+  | jq -r '.payload' | base64 -d | jq '.predicate.scanner.result'
+```
+
+For a pre-release, replace `--certificate-identity "$ID"` with
+`--certificate-identity-regexp` and the pre-release pattern in [Who signs](#who-signs).
+
+### Upstream publisher signatures (optional)
+
+`src/<app>/supply-chain.json` may declare the keyless identity an image publisher documents
+([schema](../schemas/supply-chain.schema.json)). CI then runs `cosign verify` on the pinned
+digest and fails on a mismatch; the summary records `verified` for that image and
+`not-declared` for every other. An undeclared image is not claimed to be signed. The file is
+outside the published layers, so it never changes a bundle digest. No publisher is declared
+yet.
+
+## Vulnerability gate and waivers
+
+- A **fixable CRITICAL** finding in any pinned image **fails the publish** before anything is
+  pushed, unless a valid waiver covers it. Fixable means Trivy reports a fixed version.
+- **HIGH** findings are reported in the job summary and the record; they never block.
+- Findings without a fix never block; they are still counted.
+
+Counts are distinct advisory ids per image and platform. The preferred remedy is to bump the
+image (and the bundle version). Otherwise add an entry to
+[`security/waivers.json`](../security/waivers.json) in a reviewed pull request:
+
+```json
+{
+  "id": "CVE-2026-00000",
+  "repository": "ghcr.io/example/app",
+  "reason": "Upstream fix is pending in the next minor release.",
+  "owner": "@maintainer",
+  "created": "2026-12-22",
+  "expires": "2027-01-21",
+  "issue": "https://github.com/try-hola/apps/issues/000"
+}
+```
+
+`id` is one exact CVE or GHSA id; `repository` is one image repository with its registry host
+(`docker.io/library/postgres`), no tag or wildcard; `reason` is at least 20 characters;
+`expires` is at most 90 days after `created`; `issue` is optional. There is no app-wide or
+severity-wide entry. An **expired** waiver fails every pull request, publish and rescan that
+reads the file, whether or not the advisory is still reported: remove it, or renew it after
+review (a new `created` and `expires`). A finding with another id scheme cannot be waived.
+
+A pull request shows the result in the `supply-chain-check` job; `supply-chain-perturbation`
+proves the gate still fails on a deliberately outdated pinned image and on an expired waiver.
+Run it locally with `bin/lib/trivy.sh install` and `bin/lib/trivy.sh db <cache>`, then
+`node bin/supply-chain-scan.mjs --app <app> --out <dir> --cache-dir <cache>`.
+
+The publish workflow records what it attested in
+`qualification/<app>.json#security`, committed by the catalog bot together with
+`catalog.json`.
+
+## Weekly rescan
+
+`supply-chain-rescan.yml` (Mondays 03:37 UTC, or manually on `main`) pulls every bundle
+`catalog.json` lists and scans its pinned images against the current database. For each app
+with unwaived fixable CRITICAL or HIGH findings it keeps **one** tracking issue (label
+`supply-chain-rescan`), updated in place, reopened if findings return, and closed when the
+app is clean. It never unpublishes, re-tags, re-attests or changes the catalog, and holds no
+package or signing permission. A reference it could not scan never closes an issue.
+
 ## Immutable versions
 
 A published `:<version>` never changes bytes. `bin/push-oci-package.sh` builds the bundle
 into a local OCI layout first and compares it with the registry:
 
 - not published yet: copied up, then signed;
-- identical (same digest, or the same files encoded by an older oras): **nothing pushed,
-  nothing retagged**, and the already-published digest is signed;
+- identical (same digest, or the same files encoded by an older oras): **nothing pushed**,
+  and the already-published digest is signed;
 - different files: refused with `IMMUTABLE_VERSION … Bump the version.` (exit 3);
 - the registry (the tag, or the published manifest) cannot be read: refused (exit 4).
 
-`:latest` moves only for a release version. `bin/push-oci-package.selftest.sh` covers each
-case against a stub registry and runs on every pull request.
+`:latest` moves only for a release version published with moving tag `latest` (a pre-release
+or moving tag `none` never touches it), and it is applied whether or not this run pushed: on
+the identical path it is pointed at the already-published digest, so re-running a run whose
+copy landed but reported an error still moves `:latest`. On that path nothing is written when
+`:latest` already resolves to that digest, `:latest` is left alone when it holds a newer
+release version (re-running an old run never moves it backwards), and a `:latest` that cannot
+be read is refused (exit 4). `bin/push-oci-package.selftest.sh` covers each case against a
+stub registry and runs on every pull request.
+
+## When a publish fails
+
+`catalog.json` is regenerated on `main` even when a publish leg failed, so the catalog has
+to know which versions were really published. Its one test is the registry: a
+`package.json` version is listed only when `ghcr.io/try-hola/<app>:<version>` exists when
+`bin/build-catalog.sh` runs. The push is the step that creates that tag, and the step after
+which `:latest` names the new bundle, so the line falls there:
+
+- **Before the push** (the vulnerability gate refuses, the registry cannot be read): there
+  is no tag, and nothing in the registry changed. The app keeps its previous `catalog.json`
+  entry exactly as it was, or is left out if it had none (a new app whose first publish
+  failed), so no install is sent to a tag that does not exist. The catalog is still committed for every
+  other app, and the `build-catalog` job then fails, naming each app it held back.
+- **After the push** (signing, build provenance, or the SBOM and scan attestations fail):
+  the tag exists and, for a release version, `:latest` already points at the new bundle.
+  The catalog lists the new version, so it never contradicts the registry. That bundle is
+  not installable on a host that requires a signature or attestations, which refuses it
+  with the missing evidence named rather than installing it unchecked; the publish leg is
+  red until it is fixed. Reverting the entry instead would leave the catalog naming an older
+  version while `:latest` names the new one, and would need a second catalog change once
+  the re-run succeeds.
+
+An `IMMUTABLE_VERSION` refusal is neither: the tag already holds the bytes published
+earlier, and the catalog keeps listing that version as it was.
+
+To recover, fix the cause, then publish again. A transient failure (the registry, Sigstore)
+only needs **Re-run failed jobs** on that workflow run. A fix that lands on `main` without
+touching the package's bundle files (a waiver in `security/waivers.json`) does not put the
+package in the next run's matrix, and re-running the old run replays the old commit, so run
+the workflow manually on `main` with that package. An image bump changes the bundle and so
+publishes on its own merge. The push is idempotent: an identical bundle pushes nothing, its
+digest is signed and attested again, and the catalog job that follows lists it.
+
+The hold is not remembered anywhere: every regeneration checks the registry again, so a later merge of another app neither lists an
+unpublished version nor clears the failure; that run's `build-catalog` job fails too until
+the version is published. A version that will never be published is retired by moving
+`package.json` back to the published version.
 
 ## Who can publish
 
@@ -59,8 +202,9 @@ case against a stub registry and runs on every pull request.
 
 1. Merge the change that introduced this signing. New publishes are signed from then on.
 2. **Backfill:** run *Build and Publish Changed Packages* manually on `main` with the
-   package field **empty**. Every package's current version is an identical no-op that
-   gets signed with the `main` identity (stable and pre-release entries alike).
+   package field **empty**. Every package's current version is identical, pushes nothing, and
+   gets signed with the `main` identity (stable and pre-release entries alike); a release
+   version's `:latest` is also pointed at it if it is not there already.
 3. Hola cuts its first release that checks official bundles.
 4. Confirm from a hola checkout:
    `bun run --cwd packages/release artifacts check --catalog <this repo>/catalog.json`
@@ -85,7 +229,9 @@ published:
 ## Catalog regeneration and review
 
 `catalog.json` is still regenerated automatically on every merge to `main` and committed by
-`github-actions[bot]`, after `bin/validate-catalog.mjs` re-checks it. Everything else
+`github-actions[bot]`, after `bin/validate-catalog.mjs` re-checks it. The same commit writes
+the `security` block of `qualification/<app>.json` for bundles the run attested, after
+`bin/validate-qualification.mjs` re-checks the records. Everything else
 reaching `main` should go through a reviewed pull request. Those are repository settings,
 listed below for a maintainer; nothing in this repository can assert them.
 
@@ -93,7 +239,8 @@ listed below for a maintainer; nothing in this repository can assert them.
 
 - [ ] A ruleset on `main` requiring a reviewed pull request and the `validate-catalog`
       check, with a **bypass for `github-actions[bot]`** so the catalog regeneration commit
-      keeps landing.
+      keeps landing. The bypass must cover `catalog.json` **and** `qualification/*.json`
+      (the recorded scan summaries).
 - [ ] Settings → Actions → General → Workflow permissions: **Read repository contents**
       (default token read-only).
 - [ ] Secret scanning and push protection enabled.

@@ -143,4 +143,47 @@ node --input-type=module -e "
   if (!checkRenovatePolicy(auto).some((e) => e.includes('at packageRules.0'))) throw new Error('automerge was accepted');
 " || fail "Renovate notify-only policy"
 
+# --- the security block (try-hola/hola spec 023) ----------------------------
+REFS="$(cd "$REPO_ROOT" && node --input-type=module -e "
+  import { composeServiceImages } from './bin/validate-manifest.mjs';
+  import { readFileSync } from 'node:fs';
+  console.log(JSON.stringify([...composeServiceImages(readFileSync('src/uptime-kuma/src/compose.yaml', 'utf8'))]));
+")"
+VERSION="$(jq -r .version "$REPO_ROOT/src/uptime-kuma/package.json")"
+SECURITY="$(jq -nc --argjson refs "$REFS" --arg v "$VERSION" '
+  ("sha256:" + ("a" * 64)) as $d
+  | {bundleVersion: $v, bundleDigest: $d, attestedAt: "2026-12-22T20:30:00Z", summary: {
+      bundle: {ref: ("ghcr.io/try-hola/uptime-kuma:" + $v), version: $v, digest: $d},
+      scanner: {name: "trivy", version: "0.70.0"},
+      db: {ref: ("mirror.gcr.io/aquasec/trivy-db@" + $d), updatedAt: "2026-12-22T19:13:42Z"},
+      scannedAt: "2026-12-22T20:23:06Z",
+      images: [$refs[] | {service: .[0], ref: .[1], digest: (.[1] | split("@")[1]), platform: "linux/amd64", sbomName: .[1],
+        counts: {critical: 0, high: 0, medium: 0, low: 0, unknown: 0}, fixable: {critical: 0, high: 0},
+        fixableIds: {critical: [], high: []}, upstreamSignature: "not-declared"}],
+      waivers: []}}')"
+mkdir -p "$WORK/sec/security"
+cp "$REPO_ROOT/renovate.json" "$WORK/sec/"
+echo '{"waivers": []}' > "$WORK/sec/security/waivers.json"
+record_ok uptime-kuma ".security = $SECURITY" "$WORK/sec" || {
+  cat "$WORK/out" >&2
+  fail "a valid security block was rejected"
+}
+sec_rejects() { # sec_rejects <jq filter on the block> <expected message> <what>
+  if record_ok uptime-kuma ".security = ($SECURITY | $1)" "$WORK/sec"; then fail "$3 was accepted"; fi
+  grep -q -- "$2" "$WORK/out" || {
+    cat "$WORK/out" >&2
+    fail "$3: expected \"$2\""
+  }
+}
+sec_rejects '.summary.images[0].ref |= sub("@sha256:.*"; "@sha256:" + ("b" * 64))' 'but the compose pins' 'an image set that differs from the compose'
+sec_rejects '.summary.waivers = [{id: "CVE-2026-0001", repository: "docker.io/louislam/uptime-kuma", expires: "2027-01-01"}]' \
+  'not in security/waivers.json' 'a listed waiver that is not in the waiver file'
+sec_rejects '.summary.images[0].note = "text"' 'not a scan summary' 'a summary with an extra field'
+sec_rejects '.bundleDigest = "sha256:" + ("c" * 64)' 'does not name security.bundleVersion' 'a digest that disagrees with the summary'
+record_ok uptime-kuma ".security = ($SECURITY | .bundleVersion = \"0.0.1\" | .summary.bundle.version = \"0.0.1\")" "$WORK/sec" || {
+  cat "$WORK/out" >&2
+  fail "a stale security block was rejected instead of warned"
+}
+grep -q 'stale security summary' "$WORK/out" || fail "expected the stale warning"
+
 echo "validate-qualification selftest: OK"

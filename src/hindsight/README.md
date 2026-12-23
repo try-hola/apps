@@ -44,21 +44,55 @@ that as an entitlement error, and an API-key provider is the fallback.
 
 ## Connecting an agent
 
-Two settings, both shown in the app's configuration in Hola:
+**Through Hola's MCP gateway (recommended).** The package declares three `mcp@1` endpoints, `bank1`
+to `bank3`, one per memory bank named in the *MCP memory bank 1/2/3* settings (bank 1 defaults to
+`default`; an empty slot is shown as invalid and is not routed). Agents reach them through Hola's
+single MCP address with Hola's sign-in; the gateway presents the app a separate **MCP Gateway Token**.
 
-- **URL:** `https://<app-host>/mcp/<bank>/`, where `<bank>` is any name; a bank is created on first
-  use, and banks are isolated from one another.
-- **Agent API Key:** generated at install. Send it as `Authorization: Bearer <key>`.
+- The MCP Gateway Token opens `/mcp` and **not** the REST API; the Agent API Key opens REST and **not**
+  `/mcp`. Hindsight has no per-bank key, so the MCP Gateway Token reaches **every** bank over MCP. Hola's
+  profiles narrow access by endpoint (which banks a profile may use), not by credential. Treat the
+  token as access to all banks.
+- A bank named by an endpoint is created on first use.
+- Every endpoint exposes the full tool set, including tools that delete a bank or clear its memory.
+  Grant them deliberately.
+- Upstream labels the MCP-only token as legacy; it is re-checked on every version bump.
 
-Claude Code:
+**Directly.** The *MCP access* setting decides whether the app's own `/mcp` answers on the
+public host:
+
+- `gateway-only` (the default for new installs): `/mcp` answers `404` on the public host; `/v1/` is
+  unaffected.
+- `direct` (what upgraded installs keep): `/mcp/<bank>/` answers with the **Agent API Key**, as
+  before. Hola's gateway does not protect that route; only the key does. In this mode the MCP
+  Gateway Token is refused (`401`), so the gateway endpoints do not work. Switch to
+  `gateway-only` to use the gateway.
 
 ```sh
 claude mcp add --transport http hindsight https://<app-host>/mcp/my-project/ \
-  --header "Authorization: Bearer <agent-api-key>"
+  --header "Authorization: Bearer <agent-api-key>"   # direct mode only
 ```
 
-The REST API is under `https://<app-host>/v1/` with the same key (e.g.
+The REST API is under `https://<app-host>/v1/` with the Agent API Key (e.g.
 `GET /v1/default/banks`). Upstream's SDKs and integrations take the base URL `https://<app-host>`.
+
+**Rotation.** Change *MCP Gateway Token* in the app's configuration and redeploy; the old token is
+refused by the app. Hola rewrites the gateway's copy and the gateway reads it without a restart
+(measured on a local Docker stack: about 0.3 s).
+
+**Tested with:** `hindsight-api` 1.2.1 (the pinned digest in `compose.yaml`) with no LLM provider and
+the embedding models offline, behind Hola's pinned gateway image. On 2026-12-21 it ran on a
+disposable Hola `cli-v0.11.0-rc.19` host, built with Docker inside a CI container (not a VM). The run
+covered install, the upgrade from the published 0.2.1, rollback, stop and start, restore-on-install
+(banks, directives and memories came back), two instances, the UI behind Authentik single sign-on,
+the public route, and the gateway scenarios. That sandbox blocks `huggingface.co`, and the API
+crashes at start when it cannot reach it. So the host ran a test-only copy of each bundle with one
+added line, `HF_HUB_OFFLINE: "1"` on `hindsight-api`. Memory retention with a real LLM provider was
+not exercised. Hola's public MCP route answered 502 on that host under enforced app-network
+isolation (try-hola/hola#779, fixed in `cli-v0.11.0-rc.20`), so this version requires Hola
+`0.11.0-rc.20` or later. On 2026-12-22 the same cases ran again on a disposable `cli-v0.11.0-rc.20`
+host, also not a VM and with the same offline copies, with every gateway scenario through the public
+MCP route under enforced isolation. A run on a VM is still owed. See `qualification/hindsight.json`.
 
 ## How it is packaged
 
@@ -77,8 +111,8 @@ The REST API is under `https://<app-host>/v1/` with the same key (e.g.
 - **The UI** is behind Authentik, like any Hola app. Upstream's own UI access key is left unset so
   there is no second login.
 - **`/v1/` and `/mcp`** bypass Authentik, because agents can't complete a browser login. They are not
-  open: Hindsight's `ApiKeyTenantExtension` rejects any REST or MCP call without the Agent API Key
-  (`401`). The one unauthenticated answer is MCP's session-less `GET` probe, which returns `{}`.
+  open: Hindsight's `ApiKeyTenantExtension` rejects any REST call without the Agent API Key, and any
+  MCP call without the MCP Gateway Token (`401`); in `direct` mode `/mcp` takes the Agent API Key instead. The one unauthenticated answer is MCP's session-less `GET` probe, which returns `{}`.
 
 Anyone holding the key can read and write every bank. Treat it like a password; to rotate it, change
 *Agent API Key* in the app's configuration and redeploy.

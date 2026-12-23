@@ -14,7 +14,8 @@
 # qualification summary never publishes a level the current bundle has not
 # earned (try-hola/hola spec 017), applying the level rules itself
 # (try-hola/apps#257); a pre-release named in retired-versions.json is never
-# listed or read, and a malformed entry fails the build.
+# listed or read, and a malformed entry fails the build; a package.json version
+# the registry does not hold is never listed (the previous entry is kept).
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -89,7 +90,10 @@ cat > "$WORK/stubbin/oras" << 'ORAS'
 set -u
 echo "oras $*" >> "$STUB/calls"
 case "$1 $2" in
-  "repo tags") cat "$STUB/tags" ;;
+  "repo tags")
+    [ -f "$STUB/tags.NOTFOUND" ] && { echo "Error: repository name not known" >&2; exit 1; }
+    cat "$STUB/tags"
+    ;;
   "manifest fetch")
     tag="${3##*:}"
     [ -f "$STUB/bundles/$tag.ERR" ] && { echo "Error: unauthorized" >&2; exit 1; }
@@ -115,7 +119,7 @@ ORAS
 chmod +x "$WORK/stubbin/oras"
 
 reset_registry() { # reset_registry <tag>...
-  rm -f "$STUB"/bundles/* "$STUB/calls" "$WORK/catalog.json"
+  rm -f "$STUB"/bundles/* "$STUB/calls" "$STUB/tags.NOTFOUND" "$WORK/catalog.json"
   printf '%s\n' "$@" > "$STUB/tags"
 }
 bundle() { # bundle <version> [floor]
@@ -345,5 +349,75 @@ if build_registry; then fail "a retired-versions.json that is not an object was 
 write_app 1.1.0-rc.1
 retire_fails '[{app: "demo", version: "1.1.0-rc.1", reason: "x"}]' "retiring the version in package.json"
 rm -f "$WORK/retired-versions.json"
+
+# 19. Unpublished versions: a package.json version the registry does not hold (its
+#     publish leg failed before the push) never reaches the index. The app keeps
+#     its previous entry verbatim, in this regeneration and every later one, and
+#     is reported in CATALOG_HELD_OUT; a new app with no previous entry is omitted.
+#     Once the tag exists (a fresh push, the identical-content republish, or a push
+#     whose signing or attestation failed afterwards) the new version is listed.
+build_held() { STUB="$STUB" PATH="$WORK/stubbin:$PATH" CATALOG_PRERELEASES=require CATALOG_HELD_OUT="$WORK/held" \
+  bash "$WORK/bin/build-catalog.sh" try-hola "$WORK/catalog.json" > "$WORK/out" 2>&1; }
+write_app 1.0.0 0.11.0
+reset_registry 1.0.0
+printf '{"apps":[{"id":"demo","name":"Demo","description":"","icon":"x","category":"apps","tags":[],"versions":[{"version":"0.9.0","channel":"stable","refs":{"oci":"ghcr.io/try-hola/demo:0.9.0"}}],"gatedVersions":[{"version":"1.0.0","channel":"stable","refs":{"oci":"ghcr.io/try-hola/demo:1.0.0"},"minHolaVersion":"0.11.0"}]}]}\n' > "$WORK/catalog.json"
+previous="$(q '.apps[0]')"
+write_app 1.1.0
+build_held || fail "build with an unpublished version failed: $(cat "$WORK/out")"
+[ "$(q '.apps[0]')" = "$previous" ] || fail "an unpublished version replaced the previous entry: $(q '.apps[0]')"
+[ "$(q '[.. | objects | select(.version? == "1.1.0")] | length')" = '0' ] || fail "the unpublished 1.1.0 is listed: $(q .)"
+grep -q '^demo 1.1.0 is not published at ghcr.io/try-hola/demo:1.1.0; kept the previous catalog entry$' "$WORK/held" \
+  || fail "the held version was not reported: $(cat "$WORK/held" 2> /dev/null)"
+build_held || fail "a later regeneration with the version still unpublished failed: $(cat "$WORK/out")"
+[ "$(q '.apps[0]')" = "$previous" ] || fail "a later regeneration listed the unpublished version: $(q '.apps[0]')"
+[ -s "$WORK/held" ] || fail "a later regeneration did not report the held version"
+# A pre-release in package.json is held the same way.
+write_app 1.1.0-rc.1
+build_held || fail "build with an unpublished rc failed: $(cat "$WORK/out")"
+[ "$(q '.apps[0]')" = "$previous" ] || fail "an unpublished rc replaced the previous entry: $(q '.apps[0]')"
+# Published (the tag exists, whatever happened after the push): listed, nothing held.
+write_app 1.1.0
+printf '1.0.0\n1.1.0\n' > "$STUB/tags"
+build_held || fail "build after the publish failed: $(cat "$WORK/out")"
+[ "$(q '.apps[0].versions | map(.version)')" = '["1.1.0"]' ] || fail "the published 1.1.0 is not listed: $(q '.apps[0]')"
+[ ! -s "$WORK/held" ] || fail "a published version was reported as held: $(cat "$WORK/held")"
+# A new app whose first publish failed: never published, no previous entry: omitted.
+reset_registry
+touch "$STUB/tags.NOTFOUND"
+build_held || fail "build with a never-published new app failed: $(cat "$WORK/out")"
+[ "$(q '.apps | length')" = '0' ] || fail "a never-published app is listed: $(q .)"
+grep -q '^demo 1.1.0 is not published at ghcr.io/try-hola/demo:1.1.0; omitted (no previous catalog entry)$' "$WORK/held" \
+  || fail "the omitted app was not reported: $(cat "$WORK/held" 2> /dev/null)"
+# Without discovery (skip) the registry is not consulted and nothing is held.
+CATALOG_PRERELEASES=skip CATALOG_HELD_OUT="$WORK/held" bash "$WORK/bin/build-catalog.sh" try-hola "$WORK/catalog.json" > /dev/null 2>&1 \
+  || fail "skip-mode build failed"
+{ [ "$(q '.apps[0].versions | map(.version)')" = '["1.1.0"]' ] && [ ! -s "$WORK/held" ]; } || fail "skip mode held a version: $(q .)"
+
+# 20. The two MCP pilot bundles (try-hola/hola spec 002, slice 06), built from the REAL bundles against the
+#     committed index: each pilot version is listed ONLY under gatedVersions with its floor, the previous
+#     versions (Omnigraph 0.1.1, Hindsight 0.2.1) stay in versions[] for older hosts, and the index carries
+#     no `mcp` block (that field is tracked separately, try-hola/apps#761).
+REPO_ROOT="$(dirname "$SCRIPT_DIR")"
+P="$WORK/pilot"
+mkdir -p "$P/bin" "$P/src"
+cp "$SCRIPT_DIR/build-catalog.sh" "$P/bin/"
+for app in omnigraph hindsight; do cp -R "$REPO_ROOT/src/$app" "$P/src/$app"; done
+[ -d "$REPO_ROOT/qualification" ] && cp -R "$REPO_ROOT/qualification" "$P/qualification"
+jq '{apps: [.apps[] | select(.id == "omnigraph" or .id == "hindsight")]}' "$REPO_ROOT/catalog.json" > "$P/catalog.json"
+pq() { jq -c "$1" "$P/catalog.json"; }
+CATALOG_PRERELEASES=skip bash "$P/bin/build-catalog.sh" try-hola "$P/catalog.json" > /dev/null 2>&1 || fail "build of the pilot bundles failed"
+for spec in omnigraph:0.2.0:0.1.1 hindsight:0.3.0:0.2.1; do
+  app="${spec%%:*}"
+  rest="${spec#*:}"
+  new="${rest%%:*}"
+  old="${rest#*:}"
+  [ "$(pq "[.apps[] | select(.id == \"$app\") | .gatedVersions[] | select(.version == \"$new\") | .minHolaVersion] | length")" = '1' ] \
+    || fail "$app $new is not listed under gatedVersions with a floor: $(pq ".apps[] | select(.id == \"$app\")")"
+  [ "$(pq "[.apps[] | select(.id == \"$app\") | .versions[] | select(.version == \"$new\")] | length")" = '0' ] \
+    || fail "$app $new is listed in versions[] (an older host would be offered it)"
+  [ "$(pq "[.apps[] | select(.id == \"$app\") | .versions[] | select(.version == \"$old\")] | length")" = '1' ] \
+    || fail "$app $old (the previous release) is no longer offered to older hosts"
+done
+[ "$(pq '[.. | objects | select(has("mcp"))] | length')" = '0' ] || fail "the pilot catalog carries an mcp block"
 
 echo "build-catalog selftest: OK"

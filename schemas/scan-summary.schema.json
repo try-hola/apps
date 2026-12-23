@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/try-hola/apps/schemas/scan-summary.v1.json",
+  "title": "Hola catalog scan summary (scan-summary.v1)",
+  "description": "The scanner.result of a bundle's vulnerability attestation. Counts are distinct advisory ids per image and platform; fixable means Trivy reports Status \"fixed\". Only ids, counts, versions and digests appear. try-hola/hola spec 023.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "bundle", "scanner", "db", "scannedAt", "images", "waivers", "gate"],
+  "properties": {
+    "schema": { "const": "https://github.com/try-hola/apps/schemas/scan-summary.v1.json" },
+    "bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "version", "digest"],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^ghcr\\.io/[a-z0-9._-]+/[a-z0-9._-]+:[A-Za-z0-9._-]+$" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$" },
+        "digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "scanner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": { "name": { "const": "trivy" }, "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" } }
+    },
+    "db": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "updatedAt"],
+      "properties": {
+        "ref": { "type": "string", "pattern": "^[^@\\s]+@sha256:[0-9a-f]{64}$" },
+        "updatedAt": { "$ref": "#/$defs/time" }
+      }
+    },
+    "scannedAt": { "$ref": "#/$defs/time" },
+    "images": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/image" } },
+    "waivers": { "type": "array", "items": { "$ref": "#/$defs/appliedWaiver" } },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "blocking"],
+      "properties": {
+        "result": { "enum": ["pass", "fail"] },
+        "blocking": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "repository", "platform"],
+            "properties": {
+              "id": { "$ref": "#/$defs/advisoryId" },
+              "repository": { "type": "string" },
+              "platform": { "$ref": "#/$defs/platform" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "time": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$" },
+    "platform": { "enum": ["linux/amd64", "linux/arm64"] },
+    "advisoryId": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$" },
+    "ids": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/advisoryId" } },
+    "count": { "type": "integer", "minimum": 0 },
+    "appliedWaiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "repository", "expires"],
+      "properties": {
+        "id": { "$ref": "#/$defs/advisoryId" },
+        "repository": { "type": "string" },
+        "expires": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["service", "ref", "digest", "platform", "sbomName", "counts", "fixable", "fixableIds", "upstreamSignature"],
+      "properties": {
+        "service": { "type": "string", "minLength": 1 },
+        "ref": { "type": "string", "pattern": "^[^@\\s]+:[^@\\s]+@sha256:[0-9a-f]{64}$" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "platform": { "$ref": "#/$defs/platform" },
+        "sbomName": { "type": "string", "minLength": 1 },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["critical", "high", "medium", "low", "unknown"],
+          "properties": {
+            "critical": { "$ref": "#/$defs/count" },
+            "high": { "$ref": "#/$defs/count" },
+            "medium": { "$ref": "#/$defs/count" },
+            "low": { "$ref": "#/$defs/count" },
+            "unknown": { "$ref": "#/$defs/count" }
+          }
+        },
+        "fixable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["critical", "high"],
+          "properties": { "critical": { "$ref": "#/$defs/count" }, "high": { "$ref": "#/$defs/count" } }
+        },
+        "fixableIds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["critical", "high"],
+          "properties": { "critical": { "$ref": "#/$defs/ids" }, "high": { "$ref": "#/$defs/ids" } }
+        },
+        "upstreamSignature": { "enum": ["verified", "not-declared", "failed"] }
+      }
+    }
+  }
+}

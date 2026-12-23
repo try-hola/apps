@@ -152,6 +152,21 @@ if mcp_ok '.mcp[0].service = "other"'; then fail "an mcp service not in compose 
 if mcp_ok '.mcp[0].port = 0'; then fail "port 0 accepted"; fi
 if mcp_ok 'del(.minHolaVersion)'; then fail "mcp without a floor accepted"; fi
 if mcp_ok '.minHolaVersion = "0.10.0"'; then fail "mcp below the first honouring release accepted"; fi
+# The floor is a release candidate (0.11.0-rc.19): it and the stable 0.11.0 pass, the candidate before it does not.
+mcp_ok '.minHolaVersion = "0.11.0-rc.19"' || fail "mcp at the first honouring release candidate rejected"
+if mcp_ok '.minHolaVersion = "0.11.0-rc.18"'; then fail "mcp below the first honouring release candidate accepted"; fi
+# Service-name rule (hola#738 item 3): mirrors hola's appDnsNameProblem for an mcp `service`
+# (platform names and prefixes, and the deployment routing-name shape). The control case proves the
+# fixture is otherwise valid, so each refusal below is the name rule and nothing else.
+svc_ok() { # svc_ok <service name>
+  printf 'services:\n  %s:\n    image: example/web:1.0.0\n    expose: ["8080"]\n' "$1" > "$WORK/mcp/compose.yaml"
+  mcp_ok ".mcp[0].service = \"$1\" | .ingress.service = \"$1\""
+}
+svc_ok api-server || fail "an ordinary mcp service name rejected"
+for svc in hola-api hola-mcp-gateway traefik mcp-gateway mcp-auth authentik-server Hola-Thing app-1a2b3c4d 12345678-1234-1234-1234-123456789abc; do
+  if svc_ok "$svc"; then fail "an mcp service named $svc (reserved or routing-shaped) accepted"; fi
+done
+write_mcp_compose
 write_mcp_compose $'    deploy:\n      replicas: 2'
 if mcp_ok '.'; then fail "a multi-replica mcp service accepted"; fi
 write_mcp_compose $'    deploy:\n      replicas: 1'
@@ -165,15 +180,66 @@ if mcp_ok '.'; then fail "an mcp service off the default network accepted"; fi
 write_mcp_compose $'    networks:\n      - default\n      - other'
 mcp_ok '.' || fail "an mcp service on the default network among others rejected"
 
-# Held guard (try-hola/hola spec 002): this change is held until the Hola release that
-# honours mcp@1, so no shipped bundle may declare `mcp` yet. Slice 06 (the first bundles)
-# removes this guard in the same change that adds one.
-for m in "$REPO_ROOT"/src/*/src/manifest.json "$REPO_ROOT"/examples/*/src/manifest.json; do
-  [ -f "$m" ] || continue
-  if jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$m" > /dev/null; then
-    fail "$m declares mcp or mcp@1 before the Hola release that honours it"
-  fi
+# upgradeValue (try-hola/hola spec 002 slice 06, Pending 12 (A)): the value an upgrade gives a key the
+# running release did not declare. It must be a valid value of its own key, is never on a secret, and
+# needs a floor at least as high as the release that honours it.
+mkdir -p "$WORK/uv"
+cp "$REPO_ROOT/src/uptime-kuma/src/compose.yaml" "$WORK/uv/compose.yaml"
+uv_ok() { # uv_ok <jq filter>
+  jq "$1" "$base" > "$WORK/uv/manifest.json"
+  node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/uv/manifest.json" > /dev/null 2>&1
+}
+uv_row='{key: "APP_MODE", value: "gateway-only", isSecret: false, type: "enum", advanced: true,
+         options: [{value: "gateway-only"}, {value: "direct"}], upgradeValue: "direct"}'
+uv_ok ".defaultEnv = [$uv_row] | .minHolaVersion = \"0.12.0\"" || fail "a valid upgradeValue rejected"
+if uv_ok ".defaultEnv = [$uv_row | .upgradeValue = \"open\"] | .minHolaVersion = \"0.12.0\""; then fail "an upgradeValue outside the enum options accepted"; fi
+if uv_ok ".defaultEnv = [$uv_row | .upgradeValue = 3] | .minHolaVersion = \"0.12.0\""; then fail "a non-string upgradeValue accepted"; fi
+if uv_ok ".defaultEnv = [$uv_row] | del(.minHolaVersion)"; then fail "an upgradeValue without a floor accepted"; fi
+if uv_ok ".defaultEnv = [$uv_row] | .minHolaVersion = \"0.10.0\""; then fail "an upgradeValue below the first honouring release accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_PW", value: "", isSecret: true, generate: {kind: "hex", length: 16}, upgradeValue: "x"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue on a secret accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", pattern: "^[a-z]+$", upgradeValue: "ABC"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue failing its key's pattern accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", required: true, upgradeValue: ""}] | .minHolaVersion = "0.12.0"'; then fail "an empty upgradeValue on a required key accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_X", value: "abc", isSecret: false, type: "string", maxLength: 2, upgradeValue: "abc"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue longer than maxLength accepted"; fi
+# Typed keys: the value must pass the same check Hola's validateParamValue makes, or Hola drops it.
+if uv_ok '.defaultEnv = [{key: "APP_N", value: "5", isSecret: false, type: "integer", upgradeValue: "five"}] | .minHolaVersion = "0.12.0"'; then fail "a non-integer upgradeValue on an integer key accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_N", value: "5", isSecret: false, type: "integer", max: 9, upgradeValue: "10"}] | .minHolaVersion = "0.12.0"'; then fail "an upgradeValue above max accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_P", value: "8080", isSecret: false, type: "port", upgradeValue: "70000"}] | .minHolaVersion = "0.12.0"'; then fail "an out-of-range port upgradeValue accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_U", value: "https://a.example", isSecret: false, type: "url", httpsOnly: true, upgradeValue: "http://a.example"}] | .minHolaVersion = "0.12.0"'; then fail "an http upgradeValue on an httpsOnly url key accepted"; fi
+if uv_ok '.defaultEnv = [{key: "APP_T", value: "UTC", isSecret: false, type: "timezone", upgradeValue: "Mars/Olympus"}] | .minHolaVersion = "0.12.0"'; then fail "an unknown timezone upgradeValue accepted"; fi
+uv_ok '.defaultEnv = [{key: "APP_P", value: "8080", isSecret: false, type: "port", upgradeValue: "8443"}] | .minHolaVersion = "0.12.0"' || fail "a valid port upgradeValue rejected"
+uv_ok '.defaultEnv = [{key: "APP_T", value: "UTC", isSecret: false, type: "timezone", upgradeValue: "Europe/Paris"}] | .minHolaVersion = "0.12.0"' || fail "a valid timezone upgradeValue rejected"
+
+# Held guard (try-hola/hola spec 002, slice 06): `mcp` stays held for every bundle and example except the
+# two pilot bundles, omnigraph and hindsight. A third bundle (or an example) that declares `mcp` or
+# `mcp@1` fails here until its own slice adds it to this allow-list.
+PILOT_MCP_BUNDLES="omnigraph hindsight"
+declares_mcp() { jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$1" > /dev/null; }
+held_guard_offenders() { # held_guard_offenders <manifest>...  → prints each manifest outside the allow-list that declares mcp
+  local m app
+  for m in "$@"; do
+    [ -f "$m" ] || continue
+    app="$(basename "$(dirname "$(dirname "$m")")")"
+    case " $PILOT_MCP_BUNDLES " in *" $app "*) [ "$(basename "$(dirname "$(dirname "$(dirname "$m")")")")" = "src" ] && continue ;; esac
+    if declares_mcp "$m"; then echo "$m"; fi
+  done
+}
+offenders="$(held_guard_offenders "$REPO_ROOT"/src/*/src/manifest.json "$REPO_ROOT"/examples/*/src/manifest.json)"
+[ -z "$offenders" ] || fail "declares mcp or mcp@1 outside the pilot allow-list ($PILOT_MCP_BUNDLES): $offenders"
+for pilot in omnigraph hindsight; do
+  declares_mcp "$REPO_ROOT/src/$pilot/src/manifest.json" || fail "pilot bundle $pilot does not declare mcp"
 done
+# A third bundle under src/ and an example that declare mcp are caught; a pilot name under examples/ is not exempt.
+mkdir -p "$WORK/held/src/third/src" "$WORK/held/src/omnigraph/src" "$WORK/held/examples/omnigraph/src"
+printf '{"name":"third","mcp":[{"id":"a"}],"accepts":["mcp@1"]}\n' > "$WORK/held/src/third/src/manifest.json"
+printf '{"name":"omnigraph","mcp":[{"id":"a"}],"accepts":["mcp@1"]}\n' > "$WORK/held/src/omnigraph/src/manifest.json"
+printf '{"name":"omnigraph","mcp":[{"id":"a"}],"accepts":["mcp@1"]}\n' > "$WORK/held/examples/omnigraph/src/manifest.json"
+printf '%s\n' "$(held_guard_offenders "$WORK"/held/src/*/src/manifest.json "$WORK"/held/examples/*/src/manifest.json)" > "$WORK/held/out"
+grep -q "held/src/third/" "$WORK/held/out" || fail "the held guard missed a third bundle declaring mcp"
+grep -q "held/examples/omnigraph/" "$WORK/held/out" || fail "the held guard exempted an example named like a pilot bundle"
+if grep -q "held/src/omnigraph/" "$WORK/held/out"; then fail "the held guard flagged a pilot bundle"; fi
+# accepts alone (no block) is also caught for a non-pilot bundle.
+printf '{"name":"third","accepts":["mcp@1"]}\n' > "$WORK/held/src/third/src/manifest.json"
+grep -q "held/src/third/" <<< "$(held_guard_offenders "$WORK/held/src/third/src/manifest.json")" || fail "the held guard missed mcp@1 in accepts alone"
 
 # generate.kind "base64-standard" (try-hola/hola#707): standard base64 with `=`
 # padding. The schema accepts it; a bundle that uses it needs a floor at or above

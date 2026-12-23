@@ -18,9 +18,34 @@
     "backupCoverage": { "$ref": "#/$defs/backupCoverage" },
     "lockstep": { "type": "array", "items": { "$ref": "#/$defs/lockstepPin" } },
     "scenarios": { "type": "array", "items": { "$ref": "#/$defs/scenario" } },
-    "runs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/run" } }
+    "runs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/run" } },
+    "security": { "$ref": "#/$defs/security" }
   },
   "$defs": {
+    "security": {
+      "description": "What the publish workflow scanned and attested for one published bundle. Written only by the catalog bot (try-hola/hola spec 023); summary is scan-summary.v1 without schema and gate, checked against schemas/scan-summary.schema.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bundleVersion", "bundleDigest", "attestedAt", "summary"],
+      "properties": {
+        "bundleVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+        "bundleDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "attestedAt": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$" },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bundle", "scanner", "db", "scannedAt", "images", "waivers"],
+          "properties": {
+            "bundle": { "type": "object" },
+            "scanner": { "type": "object" },
+            "db": { "type": "object" },
+            "scannedAt": { "type": "string" },
+            "images": { "type": "array" },
+            "waivers": { "type": "array" }
+          }
+        }
+      }
+    },
     "level": { "enum": ["verified", "community", "experimental"] },
     "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
     "issueUrl": { "type": "string", "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/(issues|pull)/\\d+$" },
