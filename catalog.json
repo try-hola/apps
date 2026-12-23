@@ -1073,33 +1073,6 @@
       }
     },
     {
-      "id": "remo",
-      "name": "Remo",
-      "description": "Browser terminal for your Remo-managed remote development instances",
-      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/remo.svg",
-      "category": "apps",
-      "tags": [],
-      "versions": [
-        {
-          "version": "0.10.3",
-          "channel": "stable",
-          "refs": {
-            "oci": "ghcr.io/try-hola/remo:0.10.3"
-          }
-        }
-      ],
-      "qualification": {
-        "level": "community",
-        "criteriaVersion": 1,
-        "assessedVersion": "0.10.2",
-        "assessedAt": "2026-12-15",
-        "assessedBy": "registry-api",
-        "platform": null,
-        "limitations": [],
-        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/remo.json"
-      }
-    },
-    {
       "id": "running-man",
       "name": "Running Man",
       "description": "Provision and manage pools of self-hosted GitHub Actions runners",
