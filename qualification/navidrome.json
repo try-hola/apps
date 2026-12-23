@@ -138,5 +138,189 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.2.0",
+    "bundleDigest": "sha256:531965676f90f1172a9e5c1af350e19230d64745e9f5a1221b83344bb7264399",
+    "attestedAt": "2026-12-23T15:33:04Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/navidrome:0.2.0",
+        "version": "0.2.0",
+        "digest": "sha256:531965676f90f1172a9e5c1af350e19230d64745e9f5a1221b83344bb7264399"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:32:18Z",
+      "images": [
+        {
+          "service": "navidrome",
+          "ref": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "digest": "sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "platform": "linux/amd64",
+          "sbomName": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "counts": {
+            "critical": 0,
+            "high": 16,
+            "medium": 23,
+            "low": 8,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 16
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-11822",
+              "CVE-2026-11824",
+              "CVE-2026-119373",
+              "CVE-2026-119374",
+              "CVE-2026-119379",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-143951",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "navidrome",
+          "ref": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "digest": "sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "platform": "linux/arm64",
+          "sbomName": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "counts": {
+            "critical": 0,
+            "high": 16,
+            "medium": 23,
+            "low": 8,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 16
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-11822",
+              "CVE-2026-11824",
+              "CVE-2026-119373",
+              "CVE-2026-119374",
+              "CVE-2026-119379",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-143951",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "navidrome-init",
+          "ref": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "digest": "sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "platform": "linux/amd64",
+          "sbomName": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "counts": {
+            "critical": 0,
+            "high": 16,
+            "medium": 23,
+            "low": 8,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 16
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-11822",
+              "CVE-2026-11824",
+              "CVE-2026-119373",
+              "CVE-2026-119374",
+              "CVE-2026-119379",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-143951",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "navidrome-init",
+          "ref": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "digest": "sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "platform": "linux/arm64",
+          "sbomName": "navidrome/navidrome:0.65.0@sha256:9e53a54af883627d7c4ca54a7a11c804e4b89844544eb715656fa93badce0ce4",
+          "counts": {
+            "critical": 0,
+            "high": 16,
+            "medium": 23,
+            "low": 8,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 16
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-11822",
+              "CVE-2026-11824",
+              "CVE-2026-119373",
+              "CVE-2026-119374",
+              "CVE-2026-119379",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-143951",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": []
+    }
+  }
 }

@@ -127,5 +127,156 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.1.6",
+    "bundleDigest": "sha256:b12492583871a5f04519ab26aaee7f8f35fc531c5a325a1b17429fd6e2af2348",
+    "attestedAt": "2026-12-23T15:34:35Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/running-man:0.1.6",
+        "version": "0.1.6",
+        "digest": "sha256:b12492583871a5f04519ab26aaee7f8f35fc531c5a325a1b17429fd6e2af2348"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:33:08Z",
+      "images": [
+        {
+          "service": "running-man",
+          "ref": "ghcr.io/get2knowio/running-man:0.1.6@sha256:789a62c77e38f82e8ada7e61003d1d32f6e6844b31882ea5adaedb2b214ddd5e",
+          "digest": "sha256:789a62c77e38f82e8ada7e61003d1d32f6e6844b31882ea5adaedb2b214ddd5e",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/get2knowio/running-man:0.1.6@sha256:789a62c77e38f82e8ada7e61003d1d32f6e6844b31882ea5adaedb2b214ddd5e",
+          "counts": {
+            "critical": 1,
+            "high": 15,
+            "medium": 32,
+            "low": 27,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 15
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-140097"
+            ],
+            "high": [
+              "CVE-2026-101916",
+              "CVE-2026-107494",
+              "CVE-2026-107891",
+              "CVE-2026-112942",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-139995",
+              "CVE-2026-139996",
+              "CVE-2026-139998",
+              "CVE-2026-140044",
+              "CVE-2026-14456",
+              "CVE-2026-38754",
+              "CVE-2026-45447",
+              "CVE-2026-85091",
+              "CVE-2026-93749"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "running-man-dind",
+          "ref": "docker:29.10.0-dind@sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c",
+          "digest": "sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c",
+          "platform": "linux/amd64",
+          "sbomName": "docker:29.10.0-dind@sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c",
+          "counts": {
+            "critical": 0,
+            "high": 19,
+            "medium": 23,
+            "low": 7,
+            "unknown": 1
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 16
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-116591",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-17106",
+              "CVE-2026-38754",
+              "CVE-2026-39821",
+              "CVE-2026-46600",
+              "CVE-2026-78661",
+              "CVE-2026-78669",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "running-man-dind",
+          "ref": "docker:29.10.0-dind@sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c",
+          "digest": "sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c",
+          "platform": "linux/arm64",
+          "sbomName": "docker:29.10.0-dind@sha256:4bbc7223f81db790097c6dea42fb93e05b8fead4f0431fbe6ccaba6e8473201c",
+          "counts": {
+            "critical": 0,
+            "high": 19,
+            "medium": 23,
+            "low": 7,
+            "unknown": 1
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 16
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-116591",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-17106",
+              "CVE-2026-38754",
+              "CVE-2026-39821",
+              "CVE-2026-46600",
+              "CVE-2026-78661",
+              "CVE-2026-78669",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": [
+        {
+          "id": "CVE-2026-140097",
+          "repository": "ghcr.io/get2knowio/running-man",
+          "expires": "2027-01-21"
+        }
+      ]
+    }
+  }
 }

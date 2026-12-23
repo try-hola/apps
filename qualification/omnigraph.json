@@ -510,5 +510,89 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.2.0",
+    "bundleDigest": "sha256:80eaccbdf3e873d07d7d5f554c0f0e38fb1a6acfdc5512078373b9cf0236897d",
+    "attestedAt": "2026-12-23T15:34:17Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/omnigraph:0.2.0",
+        "version": "0.2.0",
+        "digest": "sha256:80eaccbdf3e873d07d7d5f554c0f0e38fb1a6acfdc5512078373b9cf0236897d"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:33:45Z",
+      "images": [
+        {
+          "service": "omnigraph",
+          "ref": "docker.io/modernrelay/omnigraph-server:v0.16.0@sha256:8668bbed2c267cd826143867cbfc5a01fd56e5e546ca4a8080eb840e39df2eb3",
+          "digest": "sha256:8668bbed2c267cd826143867cbfc5a01fd56e5e546ca4a8080eb840e39df2eb3",
+          "platform": "linux/amd64",
+          "sbomName": "docker.io/modernrelay/omnigraph-server:v0.16.0@sha256:8668bbed2c267cd826143867cbfc5a01fd56e5e546ca4a8080eb840e39df2eb3",
+          "counts": {
+            "critical": 1,
+            "high": 36,
+            "medium": 87,
+            "low": 93,
+            "unknown": 11
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2025-6020",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-53613",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "omnigraph-init",
+          "ref": "docker.io/modernrelay/omnigraph-server:v0.16.0@sha256:8668bbed2c267cd826143867cbfc5a01fd56e5e546ca4a8080eb840e39df2eb3",
+          "digest": "sha256:8668bbed2c267cd826143867cbfc5a01fd56e5e546ca4a8080eb840e39df2eb3",
+          "platform": "linux/amd64",
+          "sbomName": "docker.io/modernrelay/omnigraph-server:v0.16.0@sha256:8668bbed2c267cd826143867cbfc5a01fd56e5e546ca4a8080eb840e39df2eb3",
+          "counts": {
+            "critical": 1,
+            "high": 36,
+            "medium": 87,
+            "low": 93,
+            "unknown": 11
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2025-6020",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-53613",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": []
+    }
+  }
 }

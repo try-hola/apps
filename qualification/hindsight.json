@@ -451,5 +451,508 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.3.0",
+    "bundleDigest": "sha256:634670cbb97f68990d79d2165fdc6ca7501b9bf55042ea22860a40215332e221",
+    "attestedAt": "2026-12-23T15:32:14Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/hindsight:0.3.0",
+        "version": "0.3.0",
+        "digest": "sha256:634670cbb97f68990d79d2165fdc6ca7501b9bf55042ea22860a40215332e221"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:30:22Z",
+      "images": [
+        {
+          "service": "hindsight",
+          "ref": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e",
+          "digest": "sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e",
+          "platform": "linux/amd64",
+          "sbomName": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e",
+          "counts": {
+            "critical": 1,
+            "high": 22,
+            "medium": 16,
+            "low": 31,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 22
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-111497"
+            ],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-107891",
+              "CVE-2026-113351",
+              "CVE-2026-115506",
+              "CVE-2026-117610",
+              "CVE-2026-118370",
+              "CVE-2026-11979",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-125350",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-85091",
+              "CVE-2026-86138",
+              "CVE-2026-86139",
+              "CVE-2026-86140",
+              "CVE-2026-86142",
+              "CVE-2026-86143",
+              "CVE-2026-86144",
+              "CVE-2026-87636",
+              "CVE-2026-92392",
+              "CVE-2026-9947"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight",
+          "ref": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e",
+          "digest": "sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e",
+          "platform": "linux/arm64",
+          "sbomName": "docker.io/nginxinc/nginx-unprivileged:1.31-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e",
+          "counts": {
+            "critical": 1,
+            "high": 22,
+            "medium": 16,
+            "low": 31,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 22
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-111497"
+            ],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-107891",
+              "CVE-2026-113351",
+              "CVE-2026-115506",
+              "CVE-2026-117610",
+              "CVE-2026-118370",
+              "CVE-2026-11979",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-125350",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-85091",
+              "CVE-2026-86138",
+              "CVE-2026-86139",
+              "CVE-2026-86140",
+              "CVE-2026-86142",
+              "CVE-2026-86143",
+              "CVE-2026-86144",
+              "CVE-2026-87636",
+              "CVE-2026-92392",
+              "CVE-2026-9947"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight-api",
+          "ref": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "digest": "sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "counts": {
+            "critical": 1,
+            "high": 45,
+            "medium": 95,
+            "low": 71,
+            "unknown": 20
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 24
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-126190",
+              "CVE-2026-126191",
+              "CVE-2026-128089",
+              "CVE-2026-136270",
+              "CVE-2026-144963",
+              "CVE-2026-145808",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight-api",
+          "ref": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "digest": "sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "platform": "linux/arm64",
+          "sbomName": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "counts": {
+            "critical": 1,
+            "high": 45,
+            "medium": 95,
+            "low": 71,
+            "unknown": 20
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 24
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-126190",
+              "CVE-2026-126191",
+              "CVE-2026-128089",
+              "CVE-2026-136270",
+              "CVE-2026-144963",
+              "CVE-2026-145808",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight-api-init",
+          "ref": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "digest": "sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "counts": {
+            "critical": 1,
+            "high": 45,
+            "medium": 95,
+            "low": 71,
+            "unknown": 20
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 24
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-126190",
+              "CVE-2026-126191",
+              "CVE-2026-128089",
+              "CVE-2026-136270",
+              "CVE-2026-144963",
+              "CVE-2026-145808",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight-api-init",
+          "ref": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "digest": "sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "platform": "linux/arm64",
+          "sbomName": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
+          "counts": {
+            "critical": 1,
+            "high": 45,
+            "medium": 95,
+            "low": 71,
+            "unknown": 20
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 24
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-126190",
+              "CVE-2026-126191",
+              "CVE-2026-128089",
+              "CVE-2026-136270",
+              "CVE-2026-144963",
+              "CVE-2026-145808",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight-db",
+          "ref": "docker.io/pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782",
+          "digest": "sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782",
+          "platform": "linux/amd64",
+          "sbomName": "docker.io/pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782",
+          "counts": {
+            "critical": 4,
+            "high": 74,
+            "medium": 133,
+            "low": 85,
+            "unknown": 21
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 35
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-68121"
+            ],
+            "high": [
+              "CVE-2025-6020",
+              "CVE-2025-61726",
+              "CVE-2025-61729",
+              "CVE-2026-111943",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-25679",
+              "CVE-2026-27145",
+              "CVE-2026-32280",
+              "CVE-2026-32281",
+              "CVE-2026-32283",
+              "CVE-2026-33811",
+              "CVE-2026-33814",
+              "CVE-2026-33818",
+              "CVE-2026-39820",
+              "CVE-2026-39821",
+              "CVE-2026-39822",
+              "CVE-2026-39836",
+              "CVE-2026-42499",
+              "CVE-2026-42504",
+              "CVE-2026-53613",
+              "CVE-2026-56853",
+              "CVE-2026-56858",
+              "CVE-2026-56859",
+              "CVE-2026-56860",
+              "CVE-2026-56862",
+              "CVE-2026-78667",
+              "CVE-2026-78669",
+              "CVE-2026-85091",
+              "CVE-2026-97031",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight-db",
+          "ref": "docker.io/pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782",
+          "digest": "sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782",
+          "platform": "linux/arm64",
+          "sbomName": "docker.io/pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782",
+          "counts": {
+            "critical": 4,
+            "high": 74,
+            "medium": 133,
+            "low": 85,
+            "unknown": 21
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 35
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-68121"
+            ],
+            "high": [
+              "CVE-2025-6020",
+              "CVE-2025-61726",
+              "CVE-2025-61729",
+              "CVE-2026-111943",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-25679",
+              "CVE-2026-27145",
+              "CVE-2026-32280",
+              "CVE-2026-32281",
+              "CVE-2026-32283",
+              "CVE-2026-33811",
+              "CVE-2026-33814",
+              "CVE-2026-33818",
+              "CVE-2026-39820",
+              "CVE-2026-39821",
+              "CVE-2026-39822",
+              "CVE-2026-39836",
+              "CVE-2026-42499",
+              "CVE-2026-42504",
+              "CVE-2026-53613",
+              "CVE-2026-56853",
+              "CVE-2026-56858",
+              "CVE-2026-56859",
+              "CVE-2026-56860",
+              "CVE-2026-56862",
+              "CVE-2026-78667",
+              "CVE-2026-78669",
+              "CVE-2026-85091",
+              "CVE-2026-97031",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight-ui",
+          "ref": "ghcr.io/vectorize-io/hindsight-control-plane:1.2.1@sha256:74a113e1f02ace9e8feed954e6b42282e9e3d33b7e0b6d528158d05902552a9a",
+          "digest": "sha256:74a113e1f02ace9e8feed954e6b42282e9e3d33b7e0b6d528158d05902552a9a",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/vectorize-io/hindsight-control-plane:1.2.1@sha256:74a113e1f02ace9e8feed954e6b42282e9e3d33b7e0b6d528158d05902552a9a",
+          "counts": {
+            "critical": 0,
+            "high": 5,
+            "medium": 15,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 5
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "hindsight-ui",
+          "ref": "ghcr.io/vectorize-io/hindsight-control-plane:1.2.1@sha256:74a113e1f02ace9e8feed954e6b42282e9e3d33b7e0b6d528158d05902552a9a",
+          "digest": "sha256:74a113e1f02ace9e8feed954e6b42282e9e3d33b7e0b6d528158d05902552a9a",
+          "platform": "linux/arm64",
+          "sbomName": "ghcr.io/vectorize-io/hindsight-control-plane:1.2.1@sha256:74a113e1f02ace9e8feed954e6b42282e9e3d33b7e0b6d528158d05902552a9a",
+          "counts": {
+            "critical": 0,
+            "high": 5,
+            "medium": 15,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 5
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": [
+        {
+          "id": "CVE-2026-111497",
+          "repository": "docker.io/nginxinc/nginx-unprivileged",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2025-68121",
+          "repository": "docker.io/pgvector/pgvector",
+          "expires": "2027-01-21"
+        }
+      ]
+    }
+  }
 }

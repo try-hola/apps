@@ -112,5 +112,332 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "1.4.1",
+    "bundleDigest": "sha256:63f35152c5712b96f10d5f677c358fadc62ffb3f226034f2af63964775bdd4e3",
+    "attestedAt": "2026-12-23T15:31:18Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/calibre-web:1.4.1",
+        "version": "1.4.1",
+        "digest": "sha256:63f35152c5712b96f10d5f677c358fadc62ffb3f226034f2af63964775bdd4e3"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:30:22Z",
+      "images": [
+        {
+          "service": "calibre-web",
+          "ref": "lscr.io/linuxserver/calibre-web:0.6.27-ls407@sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "digest": "sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "platform": "linux/amd64",
+          "sbomName": "lscr.io/linuxserver/calibre-web:0.6.27-ls407@sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "counts": {
+            "critical": 2,
+            "high": 46,
+            "medium": 468,
+            "low": 23,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 2,
+            "high": 46
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-115905",
+              "CVE-2026-144304"
+            ],
+            "high": [
+              "CVE-2025-47273",
+              "CVE-2026-102993",
+              "CVE-2026-102994",
+              "CVE-2026-102995",
+              "CVE-2026-102996",
+              "CVE-2026-102997",
+              "CVE-2026-102998",
+              "CVE-2026-102999",
+              "CVE-2026-103000",
+              "CVE-2026-109518",
+              "CVE-2026-111497",
+              "CVE-2026-114613",
+              "CVE-2026-115572",
+              "CVE-2026-115580",
+              "CVE-2026-115585",
+              "CVE-2026-115907",
+              "CVE-2026-115908",
+              "CVE-2026-115909",
+              "CVE-2026-119194",
+              "CVE-2026-119195",
+              "CVE-2026-119196",
+              "CVE-2026-119197",
+              "CVE-2026-119203",
+              "CVE-2026-119204",
+              "CVE-2026-119205",
+              "CVE-2026-119206",
+              "CVE-2026-119207",
+              "CVE-2026-119208",
+              "CVE-2026-119209",
+              "CVE-2026-126190",
+              "CVE-2026-136270",
+              "CVE-2026-143951",
+              "CVE-2026-144963",
+              "CVE-2026-150246",
+              "CVE-2026-150312",
+              "CVE-2026-23879",
+              "CVE-2026-26007",
+              "CVE-2026-27459",
+              "CVE-2026-49272",
+              "CVE-2026-59935",
+              "CVE-2026-59936",
+              "CVE-2026-69249",
+              "CVE-2026-97687",
+              "CVE-2026-97689",
+              "GHSA-537c-gmf6-5ccf",
+              "GHSA-6v7p-g79w-8964"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "calibre-web",
+          "ref": "lscr.io/linuxserver/calibre-web:0.6.27-ls407@sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "digest": "sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "platform": "linux/arm64",
+          "sbomName": "lscr.io/linuxserver/calibre-web:0.6.27-ls407@sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "counts": {
+            "critical": 2,
+            "high": 46,
+            "medium": 468,
+            "low": 23,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 2,
+            "high": 46
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-115905",
+              "CVE-2026-144304"
+            ],
+            "high": [
+              "CVE-2025-47273",
+              "CVE-2026-102993",
+              "CVE-2026-102994",
+              "CVE-2026-102995",
+              "CVE-2026-102996",
+              "CVE-2026-102997",
+              "CVE-2026-102998",
+              "CVE-2026-102999",
+              "CVE-2026-103000",
+              "CVE-2026-109518",
+              "CVE-2026-111497",
+              "CVE-2026-114613",
+              "CVE-2026-115572",
+              "CVE-2026-115580",
+              "CVE-2026-115585",
+              "CVE-2026-115907",
+              "CVE-2026-115908",
+              "CVE-2026-115909",
+              "CVE-2026-119194",
+              "CVE-2026-119195",
+              "CVE-2026-119196",
+              "CVE-2026-119197",
+              "CVE-2026-119203",
+              "CVE-2026-119204",
+              "CVE-2026-119205",
+              "CVE-2026-119206",
+              "CVE-2026-119207",
+              "CVE-2026-119208",
+              "CVE-2026-119209",
+              "CVE-2026-126190",
+              "CVE-2026-136270",
+              "CVE-2026-143951",
+              "CVE-2026-144963",
+              "CVE-2026-150246",
+              "CVE-2026-150312",
+              "CVE-2026-23879",
+              "CVE-2026-26007",
+              "CVE-2026-27459",
+              "CVE-2026-49272",
+              "CVE-2026-59935",
+              "CVE-2026-59936",
+              "CVE-2026-69249",
+              "CVE-2026-97687",
+              "CVE-2026-97689",
+              "GHSA-537c-gmf6-5ccf",
+              "GHSA-6v7p-g79w-8964"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "calibre-web-init",
+          "ref": "lscr.io/linuxserver/calibre-web:0.6.27-ls407@sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "digest": "sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "platform": "linux/amd64",
+          "sbomName": "lscr.io/linuxserver/calibre-web:0.6.27-ls407@sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "counts": {
+            "critical": 2,
+            "high": 46,
+            "medium": 468,
+            "low": 23,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 2,
+            "high": 46
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-115905",
+              "CVE-2026-144304"
+            ],
+            "high": [
+              "CVE-2025-47273",
+              "CVE-2026-102993",
+              "CVE-2026-102994",
+              "CVE-2026-102995",
+              "CVE-2026-102996",
+              "CVE-2026-102997",
+              "CVE-2026-102998",
+              "CVE-2026-102999",
+              "CVE-2026-103000",
+              "CVE-2026-109518",
+              "CVE-2026-111497",
+              "CVE-2026-114613",
+              "CVE-2026-115572",
+              "CVE-2026-115580",
+              "CVE-2026-115585",
+              "CVE-2026-115907",
+              "CVE-2026-115908",
+              "CVE-2026-115909",
+              "CVE-2026-119194",
+              "CVE-2026-119195",
+              "CVE-2026-119196",
+              "CVE-2026-119197",
+              "CVE-2026-119203",
+              "CVE-2026-119204",
+              "CVE-2026-119205",
+              "CVE-2026-119206",
+              "CVE-2026-119207",
+              "CVE-2026-119208",
+              "CVE-2026-119209",
+              "CVE-2026-126190",
+              "CVE-2026-136270",
+              "CVE-2026-143951",
+              "CVE-2026-144963",
+              "CVE-2026-150246",
+              "CVE-2026-150312",
+              "CVE-2026-23879",
+              "CVE-2026-26007",
+              "CVE-2026-27459",
+              "CVE-2026-49272",
+              "CVE-2026-59935",
+              "CVE-2026-59936",
+              "CVE-2026-69249",
+              "CVE-2026-97687",
+              "CVE-2026-97689",
+              "GHSA-537c-gmf6-5ccf",
+              "GHSA-6v7p-g79w-8964"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "calibre-web-init",
+          "ref": "lscr.io/linuxserver/calibre-web:0.6.27-ls407@sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "digest": "sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "platform": "linux/arm64",
+          "sbomName": "lscr.io/linuxserver/calibre-web:0.6.27-ls407@sha256:470b4ed9a7d6ea1475fef17dbcf957cb60880910296d226bd0dca652c05f68ca",
+          "counts": {
+            "critical": 2,
+            "high": 46,
+            "medium": 468,
+            "low": 23,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 2,
+            "high": 46
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-115905",
+              "CVE-2026-144304"
+            ],
+            "high": [
+              "CVE-2025-47273",
+              "CVE-2026-102993",
+              "CVE-2026-102994",
+              "CVE-2026-102995",
+              "CVE-2026-102996",
+              "CVE-2026-102997",
+              "CVE-2026-102998",
+              "CVE-2026-102999",
+              "CVE-2026-103000",
+              "CVE-2026-109518",
+              "CVE-2026-111497",
+              "CVE-2026-114613",
+              "CVE-2026-115572",
+              "CVE-2026-115580",
+              "CVE-2026-115585",
+              "CVE-2026-115907",
+              "CVE-2026-115908",
+              "CVE-2026-115909",
+              "CVE-2026-119194",
+              "CVE-2026-119195",
+              "CVE-2026-119196",
+              "CVE-2026-119197",
+              "CVE-2026-119203",
+              "CVE-2026-119204",
+              "CVE-2026-119205",
+              "CVE-2026-119206",
+              "CVE-2026-119207",
+              "CVE-2026-119208",
+              "CVE-2026-119209",
+              "CVE-2026-126190",
+              "CVE-2026-136270",
+              "CVE-2026-143951",
+              "CVE-2026-144963",
+              "CVE-2026-150246",
+              "CVE-2026-150312",
+              "CVE-2026-23879",
+              "CVE-2026-26007",
+              "CVE-2026-27459",
+              "CVE-2026-49272",
+              "CVE-2026-59935",
+              "CVE-2026-59936",
+              "CVE-2026-69249",
+              "CVE-2026-97687",
+              "CVE-2026-97689",
+              "GHSA-537c-gmf6-5ccf",
+              "GHSA-6v7p-g79w-8964"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": [
+        {
+          "id": "CVE-2026-115905",
+          "repository": "lscr.io/linuxserver/calibre-web",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-144304",
+          "repository": "lscr.io/linuxserver/calibre-web",
+          "expires": "2027-01-21"
+        }
+      ]
+    }
+  }
 }

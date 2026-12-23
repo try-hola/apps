@@ -114,5 +114,154 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.10.3",
+    "bundleDigest": "sha256:aa8a3ed6fd2d9820bd1b92ce65bcea3ccc9c37aa395c7be88ec54943e00a4dc8",
+    "attestedAt": "2026-12-23T15:31:20Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/remo:0.10.3",
+        "version": "0.10.3",
+        "digest": "sha256:aa8a3ed6fd2d9820bd1b92ce65bcea3ccc9c37aa395c7be88ec54943e00a4dc8"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:30:43Z",
+      "images": [
+        {
+          "service": "remo-web",
+          "ref": "ghcr.io/get2knowio/remo-web:4.4.2@sha256:8ac09b26b324ba2030eafbd290f63bc6f1479b38c0e803573b34836e712859a7",
+          "digest": "sha256:8ac09b26b324ba2030eafbd290f63bc6f1479b38c0e803573b34836e712859a7",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/get2knowio/remo-web:4.4.2@sha256:8ac09b26b324ba2030eafbd290f63bc6f1479b38c0e803573b34836e712859a7",
+          "counts": {
+            "critical": 3,
+            "high": 56,
+            "medium": 114,
+            "low": 111,
+            "unknown": 24
+          },
+          "fixable": {
+            "critical": 2,
+            "high": 30
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-111497",
+              "CVE-2026-144304"
+            ],
+            "high": [
+              "CVE-2025-47273",
+              "CVE-2026-103111",
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-109518",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-114613",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-8286",
+              "CVE-2026-85091",
+              "CVE-2026-8927",
+              "CVE-2026-92392",
+              "CVE-2026-97687",
+              "CVE-2026-97689",
+              "GHSA-6v7p-g79w-8964"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "remo-web",
+          "ref": "ghcr.io/get2knowio/remo-web:4.4.2@sha256:8ac09b26b324ba2030eafbd290f63bc6f1479b38c0e803573b34836e712859a7",
+          "digest": "sha256:8ac09b26b324ba2030eafbd290f63bc6f1479b38c0e803573b34836e712859a7",
+          "platform": "linux/arm64",
+          "sbomName": "ghcr.io/get2knowio/remo-web:4.4.2@sha256:8ac09b26b324ba2030eafbd290f63bc6f1479b38c0e803573b34836e712859a7",
+          "counts": {
+            "critical": 3,
+            "high": 56,
+            "medium": 114,
+            "low": 111,
+            "unknown": 24
+          },
+          "fixable": {
+            "critical": 2,
+            "high": 30
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-111497",
+              "CVE-2026-144304"
+            ],
+            "high": [
+              "CVE-2025-47273",
+              "CVE-2026-103111",
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-109518",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-114613",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-8286",
+              "CVE-2026-85091",
+              "CVE-2026-8927",
+              "CVE-2026-92392",
+              "CVE-2026-97687",
+              "CVE-2026-97689",
+              "GHSA-6v7p-g79w-8964"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": [
+        {
+          "id": "CVE-2026-111497",
+          "repository": "ghcr.io/get2knowio/remo-web",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-144304",
+          "repository": "ghcr.io/get2knowio/remo-web",
+          "expires": "2027-01-21"
+        }
+      ]
+    }
+  }
 }
