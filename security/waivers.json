@@ -37,33 +37,6 @@
       "issue": "https://github.com/try-hola/apps/issues/288"
     },
     {
-      "id": "CVE-2026-111497",
-      "repository": "docker.io/garethgeorge/backrest",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
-      "owner": "@pofallon",
-      "created": "2026-12-22",
-      "expires": "2027-01-21",
-      "issue": "https://github.com/try-hola/apps/issues/283"
-    },
-    {
-      "id": "CVE-2026-123158",
-      "repository": "docker.io/garethgeorge/backrest",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
-      "owner": "@pofallon",
-      "created": "2026-12-22",
-      "expires": "2027-01-21",
-      "issue": "https://github.com/try-hola/apps/issues/283"
-    },
-    {
-      "id": "CVE-2026-60002",
-      "repository": "docker.io/garethgeorge/backrest",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
-      "owner": "@pofallon",
-      "created": "2026-12-22",
-      "expires": "2027-01-21",
-      "issue": "https://github.com/try-hola/apps/issues/283"
-    },
-    {
       "id": "CVE-2025-68121",
       "repository": "docker.io/gitea/act_runner",
       "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
@@ -431,15 +404,6 @@
       "created": "2026-12-22",
       "expires": "2027-01-21",
       "issue": "https://github.com/try-hola/apps/issues/296"
-    },
-    {
-      "id": "CVE-2026-111497",
-      "repository": "docker.io/nginxinc/nginx-unprivileged",
-      "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
-      "owner": "@pofallon",
-      "created": "2026-12-22",
-      "expires": "2027-01-21",
-      "issue": "https://github.com/try-hola/apps/issues/286"
     },
     {
       "id": "CVE-2025-68121",
