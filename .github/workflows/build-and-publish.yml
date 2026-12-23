@@ -497,13 +497,24 @@ jobs:
   # retired. `workflow_dispatch` on main is the button for pulling a freshly
   # PR-published rc into the index without waiting for the next merge.
   #
-  # One regeneration at a time. Two merges landing seconds apart used to start two
-  # of these at once, and the second `git push` was rejected ("fetch first")
-  # because the first had just moved main. The group makes them queue instead of
-  # race. Nothing is cancelled mid-run (cancel-in-progress: false); GitHub keeps at
-  # most ONE run waiting and drops an older waiting run when a newer one arrives,
-  # which loses nothing, because the newer run's commit contains every earlier
-  # merge and it regenerates the whole index from scratch.
+  # One regeneration at a time, in run order, and only once no other run on main
+  # is still publishing (bin/await-main-runs.mjs; docs/publishing-trust.md,
+  # "Concurrent merges to main"). Merges landing seconds apart each start a run;
+  # one that published nothing reaches this job at once, and used to look up a
+  # version another run was still pushing, find no tag, hold the app back and
+  # fail (2026-12-23). So this job first waits until every EARLIER run on main has
+  # completed and every LATER one has finished its publish legs, then generates
+  # from the commit main was at when that held. Anything merged after it has a
+  # later run that regenerates after this one.
+  #
+  # Deliberately NOT a `concurrency` group: GitHub keeps at most one job waiting
+  # per group and cancels the older waiting one when another arrives. The
+  # catalog would survive that (the newer run regenerates from the newer main),
+  # but the scan summaries the cancelled run's publish legs attested would not:
+  # they are artifacts of that run, and only its own catalog job records them in
+  # qualification/. Waiting cancels nothing. Publishing itself is never
+  # serialized or cancelled either: detect-changes diffs each push's own
+  # before..after range, so a dropped run would be a dropped publish.
   #
   # It runs even when a publish leg failed, so a version whose leg failed before
   # its push (the vulnerability gate, a registry error) has no `:<version>` tag.
@@ -519,22 +530,38 @@ jobs:
       ${{ always()
           && (github.event_name == 'push'
               || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')) }}
-    concurrency:
-      group: build-catalog-${{ github.ref }}
-      cancel-in-progress: false
     runs-on: ubuntu-latest
+    # The wait is bounded at 60 minutes; this leaves time to commit after it.
+    timeout-minutes: 90
     permissions:
+      # actions: read lists this workflow's runs and their jobs for the wait.
+      actions: read
       contents: write
       packages: read
     steps:
-      # Generate from the branch as it is NOW, not from this run's commit. Runs can
-      # reach this job out of order (an earlier merge whose publish was slower
-      # queues behind a later one), and an index built from the older commit would
-      # overwrite the newer one and stay stale until the next merge. Building from
-      # the branch head means whichever run goes last writes the newest state.
+      # Full history: the wait checks which runs cover the newest bundle commit.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Wait for the other runs on this branch
+        id: await
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node bin/await-main-runs.mjs --timeout-minutes 60
+
+      # Generate from the branch as it was when the wait ended, not from this run's
+      # commit: a run whose own commit is older would otherwise overwrite a newer
+      # index. Every commit up to it has finished publishing; every later one has
+      # a later run that regenerates after this one.
+      - name: Check out the commit the wait cleared
+        env:
+          HEAD_SHA: ${{ steps.await.outputs.head }}
+        run: |
+          set -euo pipefail
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the wait reported no commit"; exit 1; }
+          git checkout --quiet --detach "$HEAD_SHA"
 
       # `oras repo tags` reads the credentials docker/login-action writes to
       # ~/.docker/config.json (public packages list anonymously, but a package
@@ -576,9 +603,9 @@ jobs:
       # A merge can still land while this job runs. The generated file is
       # committed on top of the branch as it is at push time, and the push
       # retries if the branch moves in between. Catalog commits themselves are
-      # serialized by the concurrency group, so what can land meanwhile is a
-      # package merge, and that merge's own run is queued behind this one and
-      # regenerates after it.
+      # serialized by the wait (no other run's catalog job runs until this run
+      # completes), so what can land meanwhile is a package merge, and that
+      # merge's own run waits for this one and regenerates after it.
       # The security blocks are merged into the records on top of the branch as it
       # is at push time. If they do not validate, catalog.json is still committed
       # and the job fails afterwards.
@@ -619,8 +646,9 @@ jobs:
 
       # After the commit, so every other app's entry is current: an app held back
       # because its package.json version is not in the registry fails the job.
+      # Not after a failed wait: nothing was generated, and the wait said why.
       - name: Fail on versions that are not published
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.await.outcome == 'success' }}
         env:
           HELD: ${{ runner.temp }}/held.txt
         run: |
