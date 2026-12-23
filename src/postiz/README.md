@@ -89,10 +89,12 @@ provider API keys there or via additional environment variables (see the
 
 ## Authentication
 
-Postiz has its own account system, so this package ships with `auth.mode: none`.
-After creating your account, set `DISABLE_REGISTRATION=true`. Putting Postiz
-behind Authentik (forward-auth, or Postiz's built-in generic OAuth /
-`POSTIZ_GENERIC_OAUTH`) is a possible future enhancement.
+This package ships with `auth.mode: native-oidc`: Hola registers Postiz as an
+OIDC client of its identity provider and fills Postiz's generic OAuth settings
+(`POSTIZ_GENERIC_OAUTH=true`, `POSTIZ_OAUTH_URL`, client id and secret, and the
+authorize, token and userinfo URLs), so the login page offers sign-in with
+Authentik. Postiz still keeps its own account system alongside it; after the
+first account exists, set `DISABLE_REGISTRATION=true` if you want sign-up closed.
 
 ## Backup and restore
 
