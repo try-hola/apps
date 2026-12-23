@@ -1,0 +1,43 @@
+{
+  "SchemaVersion": 2,
+  "Results": [
+    {
+      "Target": "alpine",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-0001",
+          "Severity": "CRITICAL",
+          "Status": "fixed",
+          "PkgName": "libfoo",
+          "Title": "advisory text that must not reach the summary"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-0002",
+          "Severity": "HIGH",
+          "Status": "affected",
+          "PkgName": "libbar",
+          "Title": "advisory text that must not reach the summary"
+        }
+      ]
+    },
+    {
+      "Target": "app/go.mod",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-0001",
+          "Severity": "CRITICAL",
+          "Status": "fixed",
+          "PkgName": "other",
+          "Title": "advisory text that must not reach the summary"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-0003",
+          "Severity": "MEDIUM",
+          "Status": "fixed",
+          "PkgName": "x",
+          "Title": "advisory text that must not reach the summary"
+        }
+      ]
+    }
+  ]
+}

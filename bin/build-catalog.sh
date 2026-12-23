@@ -116,7 +116,29 @@ set -euo pipefail
 # else from the latest run. No record → no key (CI's
 # bin/validate-qualification.mjs fails first; the generator stays tolerant).
 #
+# --- Unpublished versions --------------------------------------------------
+#
+# A package.json version is listed only once `ghcr.io/<org>/<name>:<version>`
+# exists in the registry. The catalog is generated on main after the publish
+# matrix, but a publish leg can fail before its push (the vulnerability gate, a
+# registry error), and a later merge of another app
+# regenerates every entry from package.json; listing such a version would send
+# every install to a tag that does not exist. So when discovery is on (auto with
+# ORAS, or require) and the repo version is not a registry tag, the app keeps
+# its entry from the previous catalog.json VERBATIM, or is omitted when it has
+# none (a new app whose first publish failed). The registry tag is the one test
+# of "published", in this run and every later one: it is what the push writes,
+# and the identical-content republish finds it already there. A failure AFTER
+# the push (signature, provenance, SBOM/scan attestations) leaves the tag, and
+# `:latest` for a release, on the new bundle, so the entry follows the registry;
+# hosts refuse that bundle until a re-run signs and attests the same digest
+# (docs/publishing-trust.md, "When a publish fails"). Every held app is reported
+# on stderr and, when CATALOG_HELD_OUT names a file, written there one line
+# each (the file is always written, empty when nothing is held), so CI can
+# fail the job after committing. In skip mode nothing is checked.
+#
 # Env:
+#   CATALOG_HELD_OUT        file listing the apps held back (see above)
 #   CATALOG_EVIDENCE_BASE   where `evidenceUrl` points (default:
 #                           https://github.com/try-hola/apps/blob/main/qualification)
 #   CATALOG_PRERELEASES=auto|require|skip   (default: auto)
@@ -259,9 +281,12 @@ emitted_names='[]'
 # The previous index, for carry-forward (see "Platform floors" above). Read
 # before anything is written; absent or unreadable means "no history".
 PREVIOUS='{"apps":[]}'
+PREVIOUS_APPS='[]'
 if [ -f "$OUTPUT" ] && jq -e '.apps | type == "array"' "$OUTPUT" > /dev/null 2>&1; then
   PREVIOUS="$(jq -c '{ apps: [ .apps[] | { id, versions: (.versions // []), gatedVersions: (.gatedVersions // []) } ] }' "$OUTPUT")"
+  PREVIOUS_APPS="$(jq -c '.apps' "$OUTPUT")"
 fi
+held=()
 
 apps=()
 for pkg_dir in src/*/; do
@@ -324,6 +349,18 @@ for pkg_dir in src/*/; do
     || die "retired-versions.json: $name '$version' is the version in src/$name_dir/package.json — move package.json off it instead of retiring it"
   tags_json="$(jq -c --argjson retired "$retired_versions" '[.[] | select(. as $t | $retired | index($t) == null)]' <<< "$tags_json")"
   emitted_names="$(jq -c --arg n "$name" '. + [$n]' <<< "$emitted_names")"
+
+  # Never list a version the registry does not hold (see "Unpublished versions").
+  if [ "$DISCOVER" = true ] && jq -e --arg v "$version" 'index($v) == null' <<< "$tags_json" > /dev/null; then
+    previous_entry="$(jq -c --arg id "$name" '[.[] | select(.id == $id)][0] // null' <<< "$PREVIOUS_APPS")"
+    if [ "$previous_entry" != null ]; then
+      apps+=("$previous_entry")
+      held+=("$name $version is not published at $oci_repo:$version; kept the previous catalog entry")
+    else
+      held+=("$name $version is not published at $oci_repo:$version; omitted (no previous catalog entry)")
+    fi
+    continue
+  fi
 
   # Resolve versions[]: the repo's stable, plus every registry pre-release newer
   # than it, newest first, each tagged with its channel. $1 maps a registry
@@ -533,5 +570,11 @@ if [ "${#apps[@]}" -eq 0 ]; then
 else
   printf '%s\n' "${apps[@]}" | jq -s '{ apps: . }' > "$OUTPUT"
 fi
+
+if [ -n "${CATALOG_HELD_OUT:-}" ]; then
+  : > "$CATALOG_HELD_OUT"
+  if [ "${#held[@]}" -gt 0 ]; then printf '%s\n' "${held[@]}" > "$CATALOG_HELD_OUT"; fi
+fi
+for line in ${held[@]+"${held[@]}"}; do echo "held: $line" >&2; done
 
 echo "Wrote $OUTPUT (${#apps[@]} app(s))"

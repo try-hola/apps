@@ -2,8 +2,8 @@
   "name": "hola-catalog-tooling",
   "private": true,
   "scripts": {
-    "format": "prettier --plugin prettier-plugin-sh --write \"bin/*.{mjs,sh}\"",
-    "format:check": "prettier --plugin prettier-plugin-sh --check \"bin/*.{mjs,sh}\""
+    "format": "prettier --plugin prettier-plugin-sh --write \"bin/*.{mjs,sh}\" \"bin/lib/*.{mjs,sh}\"",
+    "format:check": "prettier --plugin prettier-plugin-sh --check \"bin/*.{mjs,sh}\" \"bin/lib/*.{mjs,sh}\""
   },
   "devDependencies": {
     "prettier": "3.10.3",

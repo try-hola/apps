@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/try-hola/apps/main/schemas/supply-chain.schema.json",
+  "title": "Hola catalog supply-chain declarations",
+  "description": "Optional src/<app>/supply-chain.json: the keyless signing identity an image publisher documents for an image repository, verified by CI for the pinned digest. It is not part of the published bundle. try-hola/hola spec 023.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["upstreamSignatures"],
+  "properties": {
+    "upstreamSignatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository", "issuer"],
+        "oneOf": [{ "required": ["identity"] }, { "required": ["identityRegexp"] }],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "pattern": "^([a-z0-9-]+(\\.[a-z0-9-]+)+|localhost)(:[0-9]+)?(/[a-z0-9]+([._-]+[a-z0-9]+)*)+$"
+          },
+          "identity": { "type": "string", "pattern": "^https://[^\\s]+$" },
+          "identityRegexp": { "type": "string", "pattern": "^\\^.*\\$$" },
+          "issuer": { "type": "string", "pattern": "^https://[^\\s]+$" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Perturbation fixture (try-hola/hola spec 023, FR-009): an end-of-life base image
+# with known fixable CRITICAL findings. CI scans it and requires the gate to FAIL.
+# It is not a catalog bundle and is never published or run.
+services:
+  outdated:
+    image: docker.io/library/alpine:3.10.0@sha256:ca1c944a4f8486a153024d9965aafbe24f5723c1d5c02f4964c045a16d19dc54

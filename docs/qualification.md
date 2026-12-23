@@ -197,6 +197,15 @@ Some companion images may move only with their primary: Immich's Postgres is the
 upstream pins for each `immich-server` release. The record pins the pair, the validator
 checks the compose runs exactly that pair, and the companion stays Renovate-disabled.
 
+## The `security` block
+
+Optional, and written only by the catalog bot on `main`: what the publish workflow scanned
+and attested for one bundle version and digest (images and platforms, counts by severity,
+fixable CRITICAL and HIGH advisory ids, database snapshot, waivers applied). It does not
+change a level and is not edited by hand. The validator checks that it covers the images the
+compose pins and lists only waivers that exist; a block for an older version is reported as
+stale. See [publishing-trust.md](./publishing-trust.md#sbom-and-scan-attestations).
+
 ## Recording a run
 
 **Registry run** (anywhere with network): records `anonymous-pull`, `image-pins` and
