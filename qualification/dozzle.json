@@ -166,7 +166,7 @@
   "security": {
     "bundleVersion": "0.1.3",
     "bundleDigest": "sha256:548b53e1d43c63821f5a79572b72537d9adf36e8964d791879cc87cf7b5e1b0b",
-    "attestedAt": "2026-12-23T15:34:29Z",
+    "attestedAt": "2026-12-23T15:36:41Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/dozzle:0.1.3",
@@ -181,7 +181,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:33:44Z",
+      "scannedAt": "2026-12-23T15:35:48Z",
       "images": [
         {
           "service": "dozzle",

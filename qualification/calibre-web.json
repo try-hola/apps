@@ -116,7 +116,7 @@
   "security": {
     "bundleVersion": "1.4.1",
     "bundleDigest": "sha256:63f35152c5712b96f10d5f677c358fadc62ffb3f226034f2af63964775bdd4e3",
-    "attestedAt": "2026-12-23T15:31:18Z",
+    "attestedAt": "2026-12-23T15:38:18Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/calibre-web:1.4.1",
@@ -131,7 +131,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:30:22Z",
+      "scannedAt": "2026-12-23T15:37:10Z",
       "images": [
         {
           "service": "calibre-web",

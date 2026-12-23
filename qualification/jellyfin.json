@@ -157,7 +157,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:0b821a35cf9f352a96922440e59283026f5a903ea1ecf020726418450d4e4a73",
-    "attestedAt": "2026-12-23T15:34:38Z",
+    "attestedAt": "2026-12-23T15:36:54Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/jellyfin:0.1.0",
@@ -172,7 +172,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:33:33Z",
+      "scannedAt": "2026-12-23T15:35:43Z",
       "images": [
         {
           "service": "jellyfin",

@@ -159,7 +159,7 @@
   "security": {
     "bundleVersion": "2.2.5",
     "bundleDigest": "sha256:3b6468c0a1e166e56194b30d9883da2f6048eef65bf8a290d90a0cdcd76e76ab",
-    "attestedAt": "2026-12-23T15:32:54Z",
+    "attestedAt": "2026-12-23T15:39:54Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/postiz:2.2.5",
@@ -174,7 +174,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:30:19Z",
+      "scannedAt": "2026-12-23T15:37:22Z",
       "images": [
         {
           "service": "postiz",

@@ -115,7 +115,7 @@
   "security": {
     "bundleVersion": "1.1.6",
     "bundleDigest": "sha256:7fcba63e80425d641256198e99dadf90d1b41537ee60830a498eca23b02cbf4c",
-    "attestedAt": "2026-12-23T15:34:09Z",
+    "attestedAt": "2026-12-23T15:39:50Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/webtop:1.1.6",
@@ -130,7 +130,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:32:00Z",
+      "scannedAt": "2026-12-23T15:38:06Z",
       "images": [
         {
           "service": "webtop",

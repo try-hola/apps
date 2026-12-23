@@ -169,7 +169,7 @@
   "security": {
     "bundleVersion": "3.0.6",
     "bundleDigest": "sha256:79cf63c245fe872567924a536e2d1383d73cf6f0717b445d1b115fbd9e794152",
-    "attestedAt": "2026-12-23T15:35:15Z",
+    "attestedAt": "2026-12-23T15:40:03Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/paperless-ngx:3.0.6",
@@ -184,7 +184,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:33:33Z",
+      "scannedAt": "2026-12-23T15:37:46Z",
       "images": [
         {
           "service": "broker",

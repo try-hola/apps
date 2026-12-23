@@ -163,7 +163,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:dcdb8c4dcda118ca14043f08ff9f5ccf6e944d2a5ed4d0a926ba06dbcdf710c4",
-    "attestedAt": "2026-12-23T15:33:41Z",
+    "attestedAt": "2026-12-23T15:37:15Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/karakeep:0.1.0",
@@ -178,7 +178,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:31:52Z",
+      "scannedAt": "2026-12-23T15:35:36Z",
       "images": [
         {
           "service": "karakeep",

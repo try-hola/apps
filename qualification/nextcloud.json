@@ -157,7 +157,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:ef5b109d6b5240f64d93678db8957e5b954864a0b868aaa4b5fb567d47894a33",
-    "attestedAt": "2026-12-23T15:33:25Z",
+    "attestedAt": "2026-12-23T15:38:49Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/nextcloud:0.1.1",
@@ -172,7 +172,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:31:53Z",
+      "scannedAt": "2026-12-23T15:37:06Z",
       "images": [
         {
           "service": "db",

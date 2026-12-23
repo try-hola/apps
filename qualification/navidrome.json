@@ -142,7 +142,7 @@
   "security": {
     "bundleVersion": "0.2.0",
     "bundleDigest": "sha256:531965676f90f1172a9e5c1af350e19230d64745e9f5a1221b83344bb7264399",
-    "attestedAt": "2026-12-23T15:33:04Z",
+    "attestedAt": "2026-12-23T15:37:55Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/navidrome:0.2.0",
@@ -157,7 +157,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
         "updatedAt": "2026-12-23T13:12:32Z"
       },
-      "scannedAt": "2026-12-23T15:32:18Z",
+      "scannedAt": "2026-12-23T15:37:03Z",
       "images": [
         {
           "service": "navidrome",
