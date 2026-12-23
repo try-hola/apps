@@ -85,9 +85,19 @@ export function loadSnapshot(path = KEV_SNAPSHOT_PATH) {
 export function snapshotFromFeed(bytes, retrievedAt = new Date().toISOString()) {
   const feed = JSON.parse(Buffer.from(bytes).toString('utf8'));
   if (!feed || !Array.isArray(feed.vulnerabilities)) throw new Error('the feed has no vulnerabilities list');
-  const cveIDs = [
-    ...new Set(feed.vulnerabilities.map((v) => v?.cveID).filter((id) => typeof id === 'string' && CVE_RE.test(id))),
-  ].sort();
+  const ids = feed.vulnerabilities.map((v) => v?.cveID);
+  // Never drop an entry: a dropped id is a known exploited vulnerability the
+  // snapshot silently stops reporting.
+  const bad = ids.filter((id) => typeof id !== 'string' || !CVE_RE.test(id));
+  if (bad.length)
+    throw new Error(
+      `the feed lists ${bad.length} entr${bad.length === 1 ? 'y' : 'ies'} without a valid CVE id: ` +
+        bad
+          .slice(0, 5)
+          .map((id) => JSON.stringify(id ?? null))
+          .join(', '),
+    );
+  const cveIDs = [...new Set(ids)].sort();
   const snapshot = {
     source: KEV_FEED_URL,
     catalogVersion: String(feed.catalogVersion ?? ''),

@@ -17,7 +17,7 @@ import {
   supersessionDataFlag,
   waiverDetailsFlag,
 } from './supply-chain-scan.mjs';
-import { snapshotFromFeed } from './kev-snapshot.mjs';
+import { loadSnapshot, snapshotFromFeed } from './kev-snapshot.mjs';
 
 const BIN = dirname(fileURLToPath(import.meta.url));
 const REPORTS = join(BIN, 'fixtures', 'supply-chain', 'reports');
@@ -245,6 +245,15 @@ test('the publish workflow keeps supersession data off until Hola accepts amendm
   const wf = readFileSync(join(BIN, '..', '.github', 'workflows', 'build-and-publish.yml'), 'utf8');
   assert.match(wf, /SUPERSESSION_DATA: 'off'/);
   assert.match(wf, /--supersession-data "\$SUPERSESSION_DATA" --kev-snapshot security\/kev-snapshot\.json/);
+});
+
+test('supersession data is never on without a valid committed KEV snapshot', () => {
+  // finalize runs after the bundle is pushed and signed, and the snapshot's own
+  // check step is skipped while the file is absent: catch a missing snapshot here.
+  const wf = readFileSync(join(BIN, '..', '.github', 'workflows', 'build-and-publish.yml'), 'utf8');
+  const value = /SUPERSESSION_DATA:\s*['"]?([^'"\s]*)/.exec(wf)?.[1];
+  assert.ok(value, 'the publish workflow sets SUPERSESSION_DATA');
+  if (value !== 'off') assert.doesNotThrow(() => loadSnapshot(join(BIN, '..', 'security', 'kev-snapshot.json')));
 });
 
 test('a failing gate is never finalized', () => {

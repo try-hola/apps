@@ -172,7 +172,10 @@ catalog supports accepts A2 — in a reviewed pull request that also commits a r
 and flips the `bin/scan-summary.test.mjs` assertion that pins it off.
 
 What this does not cover: a finding first listed as exploited after a version was published is
-only known for summaries attested later; Hola compares only the official catalog's own versions.
+only known to a later summary whose own ids, or the previously recorded version's, include it — a
+finding fixed two or more versions back is not checked again, and a re-run that finalizes the
+version already recorded in `qualification/<app>.json` considers that version's ids, not the one
+before it. Hola compares only the official catalog's own versions.
 
 ## Weekly rescan
 

@@ -38,6 +38,14 @@ test('a snapshot from the feed: sorted unique CVE ids, both digests, no descript
   assert.deepEqual(checkSnapshot(s), []);
 });
 
+test('a feed entry without a valid CVE id fails the refresh instead of being dropped', () => {
+  const feed = JSON.parse(readFileSync(FEED, 'utf8'));
+  for (const cveID of ['cve-2026-0002', 'CVE-2026-0002 ', undefined]) {
+    const bytes = Buffer.from(JSON.stringify({ ...feed, vulnerabilities: [...feed.vulnerabilities, { cveID }] }));
+    assert.throws(() => snapshotFromFeed(bytes, RETRIEVED), /without a valid CVE id/, String(cveID));
+  }
+});
+
 const rejected = [
   ['an extra key', (s) => ({ ...s, notes: 'x' }), /unexpected key/],
   ['a missing key', ({ idsSha256: _i, ...s }) => s, /missing key "idsSha256"/],
