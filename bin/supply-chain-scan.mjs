@@ -11,6 +11,7 @@
 //        [--waivers <file>] [--today <date>] [--report-only]
 //   node bin/supply-chain-scan.mjs finalize --out <dir> --bundle-ref <ref> --version <v> --digest <sha256:…>
 //        [--waiver-details on|off]
+//        [--supersession-data on|off --kev-snapshot <file> [--previous-record <qualification/<app>.json>]]
 //   node bin/supply-chain-scan.mjs check-declarations      # every src/*/supply-chain.json
 //
 // <cache-dir> is the one `bin/lib/trivy.sh db` filled (it holds snapshot.json).
@@ -21,6 +22,13 @@
 // (security/waivers.json) into the summary (hola contracts/scan-summary.md
 // amendment A1). Default off: a Hola release without A1 refuses a summary that
 // carries them. The switch and when to turn it on: docs/publishing-trust.md.
+//
+// --supersession-data on (try-hola/hola spec 024, amendment A2) also copies each
+// applied waiver's `notAffected` justification and adds the `kev` record: which of
+// the scan's fixable ids, its applied waiver ids and the previously recorded
+// version's ids (--previous-record) the reviewed KEV snapshot (--kev-snapshot)
+// lists. Default off, so the summary is byte-identical to before; with it on, a
+// missing or invalid snapshot fails the job.
 //
 // Env: TRIVY_BIN (default trivy), COSIGN_BIN (default cosign).
 // Exit 0 ok, 1 the gate failed, 2 anything else (the scan did not happen).
@@ -34,6 +42,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { composePathOf, enumerateCompose, withPlatforms } from './lib/bundle-images.mjs';
 import { describeGate, findingsOf, fixableIds, gate, SEVERITIES } from './scan-gate.mjs';
 import { loadWaivers, today as utcToday, WAIVERS_PATH } from './validate-waivers.mjs';
+import { kevRecord, loadSnapshot } from './kev-snapshot.mjs';
 
 const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
@@ -265,12 +274,42 @@ export function scanImages({
  * An applied waiver as the summary carries it: `{ id, repository, expires }`, plus the
  * reviewed `reason` and `issue` only with waiver details on (amendment A1).
  */
-export function summaryWaiver({ id, repository, expires, reason, issue }, waiverDetails = false) {
+export function summaryWaiver(
+  { id, repository, expires, reason, issue, notAffected },
+  waiverDetails = false,
+  supersessionData = false,
+) {
   const w = { id, repository, expires };
-  if (!waiverDetails) return w;
-  if (reason !== undefined) w.reason = reason;
-  if (issue !== undefined) w.issue = issue;
+  if (waiverDetails) {
+    if (reason !== undefined) w.reason = reason;
+    if (issue !== undefined) w.issue = issue;
+  }
+  if (supersessionData && notAffected !== undefined) w.notAffected = notAffected;
   return w;
+}
+
+/** The `--supersession-data` value: `on` or `off` (default), nothing else. */
+export function supersessionDataFlag(value = 'off') {
+  if (value !== 'on' && value !== 'off') throw new Error(`--supersession-data must be "on" or "off", not "${value}"`);
+  return value === 'on';
+}
+
+/**
+ * The ids the KEV record considers (amendment A2): this scan's fixable CRITICAL and
+ * HIGH ids, its applied waiver ids, and the fixable and waived ids of the app's
+ * previously recorded summary (`qualification/<app>.json#security.summary`), so a
+ * finding the new version fixed is still checked.
+ */
+export function kevCandidateIds(result, previousSummary) {
+  const ids = new Set();
+  const add = (summary) => {
+    for (const i of summary?.images ?? [])
+      for (const id of [...(i.fixableIds?.critical ?? []), ...(i.fixableIds?.high ?? [])]) ids.add(id);
+    for (const w of summary?.waivers ?? []) ids.add(w.id);
+  };
+  add(result);
+  add(previousSummary);
+  return [...ids];
 }
 
 /** The `--waiver-details` value: `on` or `off` (default), nothing else. */
@@ -280,12 +319,27 @@ export function waiverDetailsFlag(value = 'off') {
 }
 
 /** scan-summary.v1 and the vuln predicate, once the bundle digest is known. */
-export function finalize(result, bundle, { waiverDetails = false } = {}) {
+export function finalize(
+  result,
+  bundle,
+  { waiverDetails = false, supersessionData = false, kevSnapshot, previousSummary } = {},
+) {
   if (result.gate.result !== 'pass') throw new Error('the gate failed: a failing scan is never attested');
   if (!/^sha256:[0-9a-f]{64}$/.test(bundle.digest)) throw new Error(`bad bundle digest "${bundle.digest}"`);
+  if (supersessionData && !kevSnapshot) throw new Error('--supersession-data on needs --kev-snapshot');
   const { scanner, db, scannedAt, images, gate: verdict } = result;
-  const waivers = result.waivers.map((w) => summaryWaiver(w, waiverDetails));
-  const summary = { schema: SUMMARY_SCHEMA, bundle, scanner, db, scannedAt, images, waivers, gate: verdict };
+  const waivers = result.waivers.map((w) => summaryWaiver(w, waiverDetails, supersessionData));
+  const summary = {
+    schema: SUMMARY_SCHEMA,
+    bundle,
+    scanner,
+    db,
+    scannedAt,
+    images,
+    waivers,
+    ...(supersessionData && { kev: kevRecord(kevSnapshot, kevCandidateIds(result, previousSummary)) }),
+    gate: verdict,
+  };
   const predicate = {
     scanner: {
       uri: SCANNER_URI,
@@ -356,10 +410,18 @@ async function main() {
     const out = resolve(need('out'));
     const result = JSON.parse(readFileSync(join(out, 'scan-result.json'), 'utf8'));
     const waiverDetails = waiverDetailsFlag(flags['waiver-details']);
+    const supersessionData = supersessionDataFlag(flags['supersession-data']);
+    // With the switch on, a missing or invalid snapshot is an error (exit 2): the
+    // summary never claims a KEV reading it could not make.
+    const kevSnapshot = supersessionData ? loadSnapshot(resolve(need('kev-snapshot'))) : undefined;
+    const previousSummary =
+      supersessionData && flags['previous-record'] && existsSync(resolve(flags['previous-record']))
+        ? JSON.parse(readFileSync(resolve(flags['previous-record']), 'utf8')).security?.summary
+        : undefined;
     const { summary, predicate } = finalize(
       result,
       { ref: need('bundle-ref'), version: need('version'), digest: need('digest') },
-      { waiverDetails },
+      { waiverDetails, supersessionData, kevSnapshot, previousSummary },
     );
     writeFileSync(join(out, 'scan-summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
     writeFileSync(join(out, 'vuln.json'), `${JSON.stringify(predicate)}\n`);

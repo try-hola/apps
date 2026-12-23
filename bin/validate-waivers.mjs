@@ -21,7 +21,18 @@ export const MAX_DAYS = 90;
 export const ADVISORY_RE = /^(CVE-\d{4}-\d{4,}|GHSA(-[23456789cfghjmpqrvwx]{4}){3})$/;
 const REPOSITORY_RE = /^([a-z0-9-]+(\.[a-z0-9-]+)+|localhost)(:\d+)?(\/[a-z0-9]+([._-]+[a-z0-9]+)*)+$/;
 const OWNER_RE = /^@[A-Za-z0-9][A-Za-z0-9-]{0,38}(\/[A-Za-z0-9-]+)?$/;
-const KEYS = ['id', 'repository', 'reason', 'owner', 'created', 'expires', 'issue'];
+const KEYS = ['id', 'repository', 'reason', 'owner', 'created', 'expires', 'issue', 'notAffected'];
+// The VEX "not affected" justifications (try-hola/hola spec 024, owner decision 2):
+// a waiver naming one says the finding cannot affect the app, so Hola never warns
+// that a newer version fixes it or that it is known exploited. The fixed vocabulary
+// is the one Hola's coercer accepts in the attested scan summary.
+export const NOT_AFFECTED = [
+  'component_not_present',
+  'vulnerable_code_not_present',
+  'vulnerable_code_not_in_execute_path',
+  'vulnerable_code_cannot_be_controlled_by_adversary',
+  'inline_mitigations_already_exist',
+];
 // The reason and issue are copied into the attested scan summary (hola
 // contracts/scan-summary.md amendment A1), so they follow the rules Hola's
 // coercer enforces there: a summary breaking them is refused at install.
@@ -62,6 +73,8 @@ export function checkWaivers(doc, now = today()) {
       (typeof w.issue !== 'string' || !ISSUE_RE.test(w.issue) || w.issue.length > ISSUE_MAX)
     )
       err(`issue must be a https://github.com/try-hola/ URL of at most ${ISSUE_MAX} characters, without spaces`);
+    if (w?.notAffected !== undefined && !NOT_AFFECTED.includes(w.notAffected))
+      err(`notAffected must be one of: ${NOT_AFFECTED.join(', ')}`);
     const created = day(w?.created);
     const expires = day(w?.expires);
     if (created === undefined) err('created must be a YYYY-MM-DD date');

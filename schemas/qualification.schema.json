@@ -41,7 +41,8 @@
             "db": { "type": "object" },
             "scannedAt": { "type": "string" },
             "images": { "type": "array" },
-            "waivers": { "type": "array" }
+            "waivers": { "type": "array" },
+            "kev": { "type": "object" }
           }
         }
       }

@@ -136,6 +136,47 @@ Hola release the catalog supports accepts A1: in a reviewed pull request, change
 `'on'` together with the `bin/scan-summary.test.mjs` assertion that pins it off. Summaries
 attested while it was off stay valid; they just show no reason.
 
+### Superseded-version data in the scan summary
+
+A Hola server warns before installing an official version whose waived vulnerability a newer
+catalog version fixes, refuses (except for the server's operator) when that finding is known to
+be exploited, and tells an installed deployment when its update fixes one (try-hola/hola
+`specs/024-superseded-vulnerable-versions`). Hola works out "fixed by" itself, from the verified
+summaries of the two versions. It needs two more facts from this repository, carried in the
+summary as amendment A2 (`specs/024-superseded-vulnerable-versions/contracts/scan-summary-a2.md`):
+
+- **`notAffected`** on a waiver (optional): one VEX justification —
+  `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`,
+  `vulnerable_code_cannot_be_controlled_by_adversary` or `inline_mitigations_already_exist` —
+  saying the finding cannot affect this app. Hola then never warns about that waiver. Add it
+  only after review, in the waiver's pull request; `bin/validate-waivers.mjs` rejects any other
+  value.
+- **`kev`**: which advisory ids the reviewed snapshot of CISA's Known Exploited Vulnerabilities
+  catalog lists, among the scan's fixable CRITICAL and HIGH ids, its applied waiver ids and the
+  ids of the app's previously recorded version (`qualification/<app>.json#security`). Ids, the
+  snapshot's catalog version and date, and the feed's digest only.
+
+The snapshot is `security/kev-snapshot.json` (`schemas/kev-snapshot.schema.json`). A maintainer
+refreshes it with `node bin/kev-snapshot.mjs refresh` (or `--feed <saved copy>`), reviews the
+diff and commits it; `node bin/kev-snapshot.mjs check` validates its shape, ordering and the
+digest of its id list. The build never fetches the feed. A snapshot older than 30 days is shown
+by Hola as dated; nothing changes with age.
+
+`finalize --supersession-data on --kev-snapshot security/kev-snapshot.json
+--previous-record qualification/<app>.json` emits both. The switch is **off**
+(`SUPERSESSION_DATA: 'off'` in the same workflow step), and off the summary is byte-identical to
+before. With it on, a missing or invalid snapshot fails the job. A Hola server that predates
+amendment A2 treats a summary carrying either field as malformed and, under the official
+`required` policy, refuses the bundle, so turn it on only once the oldest Hola release the
+catalog supports accepts A2 — in a reviewed pull request that also commits a reviewed snapshot
+and flips the `bin/scan-summary.test.mjs` assertion that pins it off.
+
+What this does not cover: a finding first listed as exploited after a version was published is
+only known to a later summary whose own ids, or the previously recorded version's, include it — a
+finding fixed two or more versions back is not checked again, and a re-run that finalizes the
+version already recorded in `qualification/<app>.json` considers that version's ids, not the one
+before it. Hola compares only the official catalog's own versions.
+
 ## Weekly rescan
 
 `supply-chain-rescan.yml` (Mondays 03:37 UTC, or manually on `main`) pulls every bundle

@@ -12,9 +12,12 @@ import {
   finalize,
   loadDeclarations,
   scanImages,
+  kevCandidateIds,
   summaryTable,
+  supersessionDataFlag,
   waiverDetailsFlag,
 } from './supply-chain-scan.mjs';
+import { loadSnapshot, snapshotFromFeed } from './kev-snapshot.mjs';
 
 const BIN = dirname(fileURLToPath(import.meta.url));
 const REPORTS = join(BIN, 'fixtures', 'supply-chain', 'reports');
@@ -238,6 +241,21 @@ test('the publish workflow keeps waiver details off until Hola accepts them', ()
   assert.match(wf, /--waiver-details "\$WAIVER_DETAILS"/);
 });
 
+test('the publish workflow keeps supersession data off until Hola accepts amendment A2', () => {
+  const wf = readFileSync(join(BIN, '..', '.github', 'workflows', 'build-and-publish.yml'), 'utf8');
+  assert.match(wf, /SUPERSESSION_DATA: 'off'/);
+  assert.match(wf, /--supersession-data "\$SUPERSESSION_DATA" --kev-snapshot security\/kev-snapshot\.json/);
+});
+
+test('supersession data is never on without a valid committed KEV snapshot', () => {
+  // finalize runs after the bundle is pushed and signed, and the snapshot's own
+  // check step is skipped while the file is absent: catch a missing snapshot here.
+  const wf = readFileSync(join(BIN, '..', '.github', 'workflows', 'build-and-publish.yml'), 'utf8');
+  const value = /SUPERSESSION_DATA:\s*['"]?([^'"\s]*)/.exec(wf)?.[1];
+  assert.ok(value, 'the publish workflow sets SUPERSESSION_DATA');
+  if (value !== 'off') assert.doesNotThrow(() => loadSnapshot(join(BIN, '..', 'security', 'kev-snapshot.json')));
+});
+
 test('a failing gate is never finalized', () => {
   const { result, gate } = scan({ waivers: [] });
   assert.equal(gate.result, 'fail');
@@ -303,4 +321,88 @@ test('declarations must name a pinned repository and an anchored identity', () =
   assert.deepEqual(loadDeclarations('demo', images, root), []);
   writeFileSync(join(root, 'src', 'demo', 'supply-chain.json'), '{"upstreamSignatures": [{"repository": "x"}]}');
   assert.throws(() => loadDeclarations('demo', images, root), /supply-chain.json/);
+});
+
+// --- supersession data (hola amendment A2, spec 024) --------------------------
+
+const KEV_FEED = join(BIN, 'fixtures', 'supply-chain', 'kev-feed.json');
+
+test('with supersession data off the summary is byte-identical to before', () => {
+  const { result } = scan({ waivers: [{ ...waivers[0], notAffected: 'component_not_present' }] });
+  const before = JSON.stringify(finalize(result, BUNDLE).summary);
+  assert.equal(JSON.stringify(finalize(result, BUNDLE, { supersessionData: false }).summary), before);
+  assert.doesNotMatch(before, /notAffected|"kev"/);
+  assert.equal(supersessionDataFlag(), false);
+  assert.equal(supersessionDataFlag('on'), true);
+  for (const v of ['true', 'ON', '']) assert.throws(() => supersessionDataFlag(v), /"on" or "off"/);
+});
+
+test('with supersession data on: notAffected copied, KEV record over own, waived and previous ids, and it validates', () => {
+  const { result, out } = scan({ waivers: [{ ...waivers[0], notAffected: 'vulnerable_code_not_in_execute_path' }] });
+  const kevSnapshot = snapshotFromFeed(readFileSync(KEV_FEED), '2026-12-22T10:00:00Z');
+  const previousSummary = { images: [{ fixableIds: { critical: ['CVE-2025-9999'], high: [] } }], waivers: [] };
+  const { summary, predicate } = finalize(result, BUNDLE, { supersessionData: true, kevSnapshot, previousSummary });
+  assert.equal(summary.waivers[0].notAffected, 'vulnerable_code_not_in_execute_path');
+  assert.equal(summary.waivers[0].reason, undefined, 'waiver details stay behind their own switch');
+  assert.deepEqual(summary.kev, {
+    catalogVersion: '2026.12.20',
+    dateReleased: '2026-12-20T17:01:55.6349Z',
+    sha256: kevSnapshot.sha256,
+    exploited: ['CVE-2025-9999', 'CVE-2026-0001', 'CVE-2026-0010'],
+  });
+  assert.deepEqual(Object.keys(summary).slice(-2), ['kev', 'gate']);
+  assert.deepEqual(predicate.scanner.result, summary);
+  const check = validates(out, summary);
+  assert.ok(check.ok, check.output);
+  assert.deepEqual(kevCandidateIds(result, undefined).sort(), ['CVE-2026-0001', 'CVE-2026-0010', 'CVE-2026-0011']);
+  assert.throws(() => finalize(result, BUNDLE, { supersessionData: true }), /needs --kev-snapshot/);
+});
+
+test('the schema rejects a malformed KEV record or justification', () => {
+  const { result, out } = scan();
+  const base = finalize(result, BUNDLE).summary;
+  const kev = { catalogVersion: '2026.12.20', dateReleased: '2026-12-20', sha256: 'a'.repeat(64), exploited: [] };
+  assert.ok(validates(out, { ...base, kev }).ok);
+  for (const [what, doc] of [
+    ['an unknown justification', { ...base, waivers: [{ ...APPLIED, notAffected: 'not_relevant' }] }],
+    ['a bad digest', { ...base, kev: { ...kev, sha256: 'x' } }],
+    ['an extra KEV key', { ...base, kev: { ...kev, note: 'x' } }],
+    ['duplicate ids', { ...base, kev: { ...kev, exploited: ['CVE-1', 'CVE-1'] } }],
+  ])
+    assert.ok(!validates(out, doc).ok, what);
+});
+
+test('finalize --supersession-data on fails without a valid snapshot (exit 2) and reads the previous record', () => {
+  const { out } = scan();
+  const run = (...extra) =>
+    spawnSync(
+      'node',
+      [
+        join(BIN, 'supply-chain-scan.mjs'),
+        'finalize',
+        '--out',
+        out,
+        '--bundle-ref',
+        BUNDLE.ref,
+        '--version',
+        '1.0.0',
+      ].concat(['--digest', BUNDLE.digest], extra),
+      { encoding: 'utf8' },
+    );
+  const written = () => JSON.parse(readFileSync(join(out, 'scan-summary.json'), 'utf8'));
+  assert.equal(run('--supersession-data', 'on').status, 2);
+  const missing = run('--supersession-data', 'on', '--kev-snapshot', join(out, 'absent.json'));
+  assert.equal(missing.status, 2);
+  const snap = join(out, 'kev-snapshot.json');
+  writeFileSync(snap, `${JSON.stringify(snapshotFromFeed(readFileSync(KEV_FEED), '2026-12-22T10:00:00Z'))}\n`);
+  const bad = join(out, 'kev-bad.json');
+  writeFileSync(bad, JSON.stringify({ ...JSON.parse(readFileSync(snap, 'utf8')), count: 1 }));
+  assert.equal(run('--supersession-data', 'on', '--kev-snapshot', bad).status, 2);
+  const record = join(out, 'previous.json');
+  writeFileSync(record, JSON.stringify({ security: { summary: { images: [], waivers: [{ id: 'CVE-2025-9999' }] } } }));
+  const ok = run('--supersession-data', 'on', '--kev-snapshot', snap, '--previous-record', record);
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.deepEqual(written().kev.exploited, ['CVE-2025-9999', 'CVE-2026-0001', 'CVE-2026-0010']);
+  assert.equal(run('--supersession-data', 'off').status, 0);
+  assert.equal(written().kev, undefined);
 });

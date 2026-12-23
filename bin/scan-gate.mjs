@@ -75,6 +75,9 @@ export function gate(entries, waivers, now = utcToday()) {
           expires: waiver.expires,
           reason: waiver.reason,
           ...(waiver.issue !== undefined && { issue: waiver.issue }),
+          // try-hola/hola spec 024: carried so finalize can copy it into the summary
+          // behind --supersession-data (it never changes the gate's verdict).
+          ...(waiver.notAffected !== undefined && { notAffected: waiver.notAffected }),
         });
       else
         blocking.set(`${id}\n${e.ref}\n${e.platform}`, {
