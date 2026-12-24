@@ -25,6 +25,7 @@ reviewer before approving it. CI checks the items marked **(CI)**; the rest need
 - [ ] `ingress.service` and `port` are the service and port the app listens on.
 - [ ] `auth` matches what the app really supports; secrets come from `defaultEnv` generators, not literals.
 - [ ] `accepts: ["backup@1"]` if the app keeps data; a `backup` pre-hook for every database service, or a named gap.
+- [ ] `backupExclude`, if any, names only re-creatable data: never a pre-hook's dump directory (or a parent of it), nothing a restore hook reads.
 - [ ] Every `security.elevated` entry and every `provides` grant has a reason an operator can judge.
 - [ ] `upgrade` reflects the hazards in the record's `upgradeAudit`; a one-way migration is a bundle major ([release policy](release-policy.md)).
 

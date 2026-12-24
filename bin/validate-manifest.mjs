@@ -584,6 +584,21 @@ function checkContracts(app, manifest, manifestPath, issues, warnings) {
 }
 
 /**
+ * `backupExclude` (try-hola/hola#705). The schema checks each entry's shape
+ * (the server's own pattern, copied verbatim); what it can't express is that the
+ * list means nothing outside `backup@1`: the broker reads it only from apps that
+ * accept the contract, so without the declaration it is a silent no-op.
+ */
+function checkBackupExclude(app, manifest, issues) {
+  if (manifest?.backupExclude === undefined) return;
+  if (!refList(manifest?.accepts).includes('backup@1')) {
+    issues.push(
+      `${app}/backupExclude: declared but "backup@1" is missing from accepts[] — Hola reads exclusions only from apps that accept the contract, so the list would do nothing`,
+    );
+  }
+}
+
+/**
  * Push targets (#409). The schema already enforces the shape; these are the
  * semantic rules it can't express — unique ids, a path that stays inside the
  * app's data root, and a postHook naming a real compose service.
@@ -898,6 +913,15 @@ const MCP_MIN_HOLA_VERSION = '0.11.0-rc.19';
 // that lets the first bundle use the kind.
 const BASE64_STANDARD_MIN_HOLA_VERSION = null;
 
+// The first Hola release that honours `auth.oidc.roleClaim.shape: "array"`
+// (try-hola/hola#704). An older host ignores `shape` and emits the claim as a
+// plain string, so an app that reads roles from a list claim would get no admin:
+// an ERROR, like the base64-standard floor. `null` means no Hola release honours
+// it yet, and every use is refused. Set it to that release's version in the
+// change that lets the first bundle use it. `shape: "string"` is what every host
+// already emits, so it needs no floor.
+const ROLE_CLAIM_ARRAY_MIN_HOLA_VERSION = null;
+
 /** Semver precedence (prerelease below its release), like compareVersions in hola. */
 function compareHolaVersions(a, b) {
   const parse = (v) => {
@@ -1156,6 +1180,21 @@ function checkGenerateKinds(app, manifest, issues, since = BASE64_STANDARD_MIN_H
   }
 }
 
+function checkRoleClaimShape(app, manifest, issues, since = ROLE_CLAIM_ARRAY_MIN_HOLA_VERSION) {
+  if (manifest?.auth?.oidc?.roleClaim?.shape !== 'array') return;
+  const at = `${app}/auth.oidc.roleClaim.shape`;
+  const floor = manifest.minHolaVersion;
+  if (since === null) {
+    issues.push(
+      `${at}: "array" is honoured by no released Hola yet (try-hola/hola#704) — an older host emits the claim as a string, so the app would see no admin role`,
+    );
+  } else if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor) || compareHolaVersions(floor, since) < 0) {
+    issues.push(
+      `${at}: "array" needs minHolaVersion at least ${since}, the first Hola release that honours it; an older host would emit the claim as a string`,
+    );
+  }
+}
+
 function checkMinHolaVersion(app, manifest, issues, warnings, sinceTable = REQUIRED_FEATURES_SINCE) {
   const floor = manifest?.minHolaVersion;
   if (floor !== undefined && (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor))) {
@@ -1206,9 +1245,11 @@ function validateManifest(manifestPath) {
   checkPush(app, manifest, manifestPath, issues);
   checkProfiles(app, manifest, manifestPath, issues, warnings);
   checkContracts(app, manifest, manifestPath, issues, warnings);
+  checkBackupExclude(app, manifest, issues);
   checkMcp(app, manifest, manifestPath, issues);
   checkUpgradeValueFloor(app, manifest, issues);
   checkGenerateKinds(app, manifest, issues);
+  checkRoleClaimShape(app, manifest, issues);
   checkMinHolaVersion(app, manifest, issues, warnings);
 
   return { issues, warnings };
@@ -1267,6 +1308,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
 export {
   backupParticipations,
   checkGenerateKinds,
+  checkRoleClaimShape,
   composeServiceImages,
   composeServiceProfiles,
   databaseServices,
