@@ -31,6 +31,68 @@ services:
       NEXT_PUBLIC_UPLOAD_DIRECTORY: "/uploads"
       NX_ADD_PLUGINS: "false"
       API_LIMIT: "30"
+    # Start-up wait and backend watchdog (try-hola/apps#134). `depends_on` below is
+    # read only by `docker compose up`; when the Docker daemon starts (host boot, a
+    # daemon restart) it starts every container at once, in any order, from its
+    # restart policy alone. Postiz then raced its datastores: the backend threw on an
+    # unresolvable postiz-redis during NestJS init, pm2 gave up on it, and nginx and
+    # the frontend kept the container "running" while every /api call 502'd until
+    # someone restarted it by hand. So this wrapper:
+    #   1. waits until postiz-postgres, postiz-redis and temporal accept TCP
+    #      connections before it starts the image's own command (unchanged:
+    #      `docker-entrypoint.sh sh -c "nginx && pnpm run pm2"`);
+    #   2. probes the backend through nginx, as the healthcheck does, every 30s, and
+    #      exits — stopping the whole container — once the backend has been
+    #      answering and then fails 6 probes in a row (3 minutes), or never answers
+    #      within 20 minutes of starting (the first boot's Prisma push and Temporal
+    #      connect are slow on small hosts). The restart policy (Hola's default
+    #      `unless-stopped`) then starts the container again, back at step 1.
+    # The image's command also exits the container itself if it fails, as before.
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -u
+        trap 'exit 143' TERM INT
+        tcp_up() {
+          node -e 'const s=require("net").connect(+process.argv[2],process.argv[1]);s.setTimeout(3000,()=>process.exit(1));s.on("connect",()=>process.exit(0));s.on("error",()=>process.exit(1))' "$$1" "$$2" > /dev/null 2>&1
+        }
+        api_up() {
+          node -e 'const r=require("http").get("http://localhost:5000/api/auth/can-register",res=>process.exit(res.statusCode<500?0:1));r.on("error",()=>process.exit(1));r.setTimeout(8000,()=>{r.destroy();process.exit(1)})' > /dev/null 2>&1
+        }
+        for dep in postiz-postgres:5432 postiz-redis:6379 temporal:7233; do
+          n=0
+          until tcp_up "$${dep%:*}" "$${dep#*:}"; do
+            [ $$((n % 30)) -eq 0 ] && echo "[hola] waiting for $$dep before starting Postiz"
+            n=$$((n + 1))
+            sleep 2
+          done
+        done
+        echo "[hola] postiz-postgres, postiz-redis and temporal are reachable; starting Postiz"
+        docker-entrypoint.sh sh -c "nginx && pnpm run pm2" &
+        app=$$!
+        trap 'kill -TERM "$$app" 2> /dev/null; wait "$$app"; exit 143' TERM INT
+        started=$$(date +%s)
+        served=0
+        fails=0
+        while kill -0 "$$app" 2> /dev/null; do
+          sleep 30 &
+          wait $$!
+          if api_up; then
+            served=1
+            fails=0
+          else
+            fails=$$((fails + 1))
+            if [ "$$served" -eq 1 ] && [ "$$fails" -ge 6 ]; then
+              echo "[hola] the Postiz backend stopped answering on /api; exiting so the restart policy restarts the container" >&2
+              exit 1
+            fi
+            if [ "$$served" -eq 0 ] && [ $$(($$(date +%s) - started)) -ge 1200 ]; then
+              echo "[hola] the Postiz backend did not answer on /api within 20 minutes; exiting so the restart policy restarts the container" >&2
+              exit 1
+            fi
+          fi
+        done
+        wait "$$app"
     volumes:
       - ${HOLA_APP_DATA}/config:/config
       - ${HOLA_APP_DATA}/uploads:/uploads
