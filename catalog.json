@@ -92,10 +92,10 @@
       "tags": [],
       "versions": [
         {
-          "version": "3.0.0",
+          "version": "3.1.0",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/backrest:3.0.0"
+            "oci": "ghcr.io/try-hola/backrest:3.1.0"
           }
         }
       ],
