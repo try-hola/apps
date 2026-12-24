@@ -1,6 +1,6 @@
 {
   "name": "bookstack",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "BookStack — self-hosted wiki and documentation platform (Hola app package)",
   "license": "MIT",
   "oci": {

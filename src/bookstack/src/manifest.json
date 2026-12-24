@@ -1,6 +1,6 @@
 {
   "name": "bookstack",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "title": "BookStack",
   "description": "Self-hosted wiki and documentation platform organised as shelves, books, chapters and pages",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/bookstack.svg",
@@ -16,17 +16,26 @@
   },
   "defaultEnv": [
     {
-      "key": "APP_KEY",
+      "key": "BOOKSTACK_APP_KEY",
       "value": "",
       "isSecret": true,
       "required": true,
-      "pattern": "^([0-9a-f]{32}|base64:[A-Za-z0-9+/]{43}=)$",
+      "pattern": "^[A-Za-z0-9+/]{43}=$",
       "generate": {
-        "kind": "hex",
-        "length": 16
+        "kind": "base64-standard",
+        "length": 32
       },
       "label": "Application key",
-      "description": "Laravel encryption key for sessions and stored secrets. Generated for you (32 hex characters). A `base64:…` key from the image's `appkey` command is also accepted. Keep it: changing it signs everyone out and makes saved MFA secrets unreadable."
+      "description": "Laravel encryption key for sessions and stored secrets: 32 random bytes in standard base64, generated for you and passed to BookStack as `base64:<key>`. Not used while the older Application key setting is set (installs from before bundle 0.2.0). Keep it: changing it signs everyone out and makes saved MFA secrets unreadable."
+    },
+    {
+      "key": "APP_KEY",
+      "value": "",
+      "isSecret": true,
+      "required": false,
+      "pattern": "^([0-9a-f]{32}|base64:[A-Za-z0-9+/]{43}=)?$",
+      "label": "Application key (installs before 0.2.0)",
+      "description": "The encryption key of an install made before bundle 0.2.0, kept through the upgrade (32 hex characters). Empty on a newer install, which uses the generated BookStack application key instead. When set, it wins over that key. Never clear or change it on an install that has it: BookStack would switch keys, sign everyone out and lose its saved MFA secrets. A `base64:…` key from the image's `appkey` command is also accepted."
     },
     {
       "key": "BOOKSTACK_ADMIN_PASSWORD",
@@ -152,5 +161,6 @@
     "auth@1",
     "backup@1",
     "restore@1"
-  ]
+  ],
+  "minHolaVersion": "0.11.0-rc.19"
 }
