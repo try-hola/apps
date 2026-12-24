@@ -453,15 +453,17 @@ jobs:
           PACKAGE: ${{ matrix.package }}
           REGISTRY_PATH: ghcr.io/${{ github.repository_owner }}
           DIGEST: ${{ steps.publish.outputs.digest }}
-          # Copy each applied waiver's reason and issue into the attested summary.
-          # Stays "off" until the oldest Hola release the catalog supports accepts
-          # them (docs/publishing-trust.md, "Waiver details in the scan summary").
-          WAIVER_DETAILS: 'off'
+          # Copy each applied waiver's reason and issue into the attested summary
+          # (amendment A1). On since 2026-12-24: Hola 0.11.0-rc.21, the oldest release
+          # the catalog supports, accepts it (docs/publishing-trust.md, "Waiver
+          # details in the scan summary").
+          WAIVER_DETAILS: 'on'
           # try-hola/hola spec 024 (amendment A2): copy each waiver's notAffected
           # justification and add the KEV record from security/kev-snapshot.json.
-          # Stays "off" until the oldest Hola release the catalog supports accepts
-          # A2 (docs/publishing-trust.md, "Superseded-version data in the scan summary").
-          SUPERSESSION_DATA: 'off'
+          # On since 2026-12-24, for the same reason (docs/publishing-trust.md,
+          # "Superseded-version data in the scan summary"). A missing or invalid
+          # snapshot fails this step.
+          SUPERSESSION_DATA: 'on'
         run: |
           set -euo pipefail
           VERSION=$(jq -r .version "src/$PACKAGE/package.json")
