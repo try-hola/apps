@@ -1,6 +1,6 @@
 {
   "name": "hindsight",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "description": "Hindsight — long-term memory for AI agents, over REST and MCP (Hola app package)",
   "license": "MIT",
   "oci": {

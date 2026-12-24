@@ -53,6 +53,58 @@ if manifest_ok '.auth = {mode: "none"}'; then fail "auth@1 accepted for auth.mod
 if manifest_ok '.auth = {mode: "none"} | .accepts -= ["auth@1"]'; then fail "auth.mode none block without auth@1 accepted"; fi
 manifest_ok '.auth = {mode: "none", fallback: "forward-auth"}' || fail "auth@1 with mode none behind a forward-auth fallback rejected"
 
+# backupExclude (try-hola/hola#705): literal data-root-relative paths, checked against
+# BACKUP_EXCLUDE_PATH_PATTERN copied verbatim from hola; at most 32, each at most 256 characters;
+# meaningful only alongside backup@1 in accepts[]. The base manifest accepts backup@1.
+manifest_ok '. + {backupExclude: ["cache", "models/huggingface", "thumbs/.tmp", "a@b+c-d_e.f"]}' || fail "valid backupExclude rejected"
+manifest_ok '. + {backupExclude: []}' || fail "empty backupExclude rejected"
+manifest_ok '. + {backupExclude: ["...", ".holax", "x/.hola"]}' || fail "dotted names that are not ., .. or .hola rejected"
+manifest_ok ". + {backupExclude: [\"$(printf 'a%.0s' $(seq 256))\"]}" || fail "256-character backupExclude entry rejected"
+manifest_ok '. + {backupExclude: [range(32) | "c\(.)"]}' || fail "32 backupExclude entries rejected"
+for bad in '"/abs"' '"cache/"' '"a//b"' '"."' '".."' '"../up"' '"a/../b"' '"a/./b"' '".hola"' '".HoLa/x"' '"ca*che"' '"c?"' '"[ab]"' '"a\\\\b"' '"a b"' '"tab\there"' '""' '"caché"' '"$HOME"' '5'; do
+  if manifest_ok ". + {backupExclude: [$bad]}"; then fail "backupExclude entry $bad accepted"; fi
+done
+if manifest_ok ". + {backupExclude: [\"$(printf 'a%.0s' $(seq 257))\"]}"; then fail "257-character backupExclude entry accepted"; fi
+if manifest_ok '. + {backupExclude: [range(33) | "c\(.)"]}'; then fail "33 backupExclude entries accepted"; fi
+if manifest_ok '. + {backupExclude: ["cache", "cache"]}'; then fail "duplicate backupExclude entries accepted"; fi
+if manifest_ok '. + {backupExclude: "cache"}'; then fail "non-array backupExclude accepted"; fi
+if manifest_ok '. + {backupExclude: ["cache"]} | .accepts -= ["backup@1"]'; then fail "backupExclude without backup@1 in accepts accepted"; fi
+
+# auth.oidc.roleClaim.shape (try-hola/hola#704): "string" (the default) or "array"; Hola drops the
+# whole roleClaim for any other value, so the schema refuses it. "array" is required-class (an older
+# host emits a string), so like base64-standard it needs a floor, and while no release honours it every
+# use is refused with that reason rather than as a schema error.
+oidc='.auth = {mode: "native-oidc", oidc: {env: {issuer: "OIDC_ISSUER", clientId: "OIDC_CLIENT_ID", clientSecret: "OIDC_CLIENT_SECRET"}, roleClaim: {claim: "roles"}}}'
+manifest_ok "$oidc" || fail "native-oidc roleClaim without shape rejected"
+manifest_ok "$oidc | .auth.oidc.roleClaim.shape = \"string\"" || fail "roleClaim.shape string rejected"
+jq "$oidc | .auth.oidc.roleClaim.shape = \"array\" | .minHolaVersion = \"99.0.0\"" "$base" > "$WORK/app/manifest.json"
+if rc_out="$(node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" 2>&1)"; then
+  fail "roleClaim.shape array accepted before any Hola release honours it"
+fi
+case "$rc_out" in
+  *"schema validation failed"*) fail "schema rejects roleClaim.shape array: $rc_out" ;;
+  *"roleClaim.shape"*"no released Hola"*) ;;
+  *) fail "roleClaim.shape array refused without naming the missing release: $rc_out" ;;
+esac
+rc_check() { # rc_check <floor|""> <since> — exits 0 when checkRoleClaimShape reports nothing
+  jq "$oidc | .auth.oidc.roleClaim.shape = \"array\" | if \$f == \"\" then del(.minHolaVersion) else .minHolaVersion = \$f end" \
+    --arg f "$1" "$base" > "$WORK/rc.json"
+  node --input-type=module -e "
+    import { readFileSync } from 'node:fs';
+    import { checkRoleClaimShape } from '$SCRIPT_DIR/validate-manifest.mjs';
+    const issues = [];
+    checkRoleClaimShape('rc', JSON.parse(readFileSync('$WORK/rc.json', 'utf8')), issues, '$2');
+    process.exitCode = issues.length === 0 ? 0 : 1;
+  "
+}
+rc_check 0.12.0 0.12.0 || fail "roleClaim.shape array at the first honouring release rejected"
+rc_check 0.13.0 0.12.0 || fail "roleClaim.shape array above the first honouring release rejected"
+if rc_check 0.11.0 0.12.0; then fail "roleClaim.shape array below the first honouring release accepted"; fi
+if rc_check "" 0.12.0; then fail "roleClaim.shape array without a floor accepted"; fi
+for bad in '"list"' '"Array"' '""' 'null' '["array"]'; do
+  if manifest_ok "$oidc | .auth.oidc.roleClaim.shape = $bad"; then fail "roleClaim.shape $bad accepted"; fi
+done
+
 # Compose profiles (try-hola/hola#162): the manifest's `profiles` and the
 # services' `profiles:` in compose.yaml must agree. A minimal two-service app.
 mkdir -p "$WORK/prof"

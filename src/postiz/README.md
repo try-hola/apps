@@ -9,15 +9,23 @@ Reachable at `https://postiz.<HOLA_BASE_DOMAIN>` once installed.
 ## Stack
 
 Postiz's scheduling engine runs on **Temporal**, so this package deploys five
-containers:
+long-running containers plus two one-shots that set Temporal up and exit:
 
 | Service | Image | Role |
 | --- | --- | --- |
 | `postiz` | `ghcr.io/gitroomhq/postiz-app:v2.26.0` | The app (frontend + API, port 5000) |
-| `postiz-postgres` | `postgres:17-alpine` | Postiz's database |
-| `postiz-redis` | `redis:7.2-alpine` | Cache / queues |
-| `temporal` | `temporalio/auto-setup:1.28.1` | Scheduling workflows |
-| `temporal-postgres` | `postgres:16-alpine` | Temporal persistence + visibility |
+| `postiz-postgres` | `pgautoupgrade/pgautoupgrade:18-alpine` | Postiz's database |
+| `postiz-redis` | `redis:8.10-alpine` | Cache / queues |
+| `temporal` | `temporalio/server:1.30.10` | Scheduling workflows |
+| `temporal-postgres` | `pgautoupgrade/pgautoupgrade:18-alpine` | Temporal persistence + visibility |
+| `temporal-schema` | `temporalio/admin-tools:1.30.10` | One-shot: creates and migrates Temporal's schema |
+| `temporal-namespace-init` | `temporalio/admin-tools:1.30.10` | One-shot: registers the `default` namespace |
+
+Temporal no longer publishes `temporalio/auto-setup` (its last tag is 1.29.7), the
+image that used to create the schema and the namespace inside the server container.
+The two one-shots do the same work with the same tools, on every start; both are
+idempotent. `temporalio/server` and `temporalio/admin-tools` always move together,
+and one minor at a time, which is the only upgrade path Temporal supports.
 
 ### Why no Elasticsearch?
 
@@ -29,15 +37,15 @@ Advanced ES visibility could become an opt-in once Hola supports per-app compose
 profiles ([try-hola/hola#162](https://github.com/try-hola/hola/issues/162)).
 
 One catch comes with that trade: Temporal's Postgres visibility schema allows only
-**3 custom search attributes of type Text**, and Temporal auto-setup otherwise
-pre-registers a set of unused demo ones (two of them — `CustomTextField`,
+**3 custom search attributes of type Text**, and Temporal's old auto-setup image
+pre-registered a set of unused demo ones (two of them — `CustomTextField`,
 `CustomStringField` — are Text). Postiz's backend registers two of its own on boot
 (`organizationId`, `postId`), which on top of the demo Text attrs makes 4 — Temporal
 rejects the extra ones, the backend throws during startup and never binds its port,
-and the whole `/api` surface 502s. We avoid this by setting
-**`SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES=true`** on the `temporal` service, so auto-setup
-never creates the demo attributes and Postiz's two Text attributes fit within the
-limit. (Elasticsearch visibility, which upstream uses, has no such limit — this is
+and the whole `/api` surface 502s. The `temporal-namespace-init` one-shot registers
+only the `default` namespace and **no demo attributes** (what
+`SKIP_ADD_CUSTOM_SEARCH_ATTRIBUTES=true` did on auto-setup), so Postiz's two Text
+attributes fit within the limit. (Elasticsearch visibility, which upstream uses, has no such limit — this is
 the one behavioural difference of running Temporal on Postgres for Postiz.)
 
 ### Resource requirements
@@ -61,8 +69,29 @@ While the backend is down, the app's API (port 3000, proxied at `/api`) returns
 actually answering through `/api`, so Hola keeps the deploy in a non-ready state
 rather than reporting a healthy app whose auth is broken — give it more memory/CPU
 if it won't converge. (A *deterministic* version of this 502, independent of
-resources, was the Temporal search-attribute limit described above; that's fixed by
-the `temporal-search-attributes-init` one-shot.)
+resources, was the Temporal search-attribute limit described above; that's avoided
+by registering no demo search attributes.)
+
+### Recovering after a host reboot
+
+`depends_on` is read only by `docker compose up`. When the Docker daemon starts (a host
+boot, a daemon restart) it starts every container at once, in any order, from its
+restart policy alone, so Postiz can start before its database, Redis or Temporal. Its
+backend then dies during start-up, and before 3.0.1 the container stayed "running" with
+every `/api` call answering 502 until it was restarted by hand
+([#134](https://github.com/try-hola/apps/issues/134)).
+
+The `postiz` service therefore starts through a small wrapper (in `compose.yaml`):
+
+- it waits until `postiz-postgres`, `postiz-redis` and `temporal` accept connections
+  before it starts the image's own command;
+- it then probes the backend through `/api` every 30 seconds, as the healthcheck does,
+  and stops the container when the backend has been answering and then fails for three
+  minutes, or has not answered 20 minutes after the start. The restart policy (Hola's
+  default `unless-stopped`) starts it again, and it waits for its dependencies first.
+
+If you set Hola's default restart policy to none, a container the wrapper stops stays
+stopped; restart it by hand.
 
 ## Configuration
 
@@ -81,10 +110,12 @@ provider API keys there or via additional environment variables (see the
 
 ## Authentication
 
-Postiz has its own account system, so this package ships with `auth.mode: none`.
-After creating your account, set `DISABLE_REGISTRATION=true`. Putting Postiz
-behind Authentik (forward-auth, or Postiz's built-in generic OAuth /
-`POSTIZ_GENERIC_OAUTH`) is a possible future enhancement.
+This package ships with `auth.mode: native-oidc`: Hola registers Postiz as an
+OIDC client of its identity provider and fills Postiz's generic OAuth settings
+(`POSTIZ_GENERIC_OAUTH=true`, `POSTIZ_OAUTH_URL`, client id and secret, and the
+authorize, token and userinfo URLs), so the login page offers sign-in with
+Authentik. Postiz still keeps its own account system alongside it; after the
+first account exists, set `DISABLE_REGISTRATION=true` if you want sign-up closed.
 
 ## Backup and restore
 
@@ -107,6 +138,27 @@ files are present, `temporal-databases.sql` wins.
 
 ## First run
 
-Temporal runs database migrations on first boot, and Postiz waits for Temporal
-to report healthy, so the **initial start can take a couple of minutes**. Once
-up, open the app and create your account.
+`temporal-schema` creates Temporal's databases on first boot, `temporal-namespace-init`
+registers the `default` namespace, and Postiz waits for both, so the **initial start
+can take a couple of minutes**. Once up, open the app and create your account.
+
+## Upgrading to 3.0
+
+Bundle 3.0 replaces `temporalio/auto-setup:1.29.7` with `temporalio/server:1.30.10`
+and two `temporalio/admin-tools:1.30.10` one-shots. auto-setup is no longer
+published, and its last image carries a known-exploited Brotli flaw
+(CVE-2026-111497) and three other critical findings, none of which are in the 1.30
+images.
+
+Nothing needs doing by hand. On the first start, `temporal-schema` migrates
+Temporal's visibility database from schema 1.9 to 1.13 (the main database stays at
+1.18), then the server starts on the same data: namespaces, search attributes,
+schedules and running workflows carry over, and Postiz reconnects at the same
+address (`temporal:7233`) and namespace (`default`).
+
+The migration only goes forward. Temporal does not support running an older server
+on a newer schema, so the bundle requires a backup before the upgrade
+(`preUpgradeBackup: "required"`), and rolling back to 2.x means restoring that
+pre-upgrade snapshot rather than starting the old image on the migrated data.
+(A 1.29.7 server did start on the migrated databases in testing, but that is not
+something Temporal promises.)

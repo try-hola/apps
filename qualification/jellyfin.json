@@ -153,5 +153,299 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.1.0",
+    "bundleDigest": "sha256:0b821a35cf9f352a96922440e59283026f5a903ea1ecf020726418450d4e4a73",
+    "attestedAt": "2026-12-23T15:34:38Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/jellyfin:0.1.0",
+        "version": "0.1.0",
+        "digest": "sha256:0b821a35cf9f352a96922440e59283026f5a903ea1ecf020726418450d4e4a73"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:33:33Z",
+      "images": [
+        {
+          "service": "jellyfin",
+          "ref": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "platform": "linux/amd64",
+          "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "counts": {
+            "critical": 1,
+            "high": 53,
+            "medium": 116,
+            "low": 111,
+            "unknown": 21
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 21
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-109518",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "jellyfin",
+          "ref": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "platform": "linux/arm64",
+          "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "counts": {
+            "critical": 1,
+            "high": 53,
+            "medium": 116,
+            "low": 111,
+            "unknown": 21
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 21
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-109518",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "jellyfin-init",
+          "ref": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "platform": "linux/amd64",
+          "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "counts": {
+            "critical": 1,
+            "high": 53,
+            "medium": 116,
+            "low": 111,
+            "unknown": 21
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 21
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-109518",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "jellyfin-init",
+          "ref": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "platform": "linux/arm64",
+          "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "counts": {
+            "critical": 1,
+            "high": 53,
+            "medium": 116,
+            "low": 111,
+            "unknown": 21
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 21
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-109518",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "jellyfin-setup",
+          "ref": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "platform": "linux/amd64",
+          "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "counts": {
+            "critical": 1,
+            "high": 53,
+            "medium": 116,
+            "low": 111,
+            "unknown": 21
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 21
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-109518",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "jellyfin-setup",
+          "ref": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "platform": "linux/arm64",
+          "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+          "counts": {
+            "critical": 1,
+            "high": 53,
+            "medium": 116,
+            "low": 111,
+            "unknown": 21
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 21
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-109518",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": []
+    }
+  }
 }

@@ -1,6 +1,6 @@
 {
   "name": "code-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "code-server",
   "description": "VS Code in the browser: a full editor, terminal and extensions on your server, behind Hola sign-in",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/code-server.svg",

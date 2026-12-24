@@ -14,7 +14,7 @@ official `codercom/code-server` image.
 
 | Service | Image | Role |
 | --- | --- | --- |
-| `gate` | `nginxinc/nginx-unprivileged:1.31-alpine` | The ingress service (port 8080). Checks Hola's per-install identity secret, then proxies to the editor (HTTP and WebSockets). |
+| `gate` | `nginxinc/nginx-unprivileged:1.31-alpine-slim` | The ingress service (port 8080). Checks Hola's per-install identity secret, then proxies to the editor (HTTP and WebSockets). |
 | `code-server` | `codercom/code-server:4.150.0` (Debian 13) | The editor, as the `coder` user (uid 1000). Not on Hola's shared network. |
 | `code-server-init` | same image | One-shot: makes the home directory writable by `coder` and creates `~/project`. Exits. |
 

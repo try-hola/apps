@@ -109,5 +109,91 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.1.4",
+    "bundleDigest": "sha256:8852336c13afd3ce084211cfa9e93790f7aee8c0d09bc7393edbf1f49d8f4c46",
+    "attestedAt": "2026-12-23T18:39:25Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/craft-apps:0.1.4",
+        "version": "0.1.4",
+        "digest": "sha256:8852336c13afd3ce084211cfa9e93790f7aee8c0d09bc7393edbf1f49d8f4c46"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T18:38:39Z",
+      "images": [
+        {
+          "service": "craft-apps",
+          "ref": "ghcr.io/try-hola/craft-apps-web:5b7e5739cc0a@sha256:bead88cab3dc8ad666431896339d457893b2980ff9e780fb3c6fb572fe4e3673",
+          "digest": "sha256:bead88cab3dc8ad666431896339d457893b2980ff9e780fb3c6fb572fe4e3673",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/try-hola/craft-apps-web:5b7e5739cc0a@sha256:bead88cab3dc8ad666431896339d457893b2980ff9e780fb3c6fb572fe4e3673",
+          "counts": {
+            "critical": 0,
+            "high": 7,
+            "medium": 8,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 7
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-107891",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "craft-apps",
+          "ref": "ghcr.io/try-hola/craft-apps-web:5b7e5739cc0a@sha256:bead88cab3dc8ad666431896339d457893b2980ff9e780fb3c6fb572fe4e3673",
+          "digest": "sha256:bead88cab3dc8ad666431896339d457893b2980ff9e780fb3c6fb572fe4e3673",
+          "platform": "linux/arm64",
+          "sbomName": "ghcr.io/try-hola/craft-apps-web:5b7e5739cc0a@sha256:bead88cab3dc8ad666431896339d457893b2980ff9e780fb3c6fb572fe4e3673",
+          "counts": {
+            "critical": 0,
+            "high": 7,
+            "medium": 8,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 7
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-107891",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": []
+    }
+  }
 }

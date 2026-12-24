@@ -67,7 +67,9 @@ path and leaves them alone.
 **To manage the hooks yourself**, set `BACKREST_HOLA_AUTOWIRE=false` in the app's
 configuration. Nothing is added and nothing already there is removed; add both as
 **Command** hooks on the repository (or an individual plan) in the Backrest UI,
-with the command set to the script path and the error behavior in the table above.
+with the command set to the script path and the error behavior in the table above,
+and add the backup flag `--exclude-file=/config/hola/backup-exclude.txt` to each
+plan (see [Paths Hola asks to leave out](#paths-hola-asks-to-leave-out-31)).
 
 `backup-prepare.sh` asks Hola to run every accepting app's `preHook` and waits for
 them to finish before returning, so restic starts reading only once the dumps are
@@ -85,7 +87,36 @@ backup — and nothing else: no ability to read, install or reconfigure anything
 through the API. It is minted when this app is installed and revoked when it's
 removed.
 
-## Restoring: this app can hand a capture back (2.2.0)
+## Paths Hola asks to leave out (3.1)
+
+An app can mark parts of its data as re-creatable — a thumbnail or transcode
+cache, downloaded models — with `backupExclude` in its manifest. When a backup
+starts, Hola's answer to `backup-prepare.sh` lists those paths (absolute, already
+checked to sit inside that app's data root), and from 3.1 this app leaves them out
+of the capture. Before 3.1 they were captured like everything else, which is
+still what happens for any path this app cannot honour.
+
+How it reaches restic: `backup-prepare.sh` writes the list to
+`/config/hola/backup-exclude.txt` at the start of **every** run, and the
+reconciler gives every plan the backup flag
+`--exclude-file=/config/hola/backup-exclude.txt` (you will see it under the plan's
+backup flags in the UI; leave it there). A flag is the only way in, because Backrest
+reads a plan's own exclusions before it runs the start hook, while restic reads an
+exclude file when it starts, which is after. When no app asks for anything, the
+file is empty and restic captures exactly what it did before.
+
+Each path is matched **literally**: the characters restic would read as a pattern
+(`*`, `?`, `[`, `]`, `\`, and `$`, which restic expands in exclude files) are
+escaped, and nothing resolves symlinks. A path that cannot be matched literally —
+not absolute, not in clean form, `/` itself, or with surrounding whitespace or a
+control character — is not excluded, and the hook says so in the run's log. The
+hook also logs how many paths it left out.
+
+**Exclusions only shrink new captures.** A restore restores whatever the capture
+holds: a capture taken before an app declared `backupExclude` (or before 3.1)
+still contains those paths, and restores them.
+
+
 
 Backing up and restoring are different promises, and until 2.2.0 this package
 only made the first one. It now also declares `restore@1`, which lets Hola offer
@@ -147,6 +178,34 @@ for you. On first start after the upgrade it adds both hooks to every existing
 repository; if you already wired them by hand, it recognises them and leaves them
 alone. Your repos, plans, schedules, retention and encryption passwords are
 untouched.
+
+## Upgrading to 3.0
+
+3.0 moves Backrest from v1.14.1 to v1.15.1, the first release whose image no
+longer carries CVE-2026-111497 (Brotli). On its first start, v1.15.1 migrates its
+own config (`config.json` version 6 → 7) and its operation log (oplog spec 6 → 7).
+The migration is **one-way**: v1.14.1 refuses to start on the migrated data
+("oplog spec 7 is greater than the latest known spec 6"). So 3.0 requires a
+pre-upgrade backup, and rolling back to 2.x means restoring that backup, not only
+the old image. Your repositories, plans, hooks and encryption passwords are carried
+over unchanged, and the bolt-ons keep working against the same API.
+
+Backrest also moves from restic 0.19.1 to restic 0.20.0. Existing repositories are
+read and written as they are; nothing in a repository is migrated.
+
+## Upgrading to 3.1
+
+3.1 keeps Backrest v1.15.1 and migrates nothing. On its first start the reconciler
+adds the `--exclude-file` backup flag to every existing plan (a plan that already
+has it is left alone), and the next run honours the paths Hola asks to leave out
+([above](#paths-hola-asks-to-leave-out-31)). Your other backup flags, plan
+exclusions, hooks and schedules are untouched.
+
+**If you roll back to 3.0**, remove that flag from each plan in the Backrest UI.
+3.0 neither removes the flag nor rewrites `/config/hola/backup-exclude.txt`, so
+until you do, every backup keeps leaving out the last list 3.1 wrote, whatever
+Hola asks for later. (Deleting the file instead makes every backup fail: restic
+refuses a missing exclude file.)
 
 ## Notes
 

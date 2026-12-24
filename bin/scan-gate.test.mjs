@@ -41,10 +41,22 @@ test('a fixable CRITICAL without a waiver fails, naming app, image, platform and
     assert.ok(text.includes(part), text);
 });
 
-test('a valid waiver passes and is listed', () => {
+test('a valid waiver passes and is listed, with its reviewed reason and issue', () => {
   const g = gate([entry('critical-fixable')], [waiver()], TODAY);
   assert.equal(g.result, 'pass');
-  assert.deepEqual(g.applied, [{ id: 'CVE-2026-0001', repository: 'ghcr.io/example/app', expires: '2027-01-21' }]);
+  const applied = { id: 'CVE-2026-0001', repository: 'ghcr.io/example/app', expires: '2027-01-21' };
+  assert.deepEqual(g.applied, [{ ...applied, reason: 'Upstream fix pending in the next minor release.' }]);
+  const issue = 'https://github.com/try-hola/apps/issues/1';
+  assert.deepEqual(gate([entry('critical-fixable')], [waiver({ issue })], TODAY).applied, [
+    { ...applied, reason: 'Upstream fix pending in the next minor release.', issue },
+  ]);
+});
+
+test('a not-affected justification rides along on the applied entry and changes nothing else (spec 024)', () => {
+  const g = gate([entry('critical-fixable')], [waiver({ notAffected: 'component_not_present' })], TODAY);
+  assert.equal(g.result, 'pass');
+  assert.equal(g.applied[0].notAffected, 'component_not_present');
+  assert.equal(gate([entry('critical-fixable')], [waiver()], TODAY).applied[0].notAffected, undefined);
 });
 
 test('an expired waiver, another repository or another id does not waive', () => {

@@ -21,7 +21,25 @@ export const MAX_DAYS = 90;
 export const ADVISORY_RE = /^(CVE-\d{4}-\d{4,}|GHSA(-[23456789cfghjmpqrvwx]{4}){3})$/;
 const REPOSITORY_RE = /^([a-z0-9-]+(\.[a-z0-9-]+)+|localhost)(:\d+)?(\/[a-z0-9]+([._-]+[a-z0-9]+)*)+$/;
 const OWNER_RE = /^@[A-Za-z0-9][A-Za-z0-9-]{0,38}(\/[A-Za-z0-9-]+)?$/;
-const KEYS = ['id', 'repository', 'reason', 'owner', 'created', 'expires', 'issue'];
+const KEYS = ['id', 'repository', 'reason', 'owner', 'created', 'expires', 'issue', 'notAffected'];
+// The VEX "not affected" justifications (try-hola/hola spec 024, owner decision 2):
+// a waiver naming one says the finding cannot affect the app, so Hola never warns
+// that a newer version fixes it or that it is known exploited. The fixed vocabulary
+// is the one Hola's coercer accepts in the attested scan summary.
+export const NOT_AFFECTED = [
+  'component_not_present',
+  'vulnerable_code_not_present',
+  'vulnerable_code_not_in_execute_path',
+  'vulnerable_code_cannot_be_controlled_by_adversary',
+  'inline_mitigations_already_exist',
+];
+// The reason and issue are copied into the attested scan summary (hola
+// contracts/scan-summary.md amendment A1), so they follow the rules Hola's
+// coercer enforces there: a summary breaking them is refused at install.
+// eslint-disable-next-line no-control-regex
+export const REASON_RE = /^[^\u0000-\u001f\u007f-\u009f]{20,500}$/u;
+export const ISSUE_RE = /^https:\/\/github\.com\/try-hola\/[!-~]+$/;
+export const ISSUE_MAX = 200;
 
 export const today = () => new Date().toISOString().slice(0, 10);
 
@@ -47,9 +65,16 @@ export function checkWaivers(doc, now = today()) {
     if (!REPOSITORY_RE.test(w?.repository ?? ''))
       err('repository must be one image repository written with its registry host (no tag, digest or wildcard)');
     if (typeof w?.reason !== 'string' || w.reason.trim().length < 20) err('reason must be at least 20 characters');
+    else if (!REASON_RE.test(w.reason))
+      err('reason must be at most 500 characters, on one line, without control characters');
     if (!OWNER_RE.test(w?.owner ?? '')) err('owner must be a GitHub handle (@name)');
-    if (w?.issue !== undefined && !/^https:\/\/github\.com\/try-hola\//.test(w.issue))
-      err('issue must be a https://github.com/try-hola/ URL');
+    if (
+      w?.issue !== undefined &&
+      (typeof w.issue !== 'string' || !ISSUE_RE.test(w.issue) || w.issue.length > ISSUE_MAX)
+    )
+      err(`issue must be a https://github.com/try-hola/ URL of at most ${ISSUE_MAX} characters, without spaces`);
+    if (w?.notAffected !== undefined && !NOT_AFFECTED.includes(w.notAffected))
+      err(`notAffected must be one of: ${NOT_AFFECTED.join(', ')}`);
     const created = day(w?.created);
     const expires = day(w?.expires);
     if (created === undefined) err('created must be a YYYY-MM-DD date');

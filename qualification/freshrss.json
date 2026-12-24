@@ -142,5 +142,123 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.1.0",
+    "bundleDigest": "sha256:96356c74ff99a875abb942987052daef4ce347abc522e451e0c9e57109f2e8b5",
+    "attestedAt": "2026-12-23T15:30:58Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/freshrss:0.1.0",
+        "version": "0.1.0",
+        "digest": "sha256:96356c74ff99a875abb942987052daef4ce347abc522e451e0c9e57109f2e8b5"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:30:20Z",
+      "images": [
+        {
+          "service": "freshrss",
+          "ref": "freshrss/freshrss:1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066",
+          "digest": "sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066",
+          "platform": "linux/amd64",
+          "sbomName": "freshrss/freshrss:1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066",
+          "counts": {
+            "critical": 2,
+            "high": 50,
+            "medium": 120,
+            "low": 118,
+            "unknown": 22
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 18
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-137827"
+            ],
+            "high": [
+              "CVE-2024-8928",
+              "CVE-2026-107494",
+              "CVE-2026-121991",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-128988",
+              "CVE-2026-130807",
+              "CVE-2026-136270",
+              "CVE-2026-138782",
+              "CVE-2026-141404",
+              "CVE-2026-150185",
+              "CVE-2026-150246",
+              "CVE-2026-150630",
+              "CVE-2026-150691",
+              "CVE-2026-150739",
+              "CVE-2026-151070",
+              "CVE-2026-151113",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "freshrss",
+          "ref": "freshrss/freshrss:1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066",
+          "digest": "sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066",
+          "platform": "linux/arm64",
+          "sbomName": "freshrss/freshrss:1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066",
+          "counts": {
+            "critical": 2,
+            "high": 50,
+            "medium": 120,
+            "low": 118,
+            "unknown": 22
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 18
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-137827"
+            ],
+            "high": [
+              "CVE-2024-8928",
+              "CVE-2026-107494",
+              "CVE-2026-121991",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-128988",
+              "CVE-2026-130807",
+              "CVE-2026-136270",
+              "CVE-2026-138782",
+              "CVE-2026-141404",
+              "CVE-2026-150185",
+              "CVE-2026-150246",
+              "CVE-2026-150630",
+              "CVE-2026-150691",
+              "CVE-2026-150739",
+              "CVE-2026-151070",
+              "CVE-2026-151113",
+              "CVE-2026-85091"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": [
+        {
+          "id": "CVE-2026-137827",
+          "repository": "docker.io/freshrss/freshrss",
+          "expires": "2027-01-21"
+        }
+      ]
+    }
+  }
 }

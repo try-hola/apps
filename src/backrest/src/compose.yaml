@@ -1,6 +1,6 @@
 services:
   backrest:
-    image: garethgeorge/backrest:v1.14.1@sha256:b852979754281026230cc69fb11428e6d57c9a97784ab4a444ffc7934c53a215
+    image: garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d
     environment:
       BACKREST_DATA: /data
       BACKREST_CONFIG: /config/config.json
@@ -40,7 +40,7 @@ services:
   # an inline script: no custom build, the same pattern as Homepage's registry
   # renderer.
   backrest-hooks-init:
-    image: garethgeorge/backrest:v1.14.1@sha256:b852979754281026230cc69fb11428e6d57c9a97784ab4a444ffc7934c53a215
+    image: garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d
     # One-shot: write the scripts and exit. `restart: "no"` is REQUIRED — Hola
     # applies an install-wide default restart policy to services that declare
     # none, which would restart this after it exits 0, so it never reaches
@@ -90,6 +90,27 @@ services:
           "$$HOLA_API_URL/api/contracts/backup/prepare"); then
           echo "[hola] could not reach Hola to prepare the backup — cancelling rather than capturing files that may not restore" >&2
           exit 1
+        fi
+
+        # Re-creatable paths Hola asks this run to leave out (`exclude`, #705):
+        # absolute, literal, already proven inside an app's data root by the
+        # server. Written for EVERY run, before anything below can exit, so the
+        # file restic reads through `--exclude-file` (see backrest-hola-autowire)
+        # always holds this run's answer and never an earlier one. No `exclude`
+        # in the answer writes an empty file, and restic then excludes nothing.
+        # Written next to the target and renamed into place, so restic never
+        # reads half a list; failing to write it cancels the run rather than
+        # capture with a stale list.
+        exclude_file=/config/hola/backup-exclude.txt
+        if ! printf '%s' "$$response" | awk -f /config/hola/backup-exclude.awk > "$$exclude_file.$$$$" \
+          || ! mv -f "$$exclude_file.$$$$" "$$exclude_file"; then
+          rm -f "$$exclude_file.$$$$"
+          echo "[hola] could not write this run's backup exclusions to $$exclude_file — cancelling the backup" >&2
+          exit 1
+        fi
+        excluded=$$(grep -c . "$$exclude_file" || true)
+        if [ "$$excluded" -gt 0 ]; then
+          echo "[hola] leaving $$excluded re-creatable path(s) out of this capture, as Hola asked"
         fi
 
         job=$$(printf '%s' "$$response" | sed -n 's/.*"jobId":"\([^"]*\)".*/\1/p')
@@ -461,6 +482,122 @@ services:
         done
         HOLA_EOF
 
+        cat > /config/hola/backup-exclude.awk <<'HOLA_EOF'
+        # Hola capability contract `backup@1` — the prepare answer's `exclude`.
+        #
+        # Reads the broker's prepare answer (JSON) on stdin and prints restic
+        # exclude-file lines, one per path in its top-level `exclude` array, that
+        # match each path LITERALLY. restic reads such a line as a pattern, so:
+        #   - `\`, `*`, `?`, `[` and `]` get a backslash, which filepath.Match
+        #     (what restic matches each path component with) reads as "this
+        #     character, literally";
+        #   - `$$` becomes `$$$$`, because restic expands environment variables in
+        #     exclude-file lines and reads `$$$$` back as one `$$`.
+        # A path is passed through as written: nothing here resolves symlinks,
+        # and restic matches names, not inodes.
+        #
+        # A path this cannot express literally is LEFT OUT with a warning on
+        # stderr, which fails safe — restic then captures it as before: not a
+        # string, not absolute, `/` itself, not already clean (restic would
+        # Clean it into a different path), leading or trailing whitespace (restic
+        # trims it), a control character, or a JSON escape other than \" \\ \/.
+        # Nothing here exits non-zero for a malformed answer either: an answer
+        # without a usable `exclude` means "exclude nothing", exactly as before
+        # Hola sent the field.
+        #
+        # POSIX awk only (this runs under BusyBox in the backrest image).
+        { doc = doc $$0 "\n" }
+
+        function warn(msg) { printf "[hola] %s\n", msg > "/dev/stderr" }
+
+        function skipws() {
+          while (i <= n && index(" \t\r\n", substr(doc, i, 1)) > 0) i++
+        }
+
+        # At doc[i] == "\"": returns the decoded string, sets `bad` when it holds
+        # an escape this does not decode, and leaves i after the closing quote.
+        function readstr(   out, c, e) {
+          out = ""; bad = 0; i++
+          while (i <= n) {
+            c = substr(doc, i, 1)
+            if (c == "\"") { i++; return out }
+            if (c == "\\") {
+              e = substr(doc, i + 1, 1)
+              if (e == "\"" || e == "\\" || e == "/") out = out e
+              else bad = 1
+              i += 2
+              continue
+            }
+            out = out c; i++
+          }
+          bad = 1
+          return out
+        }
+
+        function usable(p) {
+          if (bad) return "it uses a JSON escape this hook does not decode"
+          if (substr(p, 1, 1) != "/") return "it is not absolute"
+          if (p == "/") return "it is the filesystem root"
+          if (p ~ /[\001-\037\177]/) return "it contains a control character"
+          if (p ~ /^[ \t]|[ \t]$$/) return "it starts or ends with whitespace"
+          if (p ~ /\/\/|\/\.\/|\/\.\.\/|\/\.$$|\/\.\.$$|\/$$/) return "it is not a clean path"
+          return ""
+        }
+
+        function literal(p,   out, k, c) {
+          out = ""
+          for (k = 1; k <= length(p); k++) {
+            c = substr(p, k, 1)
+            if (index("\\*?[]", c) > 0) out = out "\\" c
+            else if (c == "$$") out = out "$$$$"
+            else out = out c
+          }
+          return out
+        }
+
+        function excludes(   c, p, why) {
+          if (substr(doc, i, 1) != "[") return
+          i++
+          while (i <= n) {
+            skipws()
+            c = substr(doc, i, 1)
+            if (c == "]") return
+            if (c == ",") { i++; continue }
+            if (c != "\"") {
+              warn("the prepare answer's exclude list holds something other than a path; capturing the rest of it as usual")
+              return
+            }
+            p = readstr()
+            why = usable(p)
+            if (why != "") warn("not excluding a path from the prepare answer: " why)
+            else print literal(p)
+          }
+        }
+
+        END {
+          n = length(doc); i = 1; depth = 0
+          while (i <= n) {
+            c = substr(doc, i, 1)
+            if (c == "\"") {
+              k = readstr()
+              if (depth == 1) {
+                skipws()
+                if (k == "exclude" && substr(doc, i, 1) == ":") { i++; skipws(); excludes(); exit 0 }
+              }
+              continue
+            }
+            if (c == "{" || c == "[") depth++
+            else if (c == "}" || c == "]") depth--
+            i++
+          }
+        }
+        HOLA_EOF
+
+        # restic refuses to start when an `--exclude-file` is missing, and every
+        # plan the reconciler wires names this one. Start each boot from an empty
+        # list: the prepare hook rewrites it at the start of every run.
+        : > /config/hola/backup-exclude.txt
+
         chmod +x /config/hola/backup-prepare.sh /config/hola/backup-finalize.sh /config/hola/restore-poll.sh
         echo "[hola] backup + restore contract scripts installed in /config/hola"
     volumes:
@@ -484,6 +621,20 @@ services:
   # hooks for every plan that backs onto it (internal/hook/hook.go,
   # TasksTriggeredByEvent), so one wiring covers every plan the operator ever
   # adds to that repository.
+  #
+  # It also gives every PLAN one backup flag, `--exclude-file=` the list the
+  # prepare hook writes (#705: the paths Hola asks a capture to leave out). A
+  # flag is the only per-run channel there is: Backrest reads the plan, and so
+  # its `excludes`, BEFORE it runs the SNAPSHOT_START hook
+  # (internal/orchestrator/tasks/taskbackup.go), but restic reads an exclude
+  # file when it starts, which is after the hook. With nothing to exclude the
+  # file is empty and restic excludes nothing, so a host with no exclusions
+  # captures exactly what it did before. The flag sits on plans because
+  # `backup_flags` exists only there; restic rejects a missing exclude file,
+  # which is why backrest-hooks-init creates it before Backrest starts.
+  # (`select(has("plans"))` keeps a config with no plans byte-identical: without
+  # it yq would add an empty `plans` key and this loop would rewrite the config
+  # every pass.)
   #
   # It goes through Backrest's own API rather than editing config.json, and that
   # is not a style preference — ConfigManager caches the parsed config in memory
@@ -524,6 +675,7 @@ services:
         api=http://backrest:9898
         prepare=/config/hola/backup-prepare.sh
         finalize=/config/hola/backup-finalize.sh
+        exclude_flag=--exclude-file=/config/hola/backup-exclude.txt
         interval=30
         warned=
 
@@ -536,7 +688,8 @@ services:
           echo "[hola] BACKREST_HOLA_AUTOWIRE=false — leaving Backrest's hooks to you."
           echo "[hola] Wire /config/hola/backup-prepare.sh on SNAPSHOT_START (ON_ERROR_CANCEL)"
           echo "[hola] and /config/hola/backup-finalize.sh on SNAPSHOT_END (ON_ERROR_IGNORE),"
-          echo "[hola] or every snapshot copies live database files."
+          echo "[hola] or every snapshot copies live database files. Add the backup flag"
+          echo "[hola] $$exclude_flag to each plan to honour the paths Hola asks to leave out."
           # Stay up rather than exit: a one-shot that completes looks identical
           # to one that was never asked to run, and Compose would restart it.
           while :; do sleep 3600; done
@@ -566,7 +719,9 @@ services:
                    \"conditions\": [\"CONDITION_SNAPSHOT_END\"],
                    \"onError\": \"ON_ERROR_IGNORE\",
                    \"actionCommand\": {\"command\": \"$$finalize\"}
-                 }]))
+                 }])) |
+            with(select(has(\"plans\")) | .plans[] | select((.backup_flags // []) | any_c(. == \"$$exclude_flag\") | not);
+                 .backup_flags = ((.backup_flags // []) + [\"$$exclude_flag\"]))
           " 2>/dev/null)
 
           if [ -z "$$next" ]; then

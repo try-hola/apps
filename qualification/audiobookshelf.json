@@ -143,5 +143,258 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.1.0",
+    "bundleDigest": "sha256:8a907565c3f64fc3fe3eb44deb31745dc6011294269ab2ee00f13e1f913fea85",
+    "attestedAt": "2026-12-23T15:31:05Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/audiobookshelf:0.1.0",
+        "version": "0.1.0",
+        "digest": "sha256:8a907565c3f64fc3fe3eb44deb31745dc6011294269ab2ee00f13e1f913fea85"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:30:17Z",
+      "images": [
+        {
+          "service": "audiobookshelf",
+          "ref": "ghcr.io/advplyr/audiobookshelf:2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
+          "digest": "sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/advplyr/audiobookshelf:2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
+          "counts": {
+            "critical": 4,
+            "high": 77,
+            "medium": 59,
+            "low": 13,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 4,
+            "high": 75
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-7783",
+              "CVE-2026-59873",
+              "CVE-2026-69240",
+              "CVE-2026-90711"
+            ],
+            "high": [
+              "CVE-2024-37890",
+              "CVE-2024-45296",
+              "CVE-2024-45590",
+              "CVE-2024-52798",
+              "CVE-2025-12758",
+              "CVE-2025-14874",
+              "CVE-2025-27152",
+              "CVE-2025-48387",
+              "CVE-2025-59343",
+              "CVE-2025-65945",
+              "CVE-2026-102276",
+              "CVE-2026-102278",
+              "CVE-2026-111181",
+              "CVE-2026-12143",
+              "CVE-2026-124747",
+              "CVE-2026-13149",
+              "CVE-2026-137200",
+              "CVE-2026-140009",
+              "CVE-2026-140118",
+              "CVE-2026-140119",
+              "CVE-2026-140229",
+              "CVE-2026-140230",
+              "CVE-2026-140231",
+              "CVE-2026-140234",
+              "CVE-2026-140235",
+              "CVE-2026-140236",
+              "CVE-2026-140238",
+              "CVE-2026-140239",
+              "CVE-2026-140240",
+              "CVE-2026-140241",
+              "CVE-2026-140242",
+              "CVE-2026-140244",
+              "CVE-2026-140245",
+              "CVE-2026-140246",
+              "CVE-2026-140247",
+              "CVE-2026-140248",
+              "CVE-2026-140249",
+              "CVE-2026-140250",
+              "CVE-2026-140251",
+              "CVE-2026-140252",
+              "CVE-2026-14257",
+              "CVE-2026-144306",
+              "CVE-2026-145164",
+              "CVE-2026-145165",
+              "CVE-2026-23745",
+              "CVE-2026-23950",
+              "CVE-2026-24842",
+              "CVE-2026-25639",
+              "CVE-2026-26960",
+              "CVE-2026-29786",
+              "CVE-2026-30951",
+              "CVE-2026-31802",
+              "CVE-2026-33151",
+              "CVE-2026-42033",
+              "CVE-2026-42035",
+              "CVE-2026-42043",
+              "CVE-2026-44486",
+              "CVE-2026-44487",
+              "CVE-2026-44492",
+              "CVE-2026-44495",
+              "CVE-2026-44496",
+              "CVE-2026-4800",
+              "CVE-2026-4867",
+              "CVE-2026-48779",
+              "CVE-2026-59724",
+              "CVE-2026-59725",
+              "CVE-2026-59874",
+              "CVE-2026-69152",
+              "CVE-2026-69185",
+              "CVE-2026-73566",
+              "CVE-2026-82659",
+              "CVE-2026-82662",
+              "CVE-2026-93750",
+              "GHSA-2x7j-588g-ccc2",
+              "GHSA-v53p-9fqp-m79j"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "audiobookshelf",
+          "ref": "ghcr.io/advplyr/audiobookshelf:2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
+          "digest": "sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
+          "platform": "linux/arm64",
+          "sbomName": "ghcr.io/advplyr/audiobookshelf:2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
+          "counts": {
+            "critical": 4,
+            "high": 77,
+            "medium": 59,
+            "low": 13,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 4,
+            "high": 75
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-7783",
+              "CVE-2026-59873",
+              "CVE-2026-69240",
+              "CVE-2026-90711"
+            ],
+            "high": [
+              "CVE-2024-37890",
+              "CVE-2024-45296",
+              "CVE-2024-45590",
+              "CVE-2024-52798",
+              "CVE-2025-12758",
+              "CVE-2025-14874",
+              "CVE-2025-27152",
+              "CVE-2025-48387",
+              "CVE-2025-59343",
+              "CVE-2025-65945",
+              "CVE-2026-102276",
+              "CVE-2026-102278",
+              "CVE-2026-111181",
+              "CVE-2026-12143",
+              "CVE-2026-124747",
+              "CVE-2026-13149",
+              "CVE-2026-137200",
+              "CVE-2026-140009",
+              "CVE-2026-140118",
+              "CVE-2026-140119",
+              "CVE-2026-140229",
+              "CVE-2026-140230",
+              "CVE-2026-140231",
+              "CVE-2026-140234",
+              "CVE-2026-140235",
+              "CVE-2026-140236",
+              "CVE-2026-140238",
+              "CVE-2026-140239",
+              "CVE-2026-140240",
+              "CVE-2026-140241",
+              "CVE-2026-140242",
+              "CVE-2026-140244",
+              "CVE-2026-140245",
+              "CVE-2026-140246",
+              "CVE-2026-140247",
+              "CVE-2026-140248",
+              "CVE-2026-140249",
+              "CVE-2026-140250",
+              "CVE-2026-140251",
+              "CVE-2026-140252",
+              "CVE-2026-14257",
+              "CVE-2026-144306",
+              "CVE-2026-145164",
+              "CVE-2026-145165",
+              "CVE-2026-23745",
+              "CVE-2026-23950",
+              "CVE-2026-24842",
+              "CVE-2026-25639",
+              "CVE-2026-26960",
+              "CVE-2026-29786",
+              "CVE-2026-30951",
+              "CVE-2026-31802",
+              "CVE-2026-33151",
+              "CVE-2026-42033",
+              "CVE-2026-42035",
+              "CVE-2026-42043",
+              "CVE-2026-44486",
+              "CVE-2026-44487",
+              "CVE-2026-44492",
+              "CVE-2026-44495",
+              "CVE-2026-44496",
+              "CVE-2026-4800",
+              "CVE-2026-4867",
+              "CVE-2026-48779",
+              "CVE-2026-59724",
+              "CVE-2026-59725",
+              "CVE-2026-59874",
+              "CVE-2026-69152",
+              "CVE-2026-69185",
+              "CVE-2026-73566",
+              "CVE-2026-82659",
+              "CVE-2026-82662",
+              "CVE-2026-93750",
+              "GHSA-2x7j-588g-ccc2",
+              "GHSA-v53p-9fqp-m79j"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": [
+        {
+          "id": "CVE-2025-7783",
+          "repository": "ghcr.io/advplyr/audiobookshelf",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-59873",
+          "repository": "ghcr.io/advplyr/audiobookshelf",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-69240",
+          "repository": "ghcr.io/advplyr/audiobookshelf",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-90711",
+          "repository": "ghcr.io/advplyr/audiobookshelf",
+          "expires": "2027-01-21"
+        }
+      ]
+    }
+  }
 }

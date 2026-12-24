@@ -122,5 +122,663 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "2.0.6",
+    "bundleDigest": "sha256:fe3bd8ebda7a88167293d6167b421d513dc5001f64b247edbd16ed91278471bd",
+    "attestedAt": "2026-12-23T15:33:32Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/guacamole:2.0.6",
+        "version": "2.0.6",
+        "digest": "sha256:fe3bd8ebda7a88167293d6167b421d513dc5001f64b247edbd16ed91278471bd"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:31:50Z",
+      "images": [
+        {
+          "service": "guacamole",
+          "ref": "guacamole/guacamole:1.6.0@sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "digest": "sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "platform": "linux/amd64",
+          "sbomName": "guacamole/guacamole:1.6.0@sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "counts": {
+            "critical": 18,
+            "high": 36,
+            "medium": 381,
+            "low": 87,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 18,
+            "high": 36
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-14813",
+              "CVE-2026-118028",
+              "CVE-2026-29145",
+              "CVE-2026-41293",
+              "CVE-2026-41409",
+              "CVE-2026-41635",
+              "CVE-2026-42778",
+              "CVE-2026-42779",
+              "CVE-2026-43512",
+              "CVE-2026-43515",
+              "CVE-2026-47065",
+              "CVE-2026-53434",
+              "CVE-2026-55276",
+              "CVE-2026-59083",
+              "CVE-2026-65182",
+              "CVE-2026-65905",
+              "CVE-2026-68525",
+              "CVE-2026-8763"
+            ],
+            "high": [
+              "CVE-2025-48989",
+              "CVE-2025-52520",
+              "CVE-2025-53506",
+              "CVE-2025-55752",
+              "CVE-2025-59250",
+              "CVE-2025-68973",
+              "CVE-2026-102554",
+              "CVE-2026-109518",
+              "CVE-2026-111497",
+              "CVE-2026-12860",
+              "CVE-2026-13505",
+              "CVE-2026-13506",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-24734",
+              "CVE-2026-24880",
+              "CVE-2026-29146",
+              "CVE-2026-34483",
+              "CVE-2026-34487",
+              "CVE-2026-41284",
+              "CVE-2026-42198",
+              "CVE-2026-42498",
+              "CVE-2026-43513",
+              "CVE-2026-45447",
+              "CVE-2026-53404",
+              "CVE-2026-54512",
+              "CVE-2026-54513",
+              "CVE-2026-5598",
+              "CVE-2026-68494",
+              "CVE-2026-68497",
+              "CVE-2026-84782",
+              "CVE-2026-8798",
+              "CVE-2026-89407",
+              "CVE-2026-89425",
+              "CVE-2026-91776",
+              "CVE-2026-91777"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "guacamole",
+          "ref": "guacamole/guacamole:1.6.0@sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "digest": "sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "platform": "linux/arm64",
+          "sbomName": "guacamole/guacamole:1.6.0@sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "counts": {
+            "critical": 18,
+            "high": 36,
+            "medium": 381,
+            "low": 87,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 18,
+            "high": 36
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-14813",
+              "CVE-2026-118028",
+              "CVE-2026-29145",
+              "CVE-2026-41293",
+              "CVE-2026-41409",
+              "CVE-2026-41635",
+              "CVE-2026-42778",
+              "CVE-2026-42779",
+              "CVE-2026-43512",
+              "CVE-2026-43515",
+              "CVE-2026-47065",
+              "CVE-2026-53434",
+              "CVE-2026-55276",
+              "CVE-2026-59083",
+              "CVE-2026-65182",
+              "CVE-2026-65905",
+              "CVE-2026-68525",
+              "CVE-2026-8763"
+            ],
+            "high": [
+              "CVE-2025-48989",
+              "CVE-2025-52520",
+              "CVE-2025-53506",
+              "CVE-2025-55752",
+              "CVE-2025-59250",
+              "CVE-2025-68973",
+              "CVE-2026-102554",
+              "CVE-2026-109518",
+              "CVE-2026-111497",
+              "CVE-2026-12860",
+              "CVE-2026-13505",
+              "CVE-2026-13506",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-24734",
+              "CVE-2026-24880",
+              "CVE-2026-29146",
+              "CVE-2026-34483",
+              "CVE-2026-34487",
+              "CVE-2026-41284",
+              "CVE-2026-42198",
+              "CVE-2026-42498",
+              "CVE-2026-43513",
+              "CVE-2026-45447",
+              "CVE-2026-53404",
+              "CVE-2026-54512",
+              "CVE-2026-54513",
+              "CVE-2026-5598",
+              "CVE-2026-68494",
+              "CVE-2026-68497",
+              "CVE-2026-84782",
+              "CVE-2026-8798",
+              "CVE-2026-89407",
+              "CVE-2026-89425",
+              "CVE-2026-91776",
+              "CVE-2026-91777"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "guacamole-init",
+          "ref": "guacamole/guacamole:1.6.0@sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "digest": "sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "platform": "linux/amd64",
+          "sbomName": "guacamole/guacamole:1.6.0@sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "counts": {
+            "critical": 18,
+            "high": 36,
+            "medium": 381,
+            "low": 87,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 18,
+            "high": 36
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-14813",
+              "CVE-2026-118028",
+              "CVE-2026-29145",
+              "CVE-2026-41293",
+              "CVE-2026-41409",
+              "CVE-2026-41635",
+              "CVE-2026-42778",
+              "CVE-2026-42779",
+              "CVE-2026-43512",
+              "CVE-2026-43515",
+              "CVE-2026-47065",
+              "CVE-2026-53434",
+              "CVE-2026-55276",
+              "CVE-2026-59083",
+              "CVE-2026-65182",
+              "CVE-2026-65905",
+              "CVE-2026-68525",
+              "CVE-2026-8763"
+            ],
+            "high": [
+              "CVE-2025-48989",
+              "CVE-2025-52520",
+              "CVE-2025-53506",
+              "CVE-2025-55752",
+              "CVE-2025-59250",
+              "CVE-2025-68973",
+              "CVE-2026-102554",
+              "CVE-2026-109518",
+              "CVE-2026-111497",
+              "CVE-2026-12860",
+              "CVE-2026-13505",
+              "CVE-2026-13506",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-24734",
+              "CVE-2026-24880",
+              "CVE-2026-29146",
+              "CVE-2026-34483",
+              "CVE-2026-34487",
+              "CVE-2026-41284",
+              "CVE-2026-42198",
+              "CVE-2026-42498",
+              "CVE-2026-43513",
+              "CVE-2026-45447",
+              "CVE-2026-53404",
+              "CVE-2026-54512",
+              "CVE-2026-54513",
+              "CVE-2026-5598",
+              "CVE-2026-68494",
+              "CVE-2026-68497",
+              "CVE-2026-84782",
+              "CVE-2026-8798",
+              "CVE-2026-89407",
+              "CVE-2026-89425",
+              "CVE-2026-91776",
+              "CVE-2026-91777"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "guacamole-init",
+          "ref": "guacamole/guacamole:1.6.0@sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "digest": "sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "platform": "linux/arm64",
+          "sbomName": "guacamole/guacamole:1.6.0@sha256:f344085e618bb05e22b964b0208dbd06d3468275bac70206f93805245e067b40",
+          "counts": {
+            "critical": 18,
+            "high": 36,
+            "medium": 381,
+            "low": 87,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 18,
+            "high": 36
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-14813",
+              "CVE-2026-118028",
+              "CVE-2026-29145",
+              "CVE-2026-41293",
+              "CVE-2026-41409",
+              "CVE-2026-41635",
+              "CVE-2026-42778",
+              "CVE-2026-42779",
+              "CVE-2026-43512",
+              "CVE-2026-43515",
+              "CVE-2026-47065",
+              "CVE-2026-53434",
+              "CVE-2026-55276",
+              "CVE-2026-59083",
+              "CVE-2026-65182",
+              "CVE-2026-65905",
+              "CVE-2026-68525",
+              "CVE-2026-8763"
+            ],
+            "high": [
+              "CVE-2025-48989",
+              "CVE-2025-52520",
+              "CVE-2025-53506",
+              "CVE-2025-55752",
+              "CVE-2025-59250",
+              "CVE-2025-68973",
+              "CVE-2026-102554",
+              "CVE-2026-109518",
+              "CVE-2026-111497",
+              "CVE-2026-12860",
+              "CVE-2026-13505",
+              "CVE-2026-13506",
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-24734",
+              "CVE-2026-24880",
+              "CVE-2026-29146",
+              "CVE-2026-34483",
+              "CVE-2026-34487",
+              "CVE-2026-41284",
+              "CVE-2026-42198",
+              "CVE-2026-42498",
+              "CVE-2026-43513",
+              "CVE-2026-45447",
+              "CVE-2026-53404",
+              "CVE-2026-54512",
+              "CVE-2026-54513",
+              "CVE-2026-5598",
+              "CVE-2026-68494",
+              "CVE-2026-68497",
+              "CVE-2026-84782",
+              "CVE-2026-8798",
+              "CVE-2026-89407",
+              "CVE-2026-89425",
+              "CVE-2026-91776",
+              "CVE-2026-91777"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "guacd",
+          "ref": "guacamole/guacd:1.6.0@sha256:8974eaa9ba32f713daf311e7cc8cd7e4cdfba1edea39eed75524e78ef4b08f4f",
+          "digest": "sha256:8974eaa9ba32f713daf311e7cc8cd7e4cdfba1edea39eed75524e78ef4b08f4f",
+          "platform": "linux/amd64",
+          "sbomName": "guacamole/guacd:1.6.0@sha256:8974eaa9ba32f713daf311e7cc8cd7e4cdfba1edea39eed75524e78ef4b08f4f",
+          "counts": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 0
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": []
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "guacd",
+          "ref": "guacamole/guacd:1.6.0@sha256:8974eaa9ba32f713daf311e7cc8cd7e4cdfba1edea39eed75524e78ef4b08f4f",
+          "digest": "sha256:8974eaa9ba32f713daf311e7cc8cd7e4cdfba1edea39eed75524e78ef4b08f4f",
+          "platform": "linux/arm64",
+          "sbomName": "guacamole/guacd:1.6.0@sha256:8974eaa9ba32f713daf311e7cc8cd7e4cdfba1edea39eed75524e78ef4b08f4f",
+          "counts": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 0
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": []
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "postgres",
+          "ref": "pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a",
+          "digest": "sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a",
+          "platform": "linux/amd64",
+          "sbomName": "pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a",
+          "counts": {
+            "critical": 1,
+            "high": 62,
+            "medium": 55,
+            "low": 13,
+            "unknown": 1
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 62
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-68121"
+            ],
+            "high": [
+              "CVE-2025-61726",
+              "CVE-2025-61729",
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-111943",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-11979",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-125350",
+              "CVE-2026-137717",
+              "CVE-2026-140044",
+              "CVE-2026-144713",
+              "CVE-2026-25679",
+              "CVE-2026-27145",
+              "CVE-2026-32280",
+              "CVE-2026-32281",
+              "CVE-2026-32283",
+              "CVE-2026-33811",
+              "CVE-2026-33814",
+              "CVE-2026-33818",
+              "CVE-2026-38754",
+              "CVE-2026-39820",
+              "CVE-2026-39821",
+              "CVE-2026-39822",
+              "CVE-2026-39836",
+              "CVE-2026-40355",
+              "CVE-2026-40356",
+              "CVE-2026-42499",
+              "CVE-2026-42504",
+              "CVE-2026-56853",
+              "CVE-2026-56858",
+              "CVE-2026-56859",
+              "CVE-2026-56860",
+              "CVE-2026-56862",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-78667",
+              "CVE-2026-78669",
+              "CVE-2026-86138",
+              "CVE-2026-86139",
+              "CVE-2026-86140",
+              "CVE-2026-86142",
+              "CVE-2026-86143",
+              "CVE-2026-86144",
+              "CVE-2026-87636",
+              "CVE-2026-97031",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053",
+              "CVE-2026-9947"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "postgres",
+          "ref": "pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a",
+          "digest": "sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a",
+          "platform": "linux/arm64",
+          "sbomName": "pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a",
+          "counts": {
+            "critical": 1,
+            "high": 62,
+            "medium": 55,
+            "low": 13,
+            "unknown": 1
+          },
+          "fixable": {
+            "critical": 1,
+            "high": 62
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2025-68121"
+            ],
+            "high": [
+              "CVE-2025-61726",
+              "CVE-2025-61729",
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-111943",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-11979",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-125350",
+              "CVE-2026-137717",
+              "CVE-2026-140044",
+              "CVE-2026-144713",
+              "CVE-2026-25679",
+              "CVE-2026-27145",
+              "CVE-2026-32280",
+              "CVE-2026-32281",
+              "CVE-2026-32283",
+              "CVE-2026-33811",
+              "CVE-2026-33814",
+              "CVE-2026-33818",
+              "CVE-2026-38754",
+              "CVE-2026-39820",
+              "CVE-2026-39821",
+              "CVE-2026-39822",
+              "CVE-2026-39836",
+              "CVE-2026-40355",
+              "CVE-2026-40356",
+              "CVE-2026-42499",
+              "CVE-2026-42504",
+              "CVE-2026-56853",
+              "CVE-2026-56858",
+              "CVE-2026-56859",
+              "CVE-2026-56860",
+              "CVE-2026-56862",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-78667",
+              "CVE-2026-78669",
+              "CVE-2026-86138",
+              "CVE-2026-86139",
+              "CVE-2026-86140",
+              "CVE-2026-86142",
+              "CVE-2026-86143",
+              "CVE-2026-86144",
+              "CVE-2026-87636",
+              "CVE-2026-97031",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053",
+              "CVE-2026-9947"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": [
+        {
+          "id": "CVE-2025-14813",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-118028",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-29145",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-41293",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-41409",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-41635",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-42778",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-42779",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-43512",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-43515",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-47065",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-53434",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-55276",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-59083",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-65182",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-65905",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-68525",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-8763",
+          "repository": "docker.io/guacamole/guacamole",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2025-68121",
+          "repository": "docker.io/pgautoupgrade/pgautoupgrade",
+          "expires": "2027-01-21"
+        }
+      ]
+    }
+  }
 }

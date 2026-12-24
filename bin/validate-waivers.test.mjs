@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { checkWaivers, loadWaivers } from './validate-waivers.mjs';
+import { NOT_AFFECTED, checkWaivers, loadWaivers } from './validate-waivers.mjs';
 
 const BIN = dirname(fileURLToPath(import.meta.url));
 const TODAY = '2026-12-22';
@@ -46,7 +46,21 @@ const rejected = [
   ['expiry not after creation', { expires: '2026-12-22' }, /after created/],
   ['an expired entry', { created: '2026-11-01', expires: '2026-12-21' }, /expired on 2026-12-21/],
   ['an issue elsewhere', { issue: 'https://example.com/1' }, /issue must be/],
+  // Copied into the attested summary (scan-summary amendment A1): Hola's bounds.
+  ['a reason over 500 characters', { reason: 'x'.repeat(501) }, /at most 500 characters/],
+  ['a reason over two lines', { reason: 'Upstream fix pending\nin the next minor release.' }, /one line/],
+  ['a reason with a terminal escape', { reason: 'Upstream fix pending \u001b[2J soon.' }, /control characters/],
+  ['an issue with a space', { issue: 'https://github.com/try-hola/apps/issues/1 x' }, /issue must be/],
+  [
+    'an issue over 200 characters',
+    { issue: `https://github.com/try-hola/apps/issues/1#${'x'.repeat(200)}` },
+    /issue must be/,
+  ],
+  ['an issue that is not a string', { issue: 1 }, /issue must be/],
   ['an extra key', { severity: 'CRITICAL' }, /unexpected key "severity"/],
+  // try-hola/hola spec 024: only the fixed VEX vocabulary.
+  ['an unknown not-affected justification', { notAffected: 'not_relevant' }, /notAffected must be one of/],
+  ['a not-affected justification that is not a string', { notAffected: true }, /notAffected must be one of/],
 ];
 for (const [what, changes, message] of rejected) {
   test(`rejects ${what}`, () => {
@@ -54,6 +68,12 @@ for (const [what, changes, message] of rejected) {
     assert.ok(errors.length && errors.some((e) => message.test(e)), errors.join('; '));
   });
 }
+
+test('accepts each VEX not-affected justification (spec 024)', () => {
+  for (const notAffected of NOT_AFFECTED) assert.deepEqual(errorsFor({ notAffected }), [], notAffected);
+  const schema = JSON.parse(readFileSync(join(BIN, '..', 'schemas', 'waivers.schema.json'), 'utf8'));
+  assert.deepEqual(schema.properties.waivers.items.properties.notAffected.enum, NOT_AFFECTED);
+});
 
 test('rejects a duplicate (id, repository) and a global switch', () => {
   assert.match(checkWaivers({ waivers: [good, good] }, TODAY).join(), /duplicate/);

@@ -109,5 +109,129 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.1.3",
+    "bundleDigest": "sha256:c380ad84c7d17f63dd8ad17c43e67e9faafd4aab5d1c43a05f7696fe74a349c0",
+    "attestedAt": "2026-12-23T15:30:59Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/tuxee:0.1.3",
+        "version": "0.1.3",
+        "digest": "sha256:c380ad84c7d17f63dd8ad17c43e67e9faafd4aab5d1c43a05f7696fe74a349c0"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:30:21Z",
+      "images": [
+        {
+          "service": "tuxee",
+          "ref": "agent0ai/tuxee:1.4.0@sha256:3175024d09f8f998f0c1c600512b5341f96c9a9d2f7d849adeccc6ab30e57352",
+          "digest": "sha256:3175024d09f8f998f0c1c600512b5341f96c9a9d2f7d849adeccc6ab30e57352",
+          "platform": "linux/amd64",
+          "sbomName": "agent0ai/tuxee:1.4.0@sha256:3175024d09f8f998f0c1c600512b5341f96c9a9d2f7d849adeccc6ab30e57352",
+          "counts": {
+            "critical": 0,
+            "high": 57,
+            "medium": 131,
+            "low": 117,
+            "unknown": 23
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 26
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-116587",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-143951",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-78661",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "tuxee",
+          "ref": "agent0ai/tuxee:1.4.0@sha256:3175024d09f8f998f0c1c600512b5341f96c9a9d2f7d849adeccc6ab30e57352",
+          "digest": "sha256:3175024d09f8f998f0c1c600512b5341f96c9a9d2f7d849adeccc6ab30e57352",
+          "platform": "linux/arm64",
+          "sbomName": "agent0ai/tuxee:1.4.0@sha256:3175024d09f8f998f0c1c600512b5341f96c9a9d2f7d849adeccc6ab30e57352",
+          "counts": {
+            "critical": 0,
+            "high": 57,
+            "medium": 131,
+            "low": 117,
+            "unknown": 23
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 26
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107364",
+              "CVE-2026-107494",
+              "CVE-2026-112315",
+              "CVE-2026-112316",
+              "CVE-2026-112317",
+              "CVE-2026-112318",
+              "CVE-2026-112319",
+              "CVE-2026-112320",
+              "CVE-2026-112321",
+              "CVE-2026-112322",
+              "CVE-2026-112323",
+              "CVE-2026-116587",
+              "CVE-2026-118380",
+              "CVE-2026-119079",
+              "CVE-2026-124709",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-143951",
+              "CVE-2026-150246",
+              "CVE-2026-71199",
+              "CVE-2026-71200",
+              "CVE-2026-78661",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": []
+    }
+  }
 }

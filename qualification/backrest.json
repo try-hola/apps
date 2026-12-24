@@ -15,7 +15,7 @@
       "H6"
     ],
     "metadata": "partial",
-    "notes": "The upgrade block marks 1.x → 2.x breaking (consumes: apps-data became provides: backup@1, re-consented at promote) and links the README. The oplog database migrates forward (H1). The apps#45 audit item for this app is still open.",
+    "notes": "The upgrade block marks 1.x → 2.x breaking (consumes: apps-data became provides: backup@1, re-consented at promote) and links the README. The oplog database migrates forward (H1). 3.0.0 (Backrest v1.14.1 → v1.15.1) migrates config.json 6 → 7 and the oplog spec 6 → 7 one-way: on a local Docker run, v1.14.1 refused the migrated data (\"oplog spec 7 is greater than the latest known spec 6\"), so 3.0.0 is a bundle major with preUpgradeBackup required. The same run carried repos, plans, repo hooks and passwords across the upgrade and the bolt-ons' calls (GetConfig, SetConfig with modno, ListSnapshots, ListSnapshotFiles, Restore with planId, GetOperations, the SNAPSHOT_START/END hooks) answered as on v1.14.1. The apps#45 audit item for this app is still open.",
     "issues": [
       "https://github.com/try-hola/apps/issues/45",
       "https://github.com/try-hola/hola/issues/284"
@@ -161,5 +161,289 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "3.1.0",
+    "bundleDigest": "sha256:8e53e4bec68fbe41c306523103fd3023889898f0ac75eab2a1d2c9e36405f237",
+    "attestedAt": "2026-12-24T02:58:30Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/backrest:3.1.0",
+        "version": "3.1.0",
+        "digest": "sha256:8e53e4bec68fbe41c306523103fd3023889898f0ac75eab2a1d2c9e36405f237"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5f7826b5bac879c515656d4a11db5396bc2a7c85cc7b7b982cfce0a08af3afaf",
+        "updatedAt": "2026-12-24T01:36:47Z"
+      },
+      "scannedAt": "2026-12-24T02:57:34Z",
+      "images": [
+        {
+          "service": "backrest",
+          "ref": "garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "digest": "sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "platform": "linux/amd64",
+          "sbomName": "garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 10,
+            "low": 7,
+            "unknown": 1
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-124747",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "backrest",
+          "ref": "garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "digest": "sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "platform": "linux/arm64",
+          "sbomName": "garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 10,
+            "low": 7,
+            "unknown": 1
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-124747",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "backrest-hola-autowire",
+          "ref": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "digest": "sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "platform": "linux/amd64",
+          "sbomName": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "counts": {
+            "critical": 0,
+            "high": 11,
+            "medium": 10,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 11
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-111943",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "backrest-hola-autowire",
+          "ref": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "digest": "sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "platform": "linux/arm64",
+          "sbomName": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "counts": {
+            "critical": 0,
+            "high": 11,
+            "medium": 10,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 11
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-111943",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "backrest-hola-restore",
+          "ref": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "digest": "sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "platform": "linux/amd64",
+          "sbomName": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "counts": {
+            "critical": 0,
+            "high": 11,
+            "medium": 10,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 11
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-111943",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "backrest-hola-restore",
+          "ref": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "digest": "sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "platform": "linux/arm64",
+          "sbomName": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "counts": {
+            "critical": 0,
+            "high": 11,
+            "medium": 10,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 11
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-111943",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "backrest-hooks-init",
+          "ref": "garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "digest": "sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "platform": "linux/amd64",
+          "sbomName": "garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 10,
+            "low": 7,
+            "unknown": 1
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-124747",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "backrest-hooks-init",
+          "ref": "garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "digest": "sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "platform": "linux/arm64",
+          "sbomName": "garethgeorge/backrest:v1.15.1@sha256:6336dc6ec7d0daf4a2256235b1191e548d2d4d93bbd038e92fbb912822a37e5d",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 10,
+            "low": 7,
+            "unknown": 1
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-124747",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": []
+    }
+  }
 }

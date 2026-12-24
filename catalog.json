@@ -92,10 +92,10 @@
       "tags": [],
       "versions": [
         {
-          "version": "2.2.4",
+          "version": "3.1.0",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/backrest:2.2.4"
+            "oci": "ghcr.io/try-hola/backrest:3.1.0"
           }
         }
       ],
@@ -205,10 +205,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.0",
+          "version": "0.1.1",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/code-server:0.1.0"
+            "oci": "ghcr.io/try-hola/code-server:0.1.1"
           }
         }
       ],
@@ -256,10 +256,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.3",
+          "version": "0.1.4",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/craft-apps:0.1.3"
+            "oci": "ghcr.io/try-hola/craft-apps:0.1.4"
           }
         }
       ],
@@ -439,6 +439,13 @@
           }
         },
         {
+          "version": "2.0.0-rc.2",
+          "channel": "rc",
+          "refs": {
+            "oci": "ghcr.io/try-hola/hangar:2.0.0-rc.2"
+          }
+        },
+        {
           "version": "2.0.0-rc.1",
           "channel": "rc",
           "refs": {
@@ -517,10 +524,10 @@
       },
       "gatedVersions": [
         {
-          "version": "0.3.0",
+          "version": "0.3.2",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/hindsight:0.3.0"
+            "oci": "ghcr.io/try-hola/hindsight:0.3.2"
           },
           "minHolaVersion": "0.11.0-rc.20"
         }
@@ -1039,10 +1046,10 @@
       "tags": [],
       "versions": [
         {
-          "version": "2.2.5",
+          "version": "3.0.1",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/postiz:2.2.5"
+            "oci": "ghcr.io/try-hola/postiz:3.0.1"
           }
         }
       ],
@@ -1063,33 +1070,6 @@
           }
         ],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/postiz.json"
-      }
-    },
-    {
-      "id": "remo",
-      "name": "Remo",
-      "description": "Browser terminal for your Remo-managed remote development instances",
-      "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/remo.svg",
-      "category": "apps",
-      "tags": [],
-      "versions": [
-        {
-          "version": "0.10.3",
-          "channel": "stable",
-          "refs": {
-            "oci": "ghcr.io/try-hola/remo:0.10.3"
-          }
-        }
-      ],
-      "qualification": {
-        "level": "community",
-        "criteriaVersion": 1,
-        "assessedVersion": "0.10.2",
-        "assessedAt": "2026-12-15",
-        "assessedBy": "registry-api",
-        "platform": null,
-        "limitations": [],
-        "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/remo.json"
       }
     },
     {
@@ -1149,10 +1129,10 @@
       ],
       "versions": [
         {
-          "version": "0.1.0",
+          "version": "0.1.1",
           "channel": "stable",
           "refs": {
-            "oci": "ghcr.io/try-hola/stirling-pdf:0.1.0"
+            "oci": "ghcr.io/try-hola/stirling-pdf:0.1.1"
           }
         }
       ],

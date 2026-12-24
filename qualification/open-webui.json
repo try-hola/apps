@@ -165,5 +165,309 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "0.1.2",
+    "bundleDigest": "sha256:a3769de9bafe633f88f54201bb8b1306fc963b05a60946f000cc05143c1328f9",
+    "attestedAt": "2026-12-23T15:37:07Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/open-webui:0.1.2",
+        "version": "0.1.2",
+        "digest": "sha256:a3769de9bafe633f88f54201bb8b1306fc963b05a60946f000cc05143c1328f9"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:33:59Z",
+      "images": [
+        {
+          "service": "ollama",
+          "ref": "ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06",
+          "digest": "sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06",
+          "platform": "linux/amd64",
+          "sbomName": "ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 51,
+            "low": 3,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "ollama",
+          "ref": "ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06",
+          "digest": "sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06",
+          "platform": "linux/arm64",
+          "sbomName": "ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06",
+          "counts": {
+            "critical": 0,
+            "high": 6,
+            "medium": 51,
+            "low": 3,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 6
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-136270",
+              "CVE-2026-150246",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "open-webui",
+          "ref": "ghcr.io/open-webui/open-webui:v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10",
+          "digest": "sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/open-webui/open-webui:v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10",
+          "counts": {
+            "critical": 10,
+            "high": 168,
+            "medium": 748,
+            "low": 419,
+            "unknown": 476
+          },
+          "fixable": {
+            "critical": 3,
+            "high": 74
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-102268",
+              "CVE-2026-68770",
+              "CVE-2026-96760"
+            ],
+            "high": [
+              "CVE-2026-102266",
+              "CVE-2026-102267",
+              "CVE-2026-102271",
+              "CVE-2026-102272",
+              "CVE-2026-102273",
+              "CVE-2026-104851",
+              "CVE-2026-112940",
+              "CVE-2026-114134",
+              "CVE-2026-114615",
+              "CVE-2026-114616",
+              "CVE-2026-116672",
+              "CVE-2026-119203",
+              "CVE-2026-119204",
+              "CVE-2026-119205",
+              "CVE-2026-119206",
+              "CVE-2026-119207",
+              "CVE-2026-119208",
+              "CVE-2026-119209",
+              "CVE-2026-119283",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-143188",
+              "CVE-2026-143230",
+              "CVE-2026-143240",
+              "CVE-2026-143286",
+              "CVE-2026-143470",
+              "CVE-2026-143471",
+              "CVE-2026-143483",
+              "CVE-2026-143506",
+              "CVE-2026-143579",
+              "CVE-2026-143633",
+              "CVE-2026-143661",
+              "CVE-2026-143763",
+              "CVE-2026-143951",
+              "CVE-2026-145808",
+              "CVE-2026-145924",
+              "CVE-2026-145925",
+              "CVE-2026-145930",
+              "CVE-2026-146001",
+              "CVE-2026-146021",
+              "CVE-2026-146044",
+              "CVE-2026-146046",
+              "CVE-2026-146066",
+              "CVE-2026-146072",
+              "CVE-2026-146074",
+              "CVE-2026-146082",
+              "CVE-2026-146102",
+              "CVE-2026-146141",
+              "CVE-2026-146153",
+              "CVE-2026-146170",
+              "CVE-2026-146174",
+              "CVE-2026-146176",
+              "CVE-2026-146195",
+              "CVE-2026-146199",
+              "CVE-2026-146200",
+              "CVE-2026-146203",
+              "CVE-2026-146206",
+              "CVE-2026-146209",
+              "CVE-2026-146213",
+              "CVE-2026-146227",
+              "CVE-2026-146231",
+              "CVE-2026-146232",
+              "CVE-2026-146233",
+              "CVE-2026-146234",
+              "CVE-2026-146238",
+              "CVE-2026-150246",
+              "CVE-2026-150312",
+              "CVE-2026-24747",
+              "CVE-2026-25087",
+              "CVE-2026-69247",
+              "CVE-2026-69249",
+              "CVE-2026-98364",
+              "CVE-2026-9856",
+              "GHSA-pxh4-856f-4h89"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "open-webui",
+          "ref": "ghcr.io/open-webui/open-webui:v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10",
+          "digest": "sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10",
+          "platform": "linux/arm64",
+          "sbomName": "ghcr.io/open-webui/open-webui:v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10",
+          "counts": {
+            "critical": 10,
+            "high": 168,
+            "medium": 748,
+            "low": 419,
+            "unknown": 476
+          },
+          "fixable": {
+            "critical": 3,
+            "high": 74
+          },
+          "fixableIds": {
+            "critical": [
+              "CVE-2026-102268",
+              "CVE-2026-68770",
+              "CVE-2026-96760"
+            ],
+            "high": [
+              "CVE-2026-102266",
+              "CVE-2026-102267",
+              "CVE-2026-102271",
+              "CVE-2026-102272",
+              "CVE-2026-102273",
+              "CVE-2026-104851",
+              "CVE-2026-112940",
+              "CVE-2026-114134",
+              "CVE-2026-114615",
+              "CVE-2026-114616",
+              "CVE-2026-116672",
+              "CVE-2026-119203",
+              "CVE-2026-119204",
+              "CVE-2026-119205",
+              "CVE-2026-119206",
+              "CVE-2026-119207",
+              "CVE-2026-119208",
+              "CVE-2026-119209",
+              "CVE-2026-119283",
+              "CVE-2026-124851",
+              "CVE-2026-136270",
+              "CVE-2026-143188",
+              "CVE-2026-143230",
+              "CVE-2026-143240",
+              "CVE-2026-143286",
+              "CVE-2026-143470",
+              "CVE-2026-143471",
+              "CVE-2026-143483",
+              "CVE-2026-143506",
+              "CVE-2026-143579",
+              "CVE-2026-143633",
+              "CVE-2026-143661",
+              "CVE-2026-143763",
+              "CVE-2026-143951",
+              "CVE-2026-145808",
+              "CVE-2026-145924",
+              "CVE-2026-145925",
+              "CVE-2026-145930",
+              "CVE-2026-146001",
+              "CVE-2026-146021",
+              "CVE-2026-146044",
+              "CVE-2026-146046",
+              "CVE-2026-146066",
+              "CVE-2026-146072",
+              "CVE-2026-146074",
+              "CVE-2026-146082",
+              "CVE-2026-146102",
+              "CVE-2026-146141",
+              "CVE-2026-146153",
+              "CVE-2026-146170",
+              "CVE-2026-146174",
+              "CVE-2026-146176",
+              "CVE-2026-146195",
+              "CVE-2026-146199",
+              "CVE-2026-146200",
+              "CVE-2026-146203",
+              "CVE-2026-146206",
+              "CVE-2026-146209",
+              "CVE-2026-146213",
+              "CVE-2026-146227",
+              "CVE-2026-146231",
+              "CVE-2026-146232",
+              "CVE-2026-146233",
+              "CVE-2026-146234",
+              "CVE-2026-146238",
+              "CVE-2026-150246",
+              "CVE-2026-150312",
+              "CVE-2026-24747",
+              "CVE-2026-25087",
+              "CVE-2026-69247",
+              "CVE-2026-69249",
+              "CVE-2026-98364",
+              "CVE-2026-9856",
+              "GHSA-pxh4-856f-4h89"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": [
+        {
+          "id": "CVE-2026-102268",
+          "repository": "ghcr.io/open-webui/open-webui",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-68770",
+          "repository": "ghcr.io/open-webui/open-webui",
+          "expires": "2027-01-21"
+        },
+        {
+          "id": "CVE-2026-96760",
+          "repository": "ghcr.io/open-webui/open-webui",
+          "expires": "2027-01-21"
+        }
+      ]
+    }
+  }
 }

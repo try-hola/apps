@@ -119,6 +119,64 @@ The publish workflow records what it attested in
 `qualification/<app>.json#security`, committed by the catalog bot together with
 `catalog.json`.
 
+### Waiver details in the scan summary
+
+The attested scan summary lists each waiver that applied as `{ id, repository, expires }`.
+`bin/supply-chain-scan.mjs finalize --waiver-details on` also copies the waiver's `reason` and
+`issue` from this file, so Hola can show why a finding is waived and link its tracking issue
+(try-hola/hola `specs/023-catalog-supply-chain/contracts/scan-summary.md`, amendment A1). Because
+they are copied, `reason` is at most 500 characters on one line with no control characters, and
+`issue` is at most 200 characters with no spaces.
+
+The switch is **off**: `WAIVER_DETAILS: 'off'` in the "Attest the SBOMs and the scan summary"
+step of `build-and-publish.yml`, and `off` is also the default without the flag. A Hola server
+that predates amendment A1 treats a summary carrying `reason` or `issue` as malformed and, under
+the official `required` policy, refuses to install the bundle. Turn it on only once the oldest
+Hola release the catalog supports accepts A1: in a reviewed pull request, change that line to
+`'on'` together with the `bin/scan-summary.test.mjs` assertion that pins it off. Summaries
+attested while it was off stay valid; they just show no reason.
+
+### Superseded-version data in the scan summary
+
+A Hola server warns before installing an official version whose waived vulnerability a newer
+catalog version fixes, refuses (except for the server's operator) when that finding is known to
+be exploited, and tells an installed deployment when its update fixes one (try-hola/hola
+`specs/024-superseded-vulnerable-versions`). Hola works out "fixed by" itself, from the verified
+summaries of the two versions. It needs two more facts from this repository, carried in the
+summary as amendment A2 (`specs/024-superseded-vulnerable-versions/contracts/scan-summary-a2.md`):
+
+- **`notAffected`** on a waiver (optional): one VEX justification —
+  `component_not_present`, `vulnerable_code_not_present`, `vulnerable_code_not_in_execute_path`,
+  `vulnerable_code_cannot_be_controlled_by_adversary` or `inline_mitigations_already_exist` —
+  saying the finding cannot affect this app. Hola then never warns about that waiver. Add it
+  only after review, in the waiver's pull request; `bin/validate-waivers.mjs` rejects any other
+  value.
+- **`kev`**: which advisory ids the reviewed snapshot of CISA's Known Exploited Vulnerabilities
+  catalog lists, among the scan's fixable CRITICAL and HIGH ids, its applied waiver ids and the
+  ids of the app's previously recorded version (`qualification/<app>.json#security`). Ids, the
+  snapshot's catalog version and date, and the feed's digest only.
+
+The snapshot is `security/kev-snapshot.json` (`schemas/kev-snapshot.schema.json`). A maintainer
+refreshes it with `node bin/kev-snapshot.mjs refresh` (or `--feed <saved copy>`), reviews the
+diff and commits it; `node bin/kev-snapshot.mjs check` validates its shape, ordering and the
+digest of its id list. The build never fetches the feed. A snapshot older than 30 days is shown
+by Hola as dated; nothing changes with age.
+
+`finalize --supersession-data on --kev-snapshot security/kev-snapshot.json
+--previous-record qualification/<app>.json` emits both. The switch is **off**
+(`SUPERSESSION_DATA: 'off'` in the same workflow step), and off the summary is byte-identical to
+before. With it on, a missing or invalid snapshot fails the job. A Hola server that predates
+amendment A2 treats a summary carrying either field as malformed and, under the official
+`required` policy, refuses the bundle, so turn it on only once the oldest Hola release the
+catalog supports accepts A2 — in a reviewed pull request that also commits a reviewed snapshot
+and flips the `bin/scan-summary.test.mjs` assertion that pins it off.
+
+What this does not cover: a finding first listed as exploited after a version was published is
+only known to a later summary whose own ids, or the previously recorded version's, include it — a
+finding fixed two or more versions back is not checked again, and a re-run that finalizes the
+version already recorded in `qualification/<app>.json` considers that version's ids, not the one
+before it. Hola compares only the official catalog's own versions.
+
 ## Weekly rescan
 
 `supply-chain-rescan.yml` (Mondays 03:37 UTC, or manually on `main`) pulls every bundle
@@ -186,6 +244,52 @@ unpublished version nor clears the failure; that run's `build-catalog` job fails
 the version is published. A version that will never be published is retired by moving
 `package.json` back to the published version.
 
+## Concurrent merges to main
+
+Every push to `main` starts its own run, so merges landing seconds apart run side by side.
+A run whose merge publishes nothing reaches `build-catalog` within a minute, while an
+earlier run's publish legs may still be pushing; looking the version up then finds no tag,
+holds the app back and fails the job for a version that was seconds from being published
+(2026-12-23: runs 765 and 766, while run 764 published backrest, code-server and
+hindsight). So `build-catalog` first runs `bin/await-main-runs.mjs`, which waits until,
+for every other push or manual run of this workflow on `main`:
+
+- an **earlier** run (lower run number) has completed, so catalog regenerations run one at
+  a time and in order; and
+- a **later** run has finished publishing (`detect-changes` and every `build-and-publish`
+  leg complete, its `build-catalog` job created). Never its catalog job, which waits for
+  this one, so the waits cannot form a cycle;
+- and the newest commit on `main` that changes a bundle (`src/<app>/package.json`,
+  `src/<app>/src/**`) is covered by a listed push run, so a merge whose run GitHub has not
+  created yet is waited for too.
+
+The catalog is then generated from the commit `main` was at when that held. Anything merged
+after it has a later run, which regenerates after this one. The wait is bounded at 60
+minutes; past that the job fails naming the runs it waited for, and the catalog is left to
+the next run. Use **Re-run failed jobs** on that run once they finish, so the scan summaries
+it attested are recorded.
+
+The wait changes **when** the registry is read, never **what** counts as published: once it
+returns, a version with no `:<version>` tag is held back and fails the job exactly as in
+[When a publish fails](#when-a-publish-fails).
+
+Why not a `concurrency` group: GitHub keeps at most one job or run waiting per group and
+cancels the older waiting one when another arrives.
+
+- On the **workflow** (or the publish jobs) that would lose publishes: `detect-changes`
+  diffs each push's own `before..after` range, so a cancelled run's packages are in no
+  other run's matrix.
+- On the **`build-catalog` job** it loses no catalog state (the newer run regenerates from a
+  newer `main`, and the bot commit is `[skip ci]`), but it loses the cancelled run's scan
+  summaries: they are artifacts of that run, and only its own catalog job writes them to
+  `qualification/<app>.json#security`. The previous group did exactly this whenever a
+  third catalog job arrived while one was waiting.
+
+Waiting cancels nothing. The commit step's loop (fetch `main`, re-apply the generated files
+on top, push, retry) is still there for a package merge landing between generation and
+push; catalog commits no longer race each other, because no other run's catalog job starts
+until this run completes.
+
 ## Who can publish
 
 - Fork pull requests **never** publish (excluded by repository and by the fork flag), so
@@ -228,7 +332,8 @@ published:
 
 ## Catalog regeneration and review
 
-`catalog.json` is still regenerated automatically on every merge to `main` and committed by
+`catalog.json` is still regenerated automatically on every merge to `main` (one run at a
+time, see [Concurrent merges to main](#concurrent-merges-to-main)) and committed by
 `github-actions[bot]`, after `bin/validate-catalog.mjs` re-checks it. The same commit writes
 the `security` block of `qualification/<app>.json` for bundles the run attested, after
 `bin/validate-qualification.mjs` re-checks the records. Everything else

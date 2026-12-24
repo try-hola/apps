@@ -156,5 +156,217 @@
         }
       }
     }
-  ]
+  ],
+  "security": {
+    "bundleVersion": "1.4.4",
+    "bundleDigest": "sha256:49d50efa3db07e23f5c5e560c67a79af9563d367239207826804b92f9ce4c4ce",
+    "attestedAt": "2026-12-23T15:34:25Z",
+    "summary": {
+      "bundle": {
+        "ref": "ghcr.io/try-hola/homepage:1.4.4",
+        "version": "1.4.4",
+        "digest": "sha256:49d50efa3db07e23f5c5e560c67a79af9563d367239207826804b92f9ce4c4ce"
+      },
+      "scanner": {
+        "name": "trivy",
+        "version": "0.70.0"
+      },
+      "db": {
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
+        "updatedAt": "2026-12-23T13:12:32Z"
+      },
+      "scannedAt": "2026-12-23T15:33:32Z",
+      "images": [
+        {
+          "service": "homepage",
+          "ref": "ghcr.io/gethomepage/homepage:v2.8.0@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18",
+          "digest": "sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18",
+          "platform": "linux/amd64",
+          "sbomName": "ghcr.io/gethomepage/homepage:v2.8.0@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18",
+          "counts": {
+            "critical": 0,
+            "high": 36,
+            "medium": 34,
+            "low": 9,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 35
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-102276",
+              "CVE-2026-102278",
+              "CVE-2026-107494",
+              "CVE-2026-109383",
+              "CVE-2026-109869",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140009",
+              "CVE-2026-140044",
+              "CVE-2026-140118",
+              "CVE-2026-140119",
+              "CVE-2026-140229",
+              "CVE-2026-140230",
+              "CVE-2026-140231",
+              "CVE-2026-140234",
+              "CVE-2026-140235",
+              "CVE-2026-140236",
+              "CVE-2026-140238",
+              "CVE-2026-140239",
+              "CVE-2026-140240",
+              "CVE-2026-140241",
+              "CVE-2026-140242",
+              "CVE-2026-140244",
+              "CVE-2026-140245",
+              "CVE-2026-140246",
+              "CVE-2026-140247",
+              "CVE-2026-140248",
+              "CVE-2026-140249",
+              "CVE-2026-140250",
+              "CVE-2026-140251",
+              "CVE-2026-140252",
+              "CVE-2026-19534",
+              "CVE-2026-38754",
+              "CVE-2026-87018",
+              "CVE-2026-93750"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "homepage",
+          "ref": "ghcr.io/gethomepage/homepage:v2.8.0@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18",
+          "digest": "sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18",
+          "platform": "linux/arm64",
+          "sbomName": "ghcr.io/gethomepage/homepage:v2.8.0@sha256:019d8f063a7299e7c1c51ee4a70b692291809af3244894fbec2c2ac7d1f71b18",
+          "counts": {
+            "critical": 0,
+            "high": 36,
+            "medium": 34,
+            "low": 9,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 35
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-102276",
+              "CVE-2026-102278",
+              "CVE-2026-107494",
+              "CVE-2026-109383",
+              "CVE-2026-109869",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140009",
+              "CVE-2026-140044",
+              "CVE-2026-140118",
+              "CVE-2026-140119",
+              "CVE-2026-140229",
+              "CVE-2026-140230",
+              "CVE-2026-140231",
+              "CVE-2026-140234",
+              "CVE-2026-140235",
+              "CVE-2026-140236",
+              "CVE-2026-140238",
+              "CVE-2026-140239",
+              "CVE-2026-140240",
+              "CVE-2026-140241",
+              "CVE-2026-140242",
+              "CVE-2026-140244",
+              "CVE-2026-140245",
+              "CVE-2026-140246",
+              "CVE-2026-140247",
+              "CVE-2026-140248",
+              "CVE-2026-140249",
+              "CVE-2026-140250",
+              "CVE-2026-140251",
+              "CVE-2026-140252",
+              "CVE-2026-19534",
+              "CVE-2026-38754",
+              "CVE-2026-87018",
+              "CVE-2026-93750"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "homepage-registry",
+          "ref": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "digest": "sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "platform": "linux/amd64",
+          "sbomName": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "counts": {
+            "critical": 0,
+            "high": 11,
+            "medium": 10,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 11
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-111943",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        },
+        {
+          "service": "homepage-registry",
+          "ref": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "digest": "sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "platform": "linux/arm64",
+          "sbomName": "mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2",
+          "counts": {
+            "critical": 0,
+            "high": 11,
+            "medium": 10,
+            "low": 6,
+            "unknown": 0
+          },
+          "fixable": {
+            "critical": 0,
+            "high": 11
+          },
+          "fixableIds": {
+            "critical": [],
+            "high": [
+              "CVE-2026-107494",
+              "CVE-2026-111943",
+              "CVE-2026-124709",
+              "CVE-2026-124747",
+              "CVE-2026-140044",
+              "CVE-2026-38754",
+              "CVE-2026-97044",
+              "CVE-2026-97048",
+              "CVE-2026-97049",
+              "CVE-2026-97050",
+              "CVE-2026-97053"
+            ]
+          },
+          "upstreamSignature": "not-declared"
+        }
+      ],
+      "waivers": []
+    }
+  }
 }
