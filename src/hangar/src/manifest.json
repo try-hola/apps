@@ -1,6 +1,6 @@
 {
   "name": "hangar",
-  "version": "2.0.0-rc.2",
+  "version": "2.0.0-rc.3",
   "title": "Hangar",
   "description": "Self-hosted fleet control plane — aggregate your git repos across providers, score each against a best-practice policy, and remediate hygiene drift via pull requests",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/hangar.svg",
@@ -74,7 +74,7 @@
   "upgrade": {
     "breaking": true,
     "preUpgradeBackup": "required",
-    "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases/tag/v0.5.0"
+    "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases/tag/v0.5.1"
   },
   "accepts": ["backup@1", "auth@1"]
 }
