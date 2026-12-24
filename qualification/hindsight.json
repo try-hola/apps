@@ -453,24 +453,24 @@
     }
   ],
   "security": {
-    "bundleVersion": "0.3.1",
-    "bundleDigest": "sha256:9828c74686bd75c95498b842dbebbfe4e42de96a87be5a0b63cd8b2c79ae9ec5",
-    "attestedAt": "2026-12-23T17:52:52Z",
+    "bundleVersion": "0.3.2",
+    "bundleDigest": "sha256:937bc1e7f1ddb8f965889a2904a62d9eab187304f4aad7f5cead5664b9d1de4d",
+    "attestedAt": "2026-12-24T02:24:03Z",
     "summary": {
       "bundle": {
-        "ref": "ghcr.io/try-hola/hindsight:0.3.1",
-        "version": "0.3.1",
-        "digest": "sha256:9828c74686bd75c95498b842dbebbfe4e42de96a87be5a0b63cd8b2c79ae9ec5"
+        "ref": "ghcr.io/try-hola/hindsight:0.3.2",
+        "version": "0.3.2",
+        "digest": "sha256:937bc1e7f1ddb8f965889a2904a62d9eab187304f4aad7f5cead5664b9d1de4d"
       },
       "scanner": {
         "name": "trivy",
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:2d91f4172bba9d8706b893f94bad1eee94732766e596c420b682639a0756089b",
+        "updatedAt": "2026-12-23T19:14:37Z"
       },
-      "scannedAt": "2026-12-23T17:50:29Z",
+      "scannedAt": "2026-12-24T02:22:21Z",
       "images": [
         {
           "service": "hindsight",

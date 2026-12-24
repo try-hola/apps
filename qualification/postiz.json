@@ -171,14 +171,14 @@
     }
   ],
   "security": {
-    "bundleVersion": "3.0.0",
-    "bundleDigest": "sha256:4276c4adcf2f8cf2aa303403c49341a36af27de5c9b361a738a31ca36f5ad522",
-    "attestedAt": "2026-12-23T22:53:02Z",
+    "bundleVersion": "3.0.1",
+    "bundleDigest": "sha256:12e03db30a62cc3788bbbd05a2b684a98f2879b6fc148a18e5b3f6ce277337f1",
+    "attestedAt": "2026-12-24T02:25:46Z",
     "summary": {
       "bundle": {
-        "ref": "ghcr.io/try-hola/postiz:3.0.0",
-        "version": "3.0.0",
-        "digest": "sha256:4276c4adcf2f8cf2aa303403c49341a36af27de5c9b361a738a31ca36f5ad522"
+        "ref": "ghcr.io/try-hola/postiz:3.0.1",
+        "version": "3.0.1",
+        "digest": "sha256:12e03db30a62cc3788bbbd05a2b684a98f2879b6fc148a18e5b3f6ce277337f1"
       },
       "scanner": {
         "name": "trivy",
@@ -188,7 +188,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:2d91f4172bba9d8706b893f94bad1eee94732766e596c420b682639a0756089b",
         "updatedAt": "2026-12-23T19:14:37Z"
       },
-      "scannedAt": "2026-12-23T22:49:59Z",
+      "scannedAt": "2026-12-24T02:22:43Z",
       "images": [
         {
           "service": "postiz",
