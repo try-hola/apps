@@ -279,7 +279,7 @@ CI (`bin/validate-manifest.mjs`) enforces the parts a schema can't:
 | **warn** | A database service no participation's `preHook` names — that one database is copied live while the rest of the app is quiesced. |
 | **error** | A plural `backup` participation with a missing, empty or duplicate `id`. |
 | **error** | `backupExclude` without `backup@1` in `accepts[]` — Hola reads exclusions only from apps that accept the contract. |
-| **error** | `auth.oidc.roleClaim.shape: "array"` without a `minHolaVersion` at or above the first Hola release that honours it (none yet, so every use is refused) — an older host emits the claim as a string. |
+| **error** | `auth.oidc.roleClaim.shape: "array"` without a `minHolaVersion` at or above the first Hola release that honours it (`0.11.0-rc.21`) — an older host emits the claim as a string. |
 | **error** | An `mcp` endpoint that breaks a rule the schema cannot express: a duplicate `id`, a `{placeholder}` without a `params` entry (or the reverse), a `secretEnv` that is not an `isSecret` `defaultEnv` entry, a param bound to a secret, a service that is missing, scaled, off the default network or on `network_mode`, a service name Hola reserves, or a `minHolaVersion` below the first release that honours `mcp@1`. Held: only the two pilot bundles, `omnigraph` and `hindsight`, may declare `mcp`; a third bundle or an example that does fails CI. |
 | **error** | A `defaultEnv` `upgradeValue` that is not a valid value of its own key, sits on a secret, or comes with a `minHolaVersion` below the first release that honours it. |
 
