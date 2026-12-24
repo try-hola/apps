@@ -69,9 +69,8 @@ A generator (`generate`, only with `isSecret: true`) is a `kind` and an optional
 bytes (default 32): `hex` (lowercase hex), `base64` (urlsafe base64 without padding),
 `base64-standard` (standard base64 with `=` padding, the part after `base64:` in a
 Laravel-style `APP_KEY`) or `fernet` (a Fernet key, always 32 bytes). `base64-standard` needs
-a `minHolaVersion` at or above the first Hola release that mints it (try-hola/hola#707); no
-release does yet, so CI refuses a bundle that uses it until the validator records that
-release.
+a `minHolaVersion` at or above `0.11.0-rc.19`, the first Hola release that mints it
+(try-hola/hola#707); CI refuses a bundle with a lower or missing floor.
 
 ### `defaults`
 
@@ -87,8 +86,8 @@ through `oidc.env`), `native-ldap`, or `none` (the app keeps its own login). `fa
 A `native-oidc` app can add `oidc.roleClaim` (`claim`, and optional `adminGroup`,
 `adminValue`, `memberValue`, `scope`, `shape`) for an admin/member role claim; `shape` is
 `"string"` (the default) or `"array"` (a one-element list, for an app that reads roles from
-a groups-style claim; it needs a `minHolaVersion` floor at the first Hola release that
-honours it, and CI refuses it until one does). Declare `auth@1` in `accepts` when using
+a groups-style claim; it needs a `minHolaVersion` at or above `0.11.0-rc.21`, the first
+Hola release that honours it, and CI refuses a lower or missing floor). Declare `auth@1` in `accepts` when using
 SSO. For an app with its own login and no fallback, omit the `auth` block and `auth@1`.
 
 ### `consumes`

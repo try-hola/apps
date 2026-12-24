@@ -72,20 +72,27 @@ if manifest_ok '. + {backupExclude: ["cache"]} | .accepts -= ["backup@1"]'; then
 
 # auth.oidc.roleClaim.shape (try-hola/hola#704): "string" (the default) or "array"; Hola drops the
 # whole roleClaim for any other value, so the schema refuses it. "array" is required-class (an older
-# host emits a string), so like base64-standard it needs a floor, and while no release honours it every
-# use is refused with that reason rather than as a schema error.
+# host emits a string), so like base64-standard it needs a floor: 0.11.0-rc.21, the first release that
+# honours it. Below it or without one the validator refuses it with that reason, not as a schema error.
 oidc='.auth = {mode: "native-oidc", oidc: {env: {issuer: "OIDC_ISSUER", clientId: "OIDC_CLIENT_ID", clientSecret: "OIDC_CLIENT_SECRET"}, roleClaim: {claim: "roles"}}}'
 manifest_ok "$oidc" || fail "native-oidc roleClaim without shape rejected"
 manifest_ok "$oidc | .auth.oidc.roleClaim.shape = \"string\"" || fail "roleClaim.shape string rejected"
-jq "$oidc | .auth.oidc.roleClaim.shape = \"array\" | .minHolaVersion = \"99.0.0\"" "$base" > "$WORK/app/manifest.json"
-if rc_out="$(node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" 2>&1)"; then
-  fail "roleClaim.shape array accepted before any Hola release honours it"
-fi
-case "$rc_out" in
-  *"schema validation failed"*) fail "schema rejects roleClaim.shape array: $rc_out" ;;
-  *"roleClaim.shape"*"no released Hola"*) ;;
-  *) fail "roleClaim.shape array refused without naming the missing release: $rc_out" ;;
-esac
+rc_array="$oidc | .auth.oidc.roleClaim.shape = \"array\""
+for at in 0.11.0-rc.21 0.11.0-rc.22 0.11.0 0.12.0; do
+  manifest_ok "$rc_array | .minHolaVersion = \"$at\"" || fail "roleClaim.shape array with floor $at rejected"
+done
+for below in 0.11.0-rc.20 0.11.0-rc.19 0.10.0 ""; do
+  jq "$rc_array | if \$f == \"\" then del(.minHolaVersion) else .minHolaVersion = \$f end" --arg f "$below" "$base" \
+    > "$WORK/app/manifest.json"
+  if rc_out="$(node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" 2>&1)"; then
+    fail "roleClaim.shape array with floor '${below:-absent}' accepted"
+  fi
+  case "$rc_out" in
+    *"schema validation failed"*) fail "schema rejects roleClaim.shape array: $rc_out" ;;
+    *"roleClaim.shape"*"at least 0.11.0-rc.21"*) ;;
+    *) fail "roleClaim.shape array with floor '${below:-absent}' refused without naming the floor: $rc_out" ;;
+  esac
+done
 rc_check() { # rc_check <floor|""> <since> — exits 0 when checkRoleClaimShape reports nothing
   jq "$oidc | .auth.oidc.roleClaim.shape = \"array\" | if \$f == \"\" then del(.minHolaVersion) else .minHolaVersion = \$f end" \
     --arg f "$1" "$base" > "$WORK/rc.json"
@@ -295,23 +302,29 @@ grep -q "held/src/third/" <<< "$(held_guard_offenders "$WORK/held/src/third/src/
 
 # generate.kind "base64-standard" (try-hola/hola#707): standard base64 with `=`
 # padding. The schema accepts it; a bundle that uses it needs a floor at or above
-# the first Hola release that mints it, and while no release does, every use is
-# refused with that reason (not as a schema typo).
+# 0.11.0-rc.19, the first Hola release that mints it. Below it or without one the
+# validator refuses it with that reason (not as a schema typo).
 gen_filter='.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base64-standard"}}]'
 manifest_ok '.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base64", length: 32}}]' \
   || fail "generate.kind base64 rejected"
 if manifest_ok '.defaultEnv = [{key: "APP_KEY", value: "", isSecret: true, generate: {kind: "base32"}}]'; then
   fail "unknown generate.kind accepted"
 fi
-jq "$gen_filter | .minHolaVersion = \"99.0.0\"" "$base" > "$WORK/app/manifest.json"
-if gen_out="$(node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" 2>&1)"; then
-  fail "base64-standard accepted before any Hola release mints it"
-fi
-case "$gen_out" in
-  *"schema validation failed"*) fail "schema rejects generate.kind base64-standard: $gen_out" ;;
-  *"base64-standard"*"no released Hola"*) ;;
-  *) fail "base64-standard refused without naming the missing release: $gen_out" ;;
-esac
+for at in 0.11.0-rc.19 0.11.0-rc.21 0.11.0 0.12.0; do
+  manifest_ok "$gen_filter | .minHolaVersion = \"$at\"" || fail "base64-standard with floor $at rejected"
+done
+for below in 0.11.0-rc.18 0.11.0-rc.2 0.10.0 ""; do
+  jq "$gen_filter | if \$f == \"\" then del(.minHolaVersion) else .minHolaVersion = \$f end" --arg f "$below" "$base" \
+    > "$WORK/app/manifest.json"
+  if gen_out="$(node "$SCRIPT_DIR/validate-manifest.mjs" "$WORK/app/manifest.json" 2>&1)"; then
+    fail "base64-standard with floor '${below:-absent}' accepted"
+  fi
+  case "$gen_out" in
+    *"schema validation failed"*) fail "schema rejects generate.kind base64-standard: $gen_out" ;;
+    *"base64-standard"*"at least 0.11.0-rc.19"*) ;;
+    *) fail "base64-standard with floor '${below:-absent}' refused without naming the floor: $gen_out" ;;
+  esac
+done
 gen_check() { # gen_check <floor|""> <since> — exits 0 when checkGenerateKinds reports nothing
   jq "$gen_filter | if \$f == \"\" then del(.minHolaVersion) else .minHolaVersion = \$f end" --arg f "$1" "$base" \
     > "$WORK/gen.json"
