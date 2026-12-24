@@ -38,7 +38,13 @@ Set through the image's environment variables, so nothing needs editing by hand:
 - `trusted_proxies`: the private address ranges (`10.0.0.0/8 172.16.0.0/12
   192.168.0.0/16`) Traefik reaches the container from, so Nextcloud reads the real client
   address from `X-Forwarded-For` (brute-force protection, logs); the image's `X-Real-IP`
-  rewrite is turned off as upstream documents for this approach.
+  rewrite is turned off as upstream documents for this approach. The list is not narrower
+  on purpose: Traefik has no fixed address, and under enforced app-network isolation it
+  reaches the container over the app's own network, whose subnet Docker picks from its
+  address pools (`172.17.0.0/16`–`172.31.0.0/16` and `192.168.0.0/16` by default, or any
+  pool the host's Docker is configured with, often `10.x`). A narrower list could leave
+  Traefik untrusted and every client logged, and rate-limited, as Traefik's address. It
+  narrows once Hola gives Traefik a fixed address.
 - **HSTS**: the bundle adds a `Strict-Transport-Security` header (180 days) in Apache.
 - **Uploads**: `ingress.largeUploads` puts the app on Hola's upload lane (one-hour
   request window instead of 60 s). PHP's upload limit defaults to 16G

@@ -119,7 +119,8 @@ Anyone holding the key can read and write every bank. Treat it like a password; 
 
 ## Backup and restore
 
-`backup@1`: the pre-hook writes a `pg_dump` to `${HOLA_APP_DATA}/backups/hindsight.sql` and the
+`backup@1`: the pre-hook writes a `pg_dump` to `${HOLA_APP_DATA}/backups/hindsight.sql` under
+`umask 077`, so the dump is readable only by its owner (mode `0600`) while it exists, and the
 post-hook removes it. `restore@1`: the live database directory is discarded and the dump is replayed
 into a fresh one.
 

@@ -72,6 +72,27 @@ if it won't converge. (A *deterministic* version of this 502, independent of
 resources, was the Temporal search-attribute limit described above; that's avoided
 by registering no demo search attributes.)
 
+### Recovering after a host reboot
+
+`depends_on` is read only by `docker compose up`. When the Docker daemon starts (a host
+boot, a daemon restart) it starts every container at once, in any order, from its
+restart policy alone, so Postiz can start before its database, Redis or Temporal. Its
+backend then dies during start-up, and before 3.0.1 the container stayed "running" with
+every `/api` call answering 502 until it was restarted by hand
+([#134](https://github.com/try-hola/apps/issues/134)).
+
+The `postiz` service therefore starts through a small wrapper (in `compose.yaml`):
+
+- it waits until `postiz-postgres`, `postiz-redis` and `temporal` accept connections
+  before it starts the image's own command;
+- it then probes the backend through `/api` every 30 seconds, as the healthcheck does,
+  and stops the container when the backend has been answering and then fails for three
+  minutes, or has not answered 20 minutes after the start. The restart policy (Hola's
+  default `unless-stopped`) starts it again, and it waits for its dependencies first.
+
+If you set Hola's default restart policy to none, a container the wrapper stops stays
+stopped; restart it by hand.
+
 ## Configuration
 
 The install wizard collects:
