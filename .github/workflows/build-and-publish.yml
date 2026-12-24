@@ -723,6 +723,13 @@ jobs:
       - name: Self-test the MCP pilot bundles
         run: bash bin/pilot-bundles.selftest.sh
 
+      # Backrest's backup@1 provider scripts (apps#323): the prepare hook turns Hola's
+      # `exclude` list into a literal restic exclude file, and the reconciler wires it into
+      # every plan. Runs in the bundle's own images, against a real restic and a real
+      # Backrest on a private internal network; nothing is published.
+      - name: Self-test the Backrest backup hooks
+        run: bash bin/backrest-hooks.selftest.sh
+
       # Qualification records (try-hola/hola spec 017, docs/qualification.md): one
       # per advertised app, no level above its evidence, and every claim about the
       # bundle (backup hooks, database services, the Immich lockstep pin) matching

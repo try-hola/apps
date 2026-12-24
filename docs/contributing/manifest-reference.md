@@ -84,8 +84,12 @@ SSO integration. `mode`: `forward-auth` (Hola's login in front of the app), `nat
 (the app speaks OIDC; Hola registers a client and injects the issuer, client id and secret
 through `oidc.env`), `native-ldap`, or `none` (the app keeps its own login). `fallback:
 "forward-auth"` puts Hola's login in front of a `native-oidc` or `none` app as well.
-Declare `auth@1` in `accepts` when using SSO. For an app with its own login and no
-fallback, omit the `auth` block and `auth@1`.
+A `native-oidc` app can add `oidc.roleClaim` (`claim`, and optional `adminGroup`,
+`adminValue`, `memberValue`, `scope`, `shape`) for an admin/member role claim; `shape` is
+`"string"` (the default) or `"array"` (a one-element list, for an app that reads roles from
+a groups-style claim; it needs a `minHolaVersion` floor at the first Hola release that
+honours it, and CI refuses it until one does). Declare `auth@1` in `accepts` when using
+SSO. For an app with its own login and no fallback, omit the `auth` block and `auth@1`.
 
 ### `consumes`
 
@@ -130,6 +134,15 @@ How the app takes part in `backup@1`: one participation (object form) or a list,
 optional `preHook`/`postHook` commands run in a named service — a database dump before the
 files are copied, for example. Requires `backup@1` in `accepts`. A database service with no
 pre-hook is a gap the qualification record must name.
+
+### `backupExclude`
+
+Re-creatable paths (a cache, downloaded models) the `backup@1` provider leaves out of new
+captures: at most 32 literal paths relative to the data root, never a pattern, never
+`.hola`. Requires `backup@1` in `accepts`. Never list the directory a pre-hook dumps into
+or anything a restore hook reads, and remember that a restore restores whatever the capture
+holds, so older captures still bring the paths back. See
+[Backup exclusions](../../README.md#backup-exclusions-backupexclude).
 
 ### `restore`
 
