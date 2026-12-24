@@ -123,7 +123,7 @@
   "security": {
     "bundleVersion": "1.4.6",
     "bundleDigest": "sha256:a161541c01b5b8bc965ee3cac76611b1ea27fb5a72743175088e5dbacdf71e34",
-    "attestedAt": "2026-12-23T15:33:43Z",
+    "attestedAt": "2026-12-24T11:50:25Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/n8n:1.4.6",
@@ -135,10 +135,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:32:46Z",
+      "scannedAt": "2026-12-24T11:49:11Z",
       "images": [
         {
           "service": "n8n",
@@ -149,7 +149,7 @@
           "counts": {
             "critical": 2,
             "high": 50,
-            "medium": 56,
+            "medium": 57,
             "low": 16,
             "unknown": 0
           },
@@ -226,7 +226,7 @@
           "counts": {
             "critical": 2,
             "high": 50,
-            "medium": 56,
+            "medium": 57,
             "low": 16,
             "unknown": 0
           },
@@ -303,7 +303,7 @@
           "counts": {
             "critical": 2,
             "high": 50,
-            "medium": 56,
+            "medium": 57,
             "low": 16,
             "unknown": 0
           },
@@ -380,7 +380,7 @@
           "counts": {
             "critical": 2,
             "high": 50,
-            "medium": 56,
+            "medium": 57,
             "low": 16,
             "unknown": 0
           },

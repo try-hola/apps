@@ -126,7 +126,7 @@
   "security": {
     "bundleVersion": "2.0.6",
     "bundleDigest": "sha256:fe3bd8ebda7a88167293d6167b421d513dc5001f64b247edbd16ed91278471bd",
-    "attestedAt": "2026-12-23T15:33:32Z",
+    "attestedAt": "2026-12-24T11:50:59Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/guacamole:2.0.6",
@@ -138,10 +138,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:31:50Z",
+      "scannedAt": "2026-12-24T11:49:02Z",
       "images": [
         {
           "service": "guacamole",
@@ -152,7 +152,7 @@
           "counts": {
             "critical": 18,
             "high": 36,
-            "medium": 381,
+            "medium": 382,
             "low": 87,
             "unknown": 0
           },
@@ -231,7 +231,7 @@
           "counts": {
             "critical": 18,
             "high": 36,
-            "medium": 381,
+            "medium": 382,
             "low": 87,
             "unknown": 0
           },
@@ -310,7 +310,7 @@
           "counts": {
             "critical": 18,
             "high": 36,
-            "medium": 381,
+            "medium": 382,
             "low": 87,
             "unknown": 0
           },
@@ -389,7 +389,7 @@
           "counts": {
             "critical": 18,
             "high": 36,
-            "medium": 381,
+            "medium": 382,
             "low": 87,
             "unknown": 0
           },

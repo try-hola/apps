@@ -146,7 +146,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:98b8ee798c5b02116b9434067aa7a94cd543f0775af0020ffdcd091b84db3bc4",
-    "attestedAt": "2026-12-23T15:31:19Z",
+    "attestedAt": "2026-12-24T11:50:07Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/bookstack:0.1.1",
@@ -158,10 +158,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:30:19Z",
+      "scannedAt": "2026-12-24T11:48:58Z",
       "images": [
         {
           "service": "bookstack",
@@ -284,7 +284,7 @@
           "counts": {
             "critical": 1,
             "high": 31,
-            "medium": 104,
+            "medium": 105,
             "low": 8,
             "unknown": 0
           },
@@ -341,7 +341,7 @@
           "counts": {
             "critical": 1,
             "high": 31,
-            "medium": 104,
+            "medium": 105,
             "low": 8,
             "unknown": 0
           },

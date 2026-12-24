@@ -147,7 +147,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:8a907565c3f64fc3fe3eb44deb31745dc6011294269ab2ee00f13e1f913fea85",
-    "attestedAt": "2026-12-23T15:31:05Z",
+    "attestedAt": "2026-12-24T11:52:31Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/audiobookshelf:0.1.0",
@@ -159,10 +159,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:30:17Z",
+      "scannedAt": "2026-12-24T11:51:16Z",
       "images": [
         {
           "service": "audiobookshelf",
@@ -173,7 +173,7 @@
           "counts": {
             "critical": 4,
             "high": 77,
-            "medium": 59,
+            "medium": 60,
             "low": 13,
             "unknown": 0
           },
@@ -277,7 +277,7 @@
           "counts": {
             "critical": 4,
             "high": 77,
-            "medium": 59,
+            "medium": 60,
             "low": 13,
             "unknown": 0
           },

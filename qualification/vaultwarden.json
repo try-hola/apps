@@ -132,7 +132,7 @@
   "security": {
     "bundleVersion": "1.4.6",
     "bundleDigest": "sha256:9e5297445d1d5624322206e434a089725fe18a192825e72a211ed366a2726304",
-    "attestedAt": "2026-12-23T15:30:56Z",
+    "attestedAt": "2026-12-24T11:51:57Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/vaultwarden:1.4.6",
@@ -144,10 +144,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:30:21Z",
+      "scannedAt": "2026-12-24T11:51:16Z",
       "images": [
         {
           "service": "vaultwarden",
@@ -157,14 +157,14 @@
           "sbomName": "vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f",
           "counts": {
             "critical": 2,
-            "high": 90,
+            "high": 91,
             "medium": 135,
             "low": 98,
-            "unknown": 22
+            "unknown": 21
           },
           "fixable": {
             "critical": 2,
-            "high": 66
+            "high": 67
           },
           "fixableIds": {
             "critical": [
@@ -231,6 +231,7 @@
               "CVE-2026-48163",
               "CVE-2026-48165",
               "CVE-2026-6460",
+              "CVE-2026-6467",
               "CVE-2026-71199",
               "CVE-2026-71200",
               "CVE-2026-85091",
@@ -250,14 +251,14 @@
           "sbomName": "vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f",
           "counts": {
             "critical": 2,
-            "high": 90,
+            "high": 91,
             "medium": 135,
             "low": 98,
-            "unknown": 22
+            "unknown": 21
           },
           "fixable": {
             "critical": 2,
-            "high": 66
+            "high": 67
           },
           "fixableIds": {
             "critical": [
@@ -324,6 +325,7 @@
               "CVE-2026-48163",
               "CVE-2026-48165",
               "CVE-2026-6460",
+              "CVE-2026-6467",
               "CVE-2026-71199",
               "CVE-2026-71200",
               "CVE-2026-85091",

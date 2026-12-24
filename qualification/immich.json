@@ -186,7 +186,7 @@
   "security": {
     "bundleVersion": "2.1.6",
     "bundleDigest": "sha256:e3548e510ace28f33ea54a3f4cc08eb6eec1529ffc9e508e6196b770ad264265",
-    "attestedAt": "2026-12-23T15:44:09Z",
+    "attestedAt": "2026-12-24T11:52:03Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/immich:2.1.6",
@@ -198,10 +198,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:41:12Z",
+      "scannedAt": "2026-12-24T11:49:20Z",
       "images": [
         {
           "service": "immich-machine-learning",
@@ -212,9 +212,9 @@
           "counts": {
             "critical": 3,
             "high": 37,
-            "medium": 84,
+            "medium": 85,
             "low": 70,
-            "unknown": 20
+            "unknown": 19
           },
           "fixable": {
             "critical": 2,
@@ -258,9 +258,9 @@
           "counts": {
             "critical": 3,
             "high": 37,
-            "medium": 84,
+            "medium": 85,
             "low": 70,
-            "unknown": 20
+            "unknown": 19
           },
           "fixable": {
             "critical": 2,
@@ -374,9 +374,9 @@
           "counts": {
             "critical": 13,
             "high": 131,
-            "medium": 203,
+            "medium": 204,
             "low": 111,
-            "unknown": 29
+            "unknown": 28
           },
           "fixable": {
             "critical": 10,
@@ -502,9 +502,9 @@
           "counts": {
             "critical": 13,
             "high": 131,
-            "medium": 203,
+            "medium": 204,
             "low": 111,
-            "unknown": 29
+            "unknown": 28
           },
           "fixable": {
             "critical": 10,
@@ -687,14 +687,14 @@
           "sbomName": "ghcr.io/immich-app/immich-server:v3.4.1@sha256:7c489add298fc2f92cda4c777de6462aa206877e04087b815f62c7664af0b53b",
           "counts": {
             "critical": 3,
-            "high": 170,
-            "medium": 192,
+            "high": 171,
+            "medium": 193,
             "low": 153,
-            "unknown": 25
+            "unknown": 24
           },
           "fixable": {
             "critical": 2,
-            "high": 129
+            "high": 130
           },
           "fixableIds": {
             "critical": [
@@ -810,6 +810,7 @@
               "CVE-2026-59982",
               "CVE-2026-63209",
               "CVE-2026-6460",
+              "CVE-2026-6467",
               "CVE-2026-68515",
               "CVE-2026-71199",
               "CVE-2026-71200",
@@ -843,14 +844,14 @@
           "sbomName": "ghcr.io/immich-app/immich-server:v3.4.1@sha256:7c489add298fc2f92cda4c777de6462aa206877e04087b815f62c7664af0b53b",
           "counts": {
             "critical": 3,
-            "high": 170,
-            "medium": 192,
+            "high": 171,
+            "medium": 193,
             "low": 146,
-            "unknown": 25
+            "unknown": 24
           },
           "fixable": {
             "critical": 2,
-            "high": 129
+            "high": 130
           },
           "fixableIds": {
             "critical": [
@@ -966,6 +967,7 @@
               "CVE-2026-59982",
               "CVE-2026-63209",
               "CVE-2026-6460",
+              "CVE-2026-6467",
               "CVE-2026-68515",
               "CVE-2026-71199",
               "CVE-2026-71200",

@@ -173,7 +173,7 @@
   "security": {
     "bundleVersion": "3.0.1",
     "bundleDigest": "sha256:12e03db30a62cc3788bbbd05a2b684a98f2879b6fc148a18e5b3f6ce277337f1",
-    "attestedAt": "2026-12-24T02:25:46Z",
+    "attestedAt": "2026-12-24T11:53:04Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/postiz:3.0.1",
@@ -185,10 +185,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:2d91f4172bba9d8706b893f94bad1eee94732766e596c420b682639a0756089b",
-        "updatedAt": "2026-12-23T19:14:37Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-24T02:22:43Z",
+      "scannedAt": "2026-12-24T11:49:08Z",
       "images": [
         {
           "service": "postiz",
@@ -198,9 +198,9 @@
           "sbomName": "ghcr.io/gitroomhq/postiz-app:v2.26.0@sha256:875e61ac5d0ac43c3dec78a78a7032dfb03d9a8c6d4936ebb18adb606cc207c5",
           "counts": {
             "critical": 15,
-            "high": 586,
-            "medium": 3123,
-            "low": 804,
+            "high": 587,
+            "medium": 3124,
+            "low": 803,
             "unknown": 304
           },
           "fixable": {
@@ -682,9 +682,9 @@
           "sbomName": "ghcr.io/gitroomhq/postiz-app:v2.26.0@sha256:875e61ac5d0ac43c3dec78a78a7032dfb03d9a8c6d4936ebb18adb606cc207c5",
           "counts": {
             "critical": 15,
-            "high": 586,
-            "medium": 3123,
-            "low": 804,
+            "high": 587,
+            "medium": 3124,
+            "low": 803,
             "unknown": 304
           },
           "fixable": {

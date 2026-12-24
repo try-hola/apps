@@ -123,7 +123,7 @@
   "security": {
     "bundleVersion": "2.0.4",
     "bundleDigest": "sha256:2061f271caedeff0ccbd018f8384f4cc24d71d53d493f20532f9316a93574c3c",
-    "attestedAt": "2026-12-23T15:31:22Z",
+    "attestedAt": "2026-12-24T11:52:14Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/uptime-kuma:2.0.4",
@@ -135,10 +135,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:30:18Z",
+      "scannedAt": "2026-12-24T11:50:42Z",
       "images": [
         {
           "service": "uptime-kuma",
@@ -149,9 +149,9 @@
           "counts": {
             "critical": 19,
             "high": 694,
-            "medium": 540,
-            "low": 324,
-            "unknown": 51
+            "medium": 541,
+            "low": 325,
+            "unknown": 50
           },
           "fixable": {
             "critical": 11,
@@ -795,9 +795,9 @@
           "counts": {
             "critical": 19,
             "high": 694,
-            "medium": 540,
-            "low": 324,
-            "unknown": 51
+            "medium": 541,
+            "low": 325,
+            "unknown": 50
           },
           "fixable": {
             "critical": 11,
