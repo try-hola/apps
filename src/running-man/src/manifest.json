@@ -1,6 +1,6 @@
 {
   "name": "running-man",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "title": "Running Man",
   "description": "Run GitHub Actions jobs in disposable linux/arm64 runners on your own paired Apple Silicon Mac, from a web dashboard",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/running-man.svg",
@@ -60,6 +60,7 @@
   "auth": {
     "mode": "forward-auth",
     "forwardAuth": {
+      "allowedGroups": ["hola-admins"],
       "identitySecretEnv": "IDENTITY_SECRET",
       "bypassPaths": ["/worker/v1/"]
     }

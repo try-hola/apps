@@ -43,6 +43,12 @@ src/running-man/
 then sets `X-authentik-username`, which Running Man reads as the operator
 (`FORWARD_AUTH_HEADER`). Running Man has no login of its own.
 
+**Only Hola admins can sign in.** Running Man treats everyone who gets through
+the gate as an operator: they can connect GitHub, pair or revoke the Mac and
+change how many runners it keeps. So the manifest limits the gate to Hola's own
+`hola-admins` group (`auth.forwardAuth.allowedGroups`). To let someone in, add
+them to `hola-admins` in Authentik.
+
 The header alone is not proof: other containers on the shared ingress network
 can reach the app directly and send any header. So the manifest declares
 `auth.forwardAuth.identitySecretEnv: "IDENTITY_SECRET"`; Hola sends that value
@@ -89,7 +95,7 @@ required):
 # → ghcr.io/try-hola/running-man:<version> as loose OCI file layers
 ```
 
-A pre-release version (`1.0.0-rc.1`) publishes from its pull request on the
+A pre-release version (`1.0.0-rc.2`) publishes from its pull request on the
 `rc` channel and never moves `:latest` ([release channels](../../docs/release-channels.md)).
 
 ## Deploy

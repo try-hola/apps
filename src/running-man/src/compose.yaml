@@ -15,7 +15,8 @@ services:
       # stored credential unreadable.
       APP_SECRET: "${APP_SECRET}"
       GITHUB_APP_PUBLIC: "${GITHUB_APP_PUBLIC:-false}"
-      # Operator sign-in is Hola's forward-auth gate (manifest auth). Traefik sets
+      # Operator sign-in is Hola's forward-auth gate (manifest auth), limited to the
+      # hola-admins group (auth.forwardAuth.allowedGroups). Traefik sets
       # X-authentik-username after Authentik signs the operator in, and sets
       # X-Hola-Identity-Secret to IDENTITY_SECRET on the gated route only
       # (auth.forwardAuth.identitySecretEnv). Running Man ignores the identity
