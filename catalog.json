@@ -1105,6 +1105,20 @@
           "refs": {
             "oci": "ghcr.io/try-hola/running-man:0.1.6"
           }
+        },
+        {
+          "version": "1.0.0-rc.2",
+          "channel": "rc",
+          "refs": {
+            "oci": "ghcr.io/try-hola/running-man:1.0.0-rc.2"
+          }
+        },
+        {
+          "version": "1.0.0-rc.1",
+          "channel": "rc",
+          "refs": {
+            "oci": "ghcr.io/try-hola/running-man:1.0.0-rc.1"
+          }
         }
       ],
       "qualification": {
