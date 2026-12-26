@@ -173,7 +173,7 @@
   "security": {
     "bundleVersion": "3.0.1",
     "bundleDigest": "sha256:12e03db30a62cc3788bbbd05a2b684a98f2879b6fc148a18e5b3f6ce277337f1",
-    "attestedAt": "2026-12-24T11:53:04Z",
+    "attestedAt": "2026-12-26T19:16:55Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/postiz:3.0.1",
@@ -185,10 +185,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:08Z",
+      "scannedAt": "2026-12-26T19:13:02Z",
       "images": [
         {
           "service": "postiz",
@@ -197,11 +197,11 @@
           "platform": "linux/amd64",
           "sbomName": "ghcr.io/gitroomhq/postiz-app:v2.26.0@sha256:875e61ac5d0ac43c3dec78a78a7032dfb03d9a8c6d4936ebb18adb606cc207c5",
           "counts": {
-            "critical": 15,
-            "high": 587,
-            "medium": 3124,
-            "low": 803,
-            "unknown": 304
+            "critical": 17,
+            "high": 606,
+            "medium": 3315,
+            "low": 882,
+            "unknown": 31
           },
           "fixable": {
             "critical": 12,
@@ -681,11 +681,11 @@
           "platform": "linux/arm64",
           "sbomName": "ghcr.io/gitroomhq/postiz-app:v2.26.0@sha256:875e61ac5d0ac43c3dec78a78a7032dfb03d9a8c6d4936ebb18adb606cc207c5",
           "counts": {
-            "critical": 15,
-            "high": 587,
-            "medium": 3124,
-            "low": 803,
-            "unknown": 304
+            "critical": 17,
+            "high": 606,
+            "medium": 3315,
+            "low": 882,
+            "unknown": 31
           },
           "fixable": {
             "critical": 12,
@@ -1753,69 +1753,105 @@
         {
           "id": "CVE-2026-113425",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-114139",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-115905",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-123007",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-123633",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-137199",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "cross-spawn 7.0.6 (fixed 7.1.0) in the image's Node modules. The advisory limits the flaw to Windows, where cmd.exe re-parses arguments passed to batch files; other platforms are not affected. This image is published and runs only as a Linux container (linux/amd64, linux/arm64), so the vulnerable path cannot run.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-139281",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 6.1.190-1 (fixed 6.1.194-1), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-140097",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-59873",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-97205",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-99083",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 6.1.190-1 (fixed 6.1.192-1), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2026-99362",
           "repository": "ghcr.io/gitroomhq/postiz-app",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 6.1.190-1 (fixed 6.1.192-3), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
+          "issue": "https://github.com/try-hola/apps/issues/300"
         },
         {
           "id": "CVE-2025-68121",
           "repository": "docker.io/pgautoupgrade/pgautoupgrade",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/290"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": [
+          "CVE-2023-44487",
+          "CVE-2026-125350",
+          "CVE-2026-140097"
+        ]
+      }
     }
   }
 }

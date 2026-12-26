@@ -113,7 +113,7 @@
   "security": {
     "bundleVersion": "0.1.4",
     "bundleDigest": "sha256:8852336c13afd3ce084211cfa9e93790f7aee8c0d09bc7393edbf1f49d8f4c46",
-    "attestedAt": "2026-12-24T11:52:06Z",
+    "attestedAt": "2026-12-26T19:14:12Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/craft-apps:0.1.4",
@@ -125,10 +125,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:50:54Z",
+      "scannedAt": "2026-12-26T19:13:04Z",
       "images": [
         {
           "service": "craft-apps",
@@ -193,7 +193,13 @@
           "upstreamSignature": "not-declared"
         }
       ],
-      "waivers": []
+      "waivers": [],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": []
+      }
     }
   }
 }

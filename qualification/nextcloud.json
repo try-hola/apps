@@ -157,7 +157,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:ef5b109d6b5240f64d93678db8957e5b954864a0b868aaa4b5fb567d47894a33",
-    "attestedAt": "2026-12-24T11:51:10Z",
+    "attestedAt": "2026-12-26T19:15:58Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/nextcloud:0.1.1",
@@ -169,10 +169,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:16Z",
+      "scannedAt": "2026-12-26T19:13:02Z",
       "images": [
         {
           "service": "db",
@@ -183,9 +183,9 @@
           "counts": {
             "critical": 1,
             "high": 32,
-            "medium": 45,
-            "low": 11,
-            "unknown": 1
+            "medium": 48,
+            "low": 6,
+            "unknown": 3
           },
           "fixable": {
             "critical": 1,
@@ -241,9 +241,9 @@
           "counts": {
             "critical": 1,
             "high": 32,
-            "medium": 45,
-            "low": 11,
-            "unknown": 1
+            "medium": 48,
+            "low": 6,
+            "unknown": 3
           },
           "fixable": {
             "critical": 1,
@@ -297,11 +297,11 @@
           "platform": "linux/amd64",
           "sbomName": "nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0",
           "counts": {
-            "critical": 4,
-            "high": 338,
-            "medium": 1534,
-            "low": 581,
-            "unknown": 473
+            "critical": 7,
+            "high": 361,
+            "medium": 1789,
+            "low": 679,
+            "unknown": 114
           },
           "fixable": {
             "critical": 2,
@@ -539,11 +539,11 @@
           "platform": "linux/arm64",
           "sbomName": "nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0",
           "counts": {
-            "critical": 4,
-            "high": 338,
-            "medium": 1534,
-            "low": 581,
-            "unknown": 473
+            "critical": 7,
+            "high": 361,
+            "medium": 1789,
+            "low": 679,
+            "unknown": 114
           },
           "fixable": {
             "critical": 2,
@@ -781,11 +781,11 @@
           "platform": "linux/amd64",
           "sbomName": "nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0",
           "counts": {
-            "critical": 4,
-            "high": 338,
-            "medium": 1534,
-            "low": 581,
-            "unknown": 473
+            "critical": 7,
+            "high": 361,
+            "medium": 1789,
+            "low": 679,
+            "unknown": 114
           },
           "fixable": {
             "critical": 2,
@@ -1023,11 +1023,11 @@
           "platform": "linux/arm64",
           "sbomName": "nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0",
           "counts": {
-            "critical": 4,
-            "high": 338,
-            "medium": 1534,
-            "low": 581,
-            "unknown": 473
+            "critical": 7,
+            "high": 361,
+            "medium": 1789,
+            "low": 679,
+            "unknown": 114
           },
           "fixable": {
             "critical": 2,
@@ -1317,19 +1317,31 @@
         {
           "id": "CVE-2025-68121",
           "repository": "docker.io/library/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/297"
         },
         {
           "id": "CVE-2026-137827",
           "repository": "docker.io/library/nextcloud",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/297"
         },
         {
           "id": "CVE-2026-139281",
           "repository": "docker.io/library/nextcloud",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Linux kernel flaw that Trivy matches to linux-libc-dev 6.12.118-1 (fixed 6.12.121-1), the kernel's userspace API headers package. It ships no kernel code, and a container runs on the host's kernel, so nothing in this image executes the vulnerable code. Fixed by host kernel updates, not the image.",
+          "issue": "https://github.com/try-hola/apps/issues/297"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": []
+      }
     }
   }
 }

@@ -115,7 +115,7 @@
   "security": {
     "bundleVersion": "1.1.7",
     "bundleDigest": "sha256:1f6ffc33ecb343af1b8243361b409a60b0c902e01362e694740cfccf3db6677d",
-    "attestedAt": "2026-12-26T03:49:32Z",
+    "attestedAt": "2026-12-26T19:14:35Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/webtop:1.1.7",
@@ -127,10 +127,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:9b9fc5a3c812b59f15df35e354761eb7da4964a29e589a4e940a122aa1217cd9",
-        "updatedAt": "2026-12-26T01:21:17Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-26T03:48:00Z",
+      "scannedAt": "2026-12-26T19:13:01Z",
       "images": [
         {
           "service": "webtop",
@@ -198,9 +198,7 @@
         "catalogVersion": "2026.12.23",
         "dateReleased": "2026-12-23T17:48:01.4745Z",
         "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
-        "exploited": [
-          "CVE-2026-111497"
-        ]
+        "exploited": []
       }
     }
   }

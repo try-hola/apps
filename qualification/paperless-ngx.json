@@ -169,7 +169,7 @@
   "security": {
     "bundleVersion": "3.0.6",
     "bundleDigest": "sha256:79cf63c245fe872567924a536e2d1383d73cf6f0717b445d1b115fbd9e794152",
-    "attestedAt": "2026-12-24T11:52:13Z",
+    "attestedAt": "2026-12-26T19:16:55Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/paperless-ngx:3.0.6",
@@ -181,10 +181,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:00Z",
+      "scannedAt": "2026-12-26T19:14:25Z",
       "images": [
         {
           "service": "broker",
@@ -429,9 +429,9 @@
           "counts": {
             "critical": 8,
             "high": 191,
-            "medium": 428,
-            "low": 258,
-            "unknown": 112
+            "medium": 446,
+            "low": 252,
+            "unknown": 122
           },
           "fixable": {
             "critical": 5,
@@ -595,9 +595,9 @@
           "counts": {
             "critical": 8,
             "high": 191,
-            "medium": 428,
-            "low": 258,
-            "unknown": 112
+            "medium": 446,
+            "low": 252,
+            "unknown": 122
           },
           "fixable": {
             "critical": 5,
@@ -757,34 +757,54 @@
         {
           "id": "CVE-2025-68121",
           "repository": "docker.io/pgautoupgrade/pgautoupgrade",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/290"
         },
         {
           "id": "CVE-2026-128138",
           "repository": "ghcr.io/paperless-ngx/paperless-ngx",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/299"
         },
         {
           "id": "CVE-2026-132092",
           "repository": "ghcr.io/paperless-ngx/paperless-ngx",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/299"
         },
         {
           "id": "CVE-2026-135736",
           "repository": "ghcr.io/paperless-ngx/paperless-ngx",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/299"
         },
         {
           "id": "CVE-2026-44172",
           "repository": "ghcr.io/paperless-ngx/paperless-ngx",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/299"
         },
         {
           "id": "CVE-2026-49261",
           "repository": "ghcr.io/paperless-ngx/paperless-ngx",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/299"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": [
+          "CVE-2026-125350"
+        ]
+      }
     }
   }
 }
