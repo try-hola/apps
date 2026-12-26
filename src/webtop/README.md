@@ -24,9 +24,10 @@ src/webtop/
   (**3000**, the HTTP web UI) is the container port Traefik forwards to; the
   validator rejects any `ports:` host publishing. (The image also serves HTTPS on
   3001, which Hola does not use — TLS is terminated at Traefik.)
-- **Pinned image tag.** `lscr.io/linuxserver/webtop:ubuntu-kde-f0194e9c-ls167` — a
-  specific immutable LinuxServer build, not the rolling `ubuntu-kde`/`latest` tag.
-  Bump it to a newer `ubuntu-kde-<hash>-ls<n>` tag to update.
+- **Pinned image tag.** `lscr.io/linuxserver/webtop:ubuntu-kde-86c6718f-ls201`, pinned
+  by digest — a specific immutable LinuxServer build, not the rolling
+  `ubuntu-kde`/`latest` tag. Bump it to a newer `ubuntu-kde-<hash>-ls<n>` tag (and its
+  digest) to update.
 
 ## Configuration
 
