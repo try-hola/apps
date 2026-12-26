@@ -11,7 +11,7 @@ Reachable at `https://hangar.<HOLA_BASE_DOMAIN>` once installed.
 
 ## Stack
 
-- **Single container** (`hangar`) — Python 3.12 + FastAPI backend that also serves the
+- **Single container** (`hangar`, upstream **0.5.1**) — Python 3.14 + FastAPI backend that also serves the
   built React SPA, on port **8000**. State is SQLite in the `data` volume (`/data`).
 - **No host ports** — Hola routes ingress through Traefik to container port **8000**.
 - A tiny one-shot `hangar-init` chowns the bind-mounted `/data` to Hangar's non-root
@@ -25,6 +25,16 @@ OIDC client and Hangar runs the OIDC Authorization-Code + PKCE flow against it d
 (as a confidential client), serving its own `/auth/*` login endpoints. The authenticated
 Authentik username is recorded as the operator in Hangar's audit log.
 
+**Only Hola admins can sign in.** Hangar holds a GitHub App private key and opens pull
+requests, so this package admits members of `hola-admins` only, as `code-server` does.
+Hangar reads the standard `groups` claim, which Authentik's default *profile* scope mapping
+already includes in the ID token, and admits a user only if `hola-admins` is in it,
+re-checking on every request (`HANGAR_OIDC_GROUPS_CLAIM=groups`,
+`HANGAR_OIDC_ALLOWED_GROUPS=hola-admins`). Other Authentik users are turned away. Hola adds
+nothing Hangar-specific to Authentik: the package checks Hola's own admin group rather than
+defining a role of its own. A token without the claim, or without `hola-admins` in it, is
+refused, so a misconfigured provider admits nobody rather than everybody.
+
 > **Why not forward-auth?** Hangar's dashboard is a React SPA whose data layer is XHR
 > (`fetch`). Behind a forward-auth proxy, an unauthenticated XHR is answered with a
 > cross-origin `302` to the IdP, which the browser refuses to follow inside a CORS fetch —
@@ -36,14 +46,21 @@ Authentik username is recorded as the operator in Hangar's audit log.
 
 The install wizard collects:
 
-- **`HANGAR_SECRET_KEY`** (required, secret) — a [Fernet](https://cryptography.io/en/latest/fernet/)
-  key that **signs your OIDC login session** and encrypts provider credentials (GitHub App
-  private key, webhook secrets, tokens) at rest. In SSO (OIDC) mode Hangar is fail-closed
-  and refuses to start without it, so it must be set at install. Generate one with:
+- **`HANGAR_SECRET_KEY`** (required, secret, generated) — a [Fernet](https://cryptography.io/en/latest/fernet/)
+  key that encrypts provider credentials (GitHub App private key, webhook secrets, tokens)
+  at rest. Keep it: without it Hangar cannot read the credentials it stored. To make one by
+  hand:
 
   ```bash
   python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'
   ```
+
+- **`HANGAR_SESSION_SECRET`** (required, secret, generated) — signs the login session.
+  Hangar requires it in SSO mode, separate from the encryption key. Existing installs get one
+  generated on upgrade; changing it signs everyone out.
+
+- **Agent access (MCP)** (`HANGAR_AGENT_ACCESS`, off by default) — see
+  [Agent access (MCP)](#agent-access-mcp).
 
 Everything else uses safe defaults (SQLite persistence, a 5-minute poll interval). After
 install, connect a provider from Hangar's *Providers* screen to start watching real
@@ -56,12 +73,70 @@ on **Install on Organizations** (`HANGAR_GITHUB_APP_PUBLIC=true`) *before* conne
 want to pick repos from your orgs too — one Hangar connection per org. To explore with sample
 data instead, you can set `HANGAR_SEED_DEMO_DATA=true`.
 
+### Agent access (MCP)
+
+Hangar 0.5.1 can let coding agents read its findings over [MCP](https://modelcontextprotocol.io)
+(upstream [`docs/agent-mcp.md`](https://github.com/get2knowio/hangar/blob/v0.5.1/docs/agent-mcp.md)).
+The channel is **off** unless you tick **Agent access (MCP)** at install, which sets
+`HANGAR_AGENT_ACCESS=true`. With it on:
+
+- the endpoint is `https://hangar.<HOLA_BASE_DOMAIN>/mcp` (MCP streamable HTTP), plus the same
+  data as REST under `/api/v1/agent/`;
+- an admin issues each agent a scoped, expiring token (at most 90 days) on
+  **Providers → Agent access**; the agent sends it as `Authorization: Bearer <token>`, and a
+  browser session or cookie never opens these paths;
+- a token stops working when it is revoked or expires, or when the admin who issued it is no
+  longer in `hola-admins`.
+
+Nothing else is needed on Hola: in OIDC mode there is no forward-auth proxy to route around.
+Agents can read findings, fix plans and verifications; this package does **not** enable agent
+fix pull requests (`HANGAR_AGENT_FIX_PR`). With the toggle off, `/mcp` and `/api/v1/agent/`
+are refused.
+
 ### Postgres (optional)
 
 Hangar defaults to SQLite, which is plenty for a single-operator homelab. To run against
 an external Postgres instead, set the discrete `HANGAR_POSTGRES_*` environment variables
 (`HANGAR_POSTGRES_HOST` switches Hangar to Postgres and takes precedence over the SQLite
 default).
+
+## Upgrading to 2.0.0 (Hangar 0.5.1)
+
+This is a **breaking** bundle major, and Hola asks you to confirm it and takes a backup first
+(`preUpgradeBackup: required`):
+
+- **Access narrows to `hola-admins`** (see [Authentication](#authentication)). Other Authentik
+  users who could sign in before are turned away.
+- **`HANGAR_SESSION_SECRET` is new and required.** Hangar refuses to start in OIDC mode (since
+  0.4.0) without an allowlist and a dedicated session secret; this package supplies both. Everyone is
+  signed out once, because sessions are no longer signed with the encryption key.
+- **One-way database migration.** On first start Hangar 0.5.1 writes its own pre-migration
+  backup under `/data` and migrates the SQLite database in one transaction (Alembic). An older
+  Hangar refuses to start on the migrated database, so going back means restoring the
+  pre-upgrade snapshot, not just the old bundle. Upstream's
+  [upgrade notes](https://github.com/get2knowio/hangar/blob/v0.5.1/CHANGELOG.md) (read those of
+  0.4.0, 0.5.0 and 0.5.1: 1.4.x ships Hangar 0.3.11, and upstream rehearses 0.3.11 → 0.5.x directly) and
+  [upgrade and rollback guide](https://github.com/get2knowio/hangar/blob/v0.5.1/docs/operations/upgrade-rollback.md)
+  have the details.
+- **Scores change on upgrade, honestly.** Coming from 1.4.x (Hangar 0.3.11), both of these apply,
+  each announced by one entry in the score history:
+  - Hangar 0.5.0 leaves checks that do not apply to a repository out of its score (for example
+    `pinned_deps` on a repository with no Dockerfile, `two_fa` on a user-owned one) instead of
+    counting them as passes or permanent unknowns.
+  - Hangar 0.5.1 counts secret scanning and dependency review only on public repositories,
+    unless you override that per repository, so the scores of private repositories can rise.
+
+  Repositories read *awaiting evaluation* until their next sync. Checks added since your policy
+  (for example `dependency_graph`, `readme_badges`, and 0.5.1's new private vulnerability
+  reporting check from catalog v3) appear as *Preview · not scored* and are scored nowhere until
+  you accept them.
+
+### Pre-release
+
+`2.0.0-rc.4` (Hangar 0.5.1) is published on the `rc` channel from
+[try-hola/apps#263](https://github.com/try-hola/apps/pull/263) while it is qualified; the stable
+channel stays on 1.4.x until it graduates. Install it deliberately on the `rc` channel, as
+[release channels](../../docs/release-channels.md) describes.
 
 ## Deploy
 

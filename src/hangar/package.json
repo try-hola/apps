@@ -1,6 +1,6 @@
 {
   "name": "hangar",
-  "version": "1.4.11",
+  "version": "2.0.0-rc.4",
   "description": "Hangar — self-hosted fleet control plane for git repo hygiene (Hola app package)",
   "oci": {
     "annotations": {

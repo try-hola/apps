@@ -1,6 +1,6 @@
 {
   "name": "hangar",
-  "version": "1.4.11",
+  "version": "2.0.0-rc.4",
   "title": "Hangar",
   "description": "Self-hosted fleet control plane — aggregate your git repos across providers, score each against a best-practice policy, and remediate hygiene drift via pull requests",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/hangar.svg",
@@ -13,10 +13,19 @@
       "key": "HANGAR_SECRET_KEY",
       "value": "",
       "isSecret": true,
-      "description": "Fernet key that signs your OIDC login session AND encrypts provider credentials (GitHub App private key, tokens) at rest. Required — in SSO (OIDC) mode Hangar is fail-closed and refuses to start without it. Generate one with: python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'",
-      "label": "Session & Encryption Key",
+      "description": "Fernet key that encrypts provider credentials (GitHub App private key, webhook secrets, tokens) at rest. Required. Generated at install; keep it, or Hangar cannot read the credentials it stored. Generate one by hand with: python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'",
+      "label": "Encryption Key",
       "required": true,
       "generate": { "kind": "fernet" }
+    },
+    {
+      "key": "HANGAR_SESSION_SECRET",
+      "value": "",
+      "isSecret": true,
+      "description": "Signs the Hangar login session. Hangar requires it in SSO (OIDC) mode, separate from the encryption key, so rotating one never rotates the other. Generated at install, and on upgrade for existing installs; changing it signs everyone out.",
+      "label": "Session Signing Secret",
+      "required": true,
+      "generate": { "kind": "hex", "length": 32 }
     },
     {
       "key": "HANGAR_GITHUB_APP_PUBLIC",
@@ -25,6 +34,14 @@
       "type": "boolean",
       "label": "Install on Organizations",
       "description": "When Hangar auto-creates its GitHub App during \"Connect with GitHub\", register it as PUBLIC so you can install it on your organizations and pick their repos — not just your personal account (one Hangar connection per org). \"Public\" only means installable beyond the owner account; it is NOT Marketplace-listed, and Hangar still solely holds the App's private key. Leave off to keep the App private (personal repos only). Applies to newly created Apps — set this before connecting."
+    },
+    {
+      "key": "HANGAR_AGENT_ACCESS",
+      "value": "false",
+      "isSecret": false,
+      "type": "boolean",
+      "label": "Agent access (MCP)",
+      "description": "Let coding agents read Hangar's findings over MCP at https://<this app>/mcp. Off by default. When on, an admin issues each agent a scoped, expiring token on Providers → Agent access, and the agent sends it as an Authorization: Bearer header; a browser session never opens these paths. Agents can read findings, fix plans and verifications, but cannot open pull requests."
     }
   ],
   "defaults": {
@@ -49,8 +66,9 @@
     }
   },
   "upgrade": {
-    "preUpgradeBackup": "recommended",
-    "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases"
+    "breaking": true,
+    "preUpgradeBackup": "required",
+    "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases/tag/v0.5.1"
   },
   "accepts": ["backup@1", "auth@1"]
 }
