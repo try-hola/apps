@@ -1,8 +1,8 @@
 {
   "name": "running-man",
-  "version": "0.1.6",
+  "version": "1.0.0-rc.1",
   "title": "Running Man",
-  "description": "Provision and manage pools of self-hosted GitHub Actions runners",
+  "description": "Run GitHub Actions jobs in disposable linux/arm64 runners on your own paired Apple Silicon Mac, from a web dashboard",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/running-man.svg",
   "category": "developer-tools",
   "tags": ["github", "ci", "actions", "runners"],
@@ -17,8 +17,19 @@
       "isSecret": true,
       "required": true,
       "label": "App secret",
-      "description": "Encrypts the GitHub App private key at rest, once you connect GitHub from the Settings page. Not a GitHub credential itself — just a local secret.",
+      "description": "Encrypts the GitHub App private key at rest, once you connect GitHub from the Settings page. Not a GitHub credential itself — just a local secret. Keep it: with a different value Running Man cannot read the credential it stored.",
       "generate": { "kind": "base64" }
+    },
+    {
+      "key": "IDENTITY_SECRET",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "minLength": 32,
+      "generate": { "kind": "hex", "length": 32 },
+      "advanced": true,
+      "label": "SSO identity secret",
+      "description": "Proves to Running Man that a request really came through Hola's SSO gate. Hola sends it (auth.forwardAuth.identitySecretEnv) alongside the signed-in Authentik username on the gated route only, and Running Man trusts that username only when it matches. Generated per install, and on upgrade for existing installs; there is nothing to configure."
     },
     {
       "key": "GITHUB_APP_PUBLIC",
@@ -27,7 +38,7 @@
       "type": "boolean",
       "advanced": true,
       "label": "Public GitHub App",
-      "description": "Allow the GitHub App running-man creates to be installed on organizations you don't own. Leave off unless you're managing runners across multiple orgs."
+      "description": "Allow the GitHub App Running Man creates to be installed beyond the account that owns it. Set it before creating the App. Leave off for a single-owner setup."
     },
     {
       "key": "LOG_LEVEL",
@@ -35,7 +46,7 @@
       "isSecret": false,
       "advanced": true,
       "label": "Log level",
-      "description": "Application log verbosity."
+      "description": "Application log verbosity: debug, info, warn or error."
     }
   ],
   "defaults": {
@@ -47,16 +58,16 @@
     ]
   },
   "auth": {
-    "mode": "forward-auth"
+    "mode": "forward-auth",
+    "forwardAuth": {
+      "identitySecretEnv": "IDENTITY_SECRET",
+      "bypassPaths": ["/worker/v1/"]
+    }
   },
-  "accepts": ["backup@1", "auth@1"],
-  "security": {
-    "elevated": [
-      {
-        "type": "privileged",
-        "reason": "running-man provisions GitHub Actions runners inside its own Docker engine (a Docker-in-Docker sidecar), which needs a privileged container. Hola forbids mounting the host Docker socket, so the runners cannot start without it.",
-        "services": ["running-man-dind"]
-      }
-    ]
-  }
+  "upgrade": {
+    "breaking": true,
+    "preUpgradeBackup": "required",
+    "upgradeNotesUrl": "https://github.com/get2knowio/running-man/releases/tag/v0.4.0"
+  },
+  "accepts": ["backup@1", "auth@1"]
 }

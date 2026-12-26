@@ -1,12 +1,12 @@
 {
   "name": "running-man",
-  "version": "0.1.6",
-  "description": "Running Man — self-hosted GitHub Actions runner management, Hola app package",
+  "version": "1.0.0-rc.1",
+  "description": "Running Man — GitHub Actions jobs on your own paired Mac, Hola app package",
   "license": "UNLICENSED",
   "oci": {
     "annotations": {
       "org.opencontainers.image.title": "running-man",
-      "org.opencontainers.image.description": "Provision and manage pools of self-hosted GitHub Actions runners",
+      "org.opencontainers.image.description": "Run GitHub Actions jobs in disposable linux/arm64 runners on your own paired Apple Silicon Mac, from a web dashboard",
       "org.opencontainers.image.version": "${npm_package_version}"
     }
   }
