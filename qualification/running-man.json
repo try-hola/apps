@@ -7,27 +7,28 @@
   "flagship": false,
   "limitations": [
     {
-      "id": "privileged-dind",
+      "id": "paired-mac",
       "severity": "informational",
       "issues": [],
-      "summary": "running-man runs in a privileged Docker-in-Docker sidecar. Install asks you to approve the privilege; anything that runs in that engine is not isolated from the host the way an ordinary app container is."
+      "summary": "Jobs run on a paired Apple Silicon Mac running the Running Man worker, not on the Hola host: this app is the dashboard and server only. Without a paired Mac nothing runs."
     },
     {
-      "id": "amd64-only",
+      "id": "dind-orphan-on-upgrade",
       "severity": "informational",
       "issues": [],
-      "summary": "ghcr.io/get2knowio/running-man is published for linux/amd64 only; the app does not run on arm64 hosts."
+      "summary": "Upgrading from a 0.1.x bundle leaves its privileged running-man-dind container running, because Hola does not remove services a new release no longer declares. Remove it by hand after the upgrade; a fresh install is not affected."
     }
   ],
   "upgradeAudit": {
     "datastores": [
-      "files:running-man"
+      "sqlite:running-man"
     ],
     "hazards": [
-      "H1"
+      "H1",
+      "H7"
     ],
-    "metadata": "missing",
-    "notes": "Runner state under /app/data; pre-1.0 upstream with no upgrade block. Not yet in apps#45.",
+    "metadata": "partial",
+    "notes": "Runner state in SQLite under /app/data. Bundle 1.0.0 (Running Man 0.4.0) replaces the 0.1.x pool model: the database migrates forward on start and pool data is dropped, not migrated (H1), so the upgrade block marks it breaking with a required pre-upgrade backup (H7) and links the v0.4.0 release notes. APP_SECRET keeps its key, so its value is carried; the new generated IDENTITY_SECRET is minted on upgrade. The GitHub App created by 0.1.x must be re-created from Settings. No field exists yet for no-downgrade. The 0.1.6 to 1.0.0 promote has not been exercised on a Hola host. Not yet in apps#45.",
     "issues": [
       "https://github.com/try-hola/apps/issues/45",
       "https://github.com/try-hola/hola/issues/284"

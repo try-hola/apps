@@ -1,7 +1,14 @@
 # running-man
 
-[Running Man](https://github.com/get2knowio/running-man) — provision and manage
-pools of self-hosted GitHub Actions runners from a web UI — packaged for Hola.
+[Running Man](https://github.com/get2knowio/running-man) — keep disposable,
+native linux/arm64 GitHub Actions runners ready on your own Apple Silicon Mac,
+for one trusted private repository, from a web dashboard — packaged for Hola.
+
+On Hola this bundle runs the **dashboard and server only**. Jobs run on a
+paired Mac: the Running Man worker on that Mac makes outbound HTTPS calls to
+this server and starts each runner with the Mac's own Docker. Nothing on the
+Hola host starts a container. Upstream's deployment notes for Hola are
+[`docs/deploy/hola.md`](https://github.com/get2knowio/running-man/blob/main/docs/deploy/hola.md).
 
 ## Layout (Hola app package format)
 
@@ -9,95 +16,90 @@ pools of self-hosted GitHub Actions runners from a web UI — packaged for Hola.
 src/running-man/
 ├── package.json        # name + version + OCI annotations
 └── src/
-    ├── compose.yaml    # running-man + a Docker-in-Docker sidecar
-    └── manifest.json   # Hola defaults (ingress port, default env, auth)
+    ├── compose.yaml    # one service: running-man
+    └── manifest.json   # Hola defaults (ingress port, default env, auth, upgrade)
 ```
 
-- **No host ports** — Traefik routes to `manifest.ingress.port` (3000); the
-  validator rejects any `ports:` host publishing.
-- **`APP_SECRET`** is the only required setting — a local secret that encrypts
-  the GitHub App's private key at rest. It is generated for you; it is not a
-  GitHub credential (see below).
-- **SQLite** keeps pool definitions in `${HOLA_APP_DATA}/data`, a single
-  container, no external DB dependency.
+- **One service, no host ports** — Traefik routes to `manifest.ingress.port`
+  (3000); the validator rejects any `ports:` host publishing.
+- **No sidecar, no Docker socket, no privileged grant.** 0.1.x bundles ran a
+  privileged Docker-in-Docker sidecar for runner pools; Running Man 0.4.0
+  removed pools, so the sidecar and its consent are gone.
+- **SQLite** under `${HOLA_APP_DATA}/data` (mounted at `/app/data`), the same
+  path as 0.1.x. No named volumes.
 
-## Docker access — why there's a second service
+## Settings
 
-running-man's entire job is spawning containers (GitHub Actions runners) via
-the Docker API. Upstream does that by mounting the **host's**
-`/var/run/docker.sock` — but Hola's compose validator rejects any bind mount
-outside `${HOLA_APP_DATA}`, including that one (the same wall Gitea's Actions
-runner hit; see `src/gitea/README.md`).
+- **`APP_SECRET`** (generated) encrypts the GitHub App private key at rest. It
+  is carried across upgrades; keep it, and back it up with the data, or Running
+  Man cannot read the credential it stored.
+- **`IDENTITY_SECRET`** (generated, see below) proves a request came through
+  Hola's sign-in.
+- `GITHUB_APP_PUBLIC` and `LOG_LEVEL` are optional (advanced).
 
-The fix is the same: a **Docker-in-Docker** sidecar, `running-man-dind`
-(`privileged: true`), running its own isolated `dockerd`. running-man's
-`DOCKER_SOCKET` env var — upstream's own override for where it looks for the
-*default/local* Docker host (`src/docker/client.ts`) — points at that sidecar
-instead of a host socket, so pools created without an explicit remote Docker
-host land there transparently, no extra UI configuration needed.
+## Sign-in
 
-**What this means in practice:** runner containers this app provisions run
-inside the sidecar's isolated engine, not the real host's. They still register
-with GitHub and execute real jobs — they just don't share state (images,
-volumes, other containers) with the Hola host's own Docker.
+`auth.mode: forward-auth`. Traefik sends every request to Authentik first and
+then sets `X-authentik-username`, which Running Man reads as the operator
+(`FORWARD_AUTH_HEADER`). Running Man has no login of its own.
 
-**Remote Docker hosts still work as designed.** running-man natively supports
-pointing an individual pool at `tcp://host:port` (optionally with mutual TLS) —
-that's unaffected by any of this; use it to target actual home-lab machines
-when you want runners with host-level access on hardware you control.
+**Only Hola admins can sign in.** Running Man treats everyone who gets through
+the gate as an operator: they can connect GitHub, pair or revoke the Mac and
+change how many runners it keeps. So the manifest limits the gate to Hola's own
+`hola-admins` group (`auth.forwardAuth.allowedGroups`). To let someone in, add
+them to `hola-admins` in Authentik.
 
-> **Trust note.** `privileged: true` is a meaningful grant — code that escapes
-> the sidecar's dockerd can reach the host. Treat every pool like any CI
-> executor: only run workflows you trust. This is still more isolated than the
-> host-socket pattern upstream ships by default, which would hand every runner
-> full control of the Hola host's own Docker.
->
-> The manifest declares it (`security.elevated`, type `privileged`, service
-> `running-man-dind`), and Hola asks an administrator to consent to
-> `privileged:running-man-dind` at install (`--accept-elevated privileged:running-man-dind` on the
-> CLI). Hola refuses to start a privileged service nobody consented to.
+The header alone is not proof: other containers on the shared ingress network
+can reach the app directly and send any header. So the manifest declares
+`auth.forwardAuth.identitySecretEnv: "IDENTITY_SECRET"`; Hola sends that value
+as `X-Hola-Identity-Secret` on the signed-in route only, and Running Man
+(`FORWARD_AUTH_SECRET_HEADER` / `FORWARD_AUTH_SECRET`) ignores the identity
+header unless the secret matches. Hola strips client-sent copies of both
+headers on every route.
 
-## Authentication
+**One exemption: `/worker/v1/`** (`auth.forwardAuth.bypassPaths`). The Mac
+worker cannot follow an interactive sign-in; it authenticates on that path with
+its own host token, and Running Man refuses a request without one (401). Every
+other path, `/health` included, stays behind sign-in.
 
-`auth.mode: forward-auth` — running-man's own forward-auth support (built for
-"a home lab proxy like Hola, Authelia, Authentik, oauth2-proxy" per its
-`.env.example`) is wired directly to Authentik's outpost identity header
-(`X-authentik-username`). Traefik + Authentik gate the request before
-running-man ever sees it.
+## Connecting GitHub and the Mac
 
-As of upstream v0.1.5, forward-auth is fully decoupled from GitHub credentials
-(earlier versions required a static `GITHUB_TOKEN` just to activate the
-header-trust path — see the PR discussion). There's no login step of
-running-man's own to configure.
+1. Sign in and open **Settings** → **Connect GitHub**. Running Man registers a
+   GitHub App for itself using `APP_URL` (`https://${HOLA_APP_HOST}`), and you
+   install it on the repository it should serve.
+2. Pair the Mac: follow upstream's
+   [Mac worker](https://github.com/get2knowio/running-man/blob/main/docs/mac-worker.md)
+   guide, pointing the worker at this app's URL. Whether the Mac trusts the
+   host's certificate depends on how the Hola host's TLS is set up; a
+   self-signed authority needs the worker's `--ca-cert`.
 
-## Connecting GitHub (GitHub App, not a PAT)
+## Upgrading from 0.1.x
 
-v0.1.5 replaced the old PAT/OAuth-app config with a **GitHub App** that
-running-man registers for itself:
+Bundle 1.0.0 is a breaking upgrade (`upgrade.breaking`, pre-upgrade backup
+required):
 
-1. Log in (via Authentik) and open **Settings** → **Connect GitHub**.
-2. running-man opens GitHub's App-manifest flow using `APP_URL`
-   (`https://${HOLA_APP_HOST}`, filled in by Hola) to build the callback/setup
-   URLs, and creates the App under your account.
-3. You're redirected to install the App on the org/repos you want it to manage.
-
-From then on running-man mints its own short-lived installation tokens — no
-PAT to rotate, and access is scoped to exactly what you installed the App on.
-`GITHUB_APP_PUBLIC` (off by default) controls whether the created App can be
-installed on orgs you don't own; leave it off for a typical single-owner
-home-lab setup.
+- Pools are removed and their data is not migrated; the database migrates
+  forward on start.
+- The GitHub App created by 0.1.x lacks permissions 0.4.0 needs: use
+  **Settings → Re-create GitHub App**.
+- Hola does not remove services a new release no longer declares, so the
+  0.1.x `running-man-dind` container keeps running after the upgrade. Remove it
+  by hand (`docker rm -f` on the app's `running-man-dind` container), then
+  delete `${HOLA_APP_DATA}/dind-docker` and `${HOLA_APP_DATA}/dind-sock`.
+  A fresh install has none of this.
 
 ## Publish
 
 ```bash
 ./bin/push-oci-package.sh running-man ghcr.io/try-hola apps
-# → ghcr.io/try-hola/running-man:0.1.1 (+ :latest) as loose OCI file layers
+# → ghcr.io/try-hola/running-man:<version> as loose OCI file layers
 ```
+
+A pre-release version (`1.0.0-rc.2`) publishes from its pull request on the
+`rc` channel and never moves `:latest` ([release channels](../../docs/release-channels.md)).
 
 ## Deploy
 
-Once a Hola server is running, deploy this package with the CLI:
-
 ```bash
-hola bundle deploy -p src/running-man/src --app-id running-man --port 3000
+hola install running-man --channel rc
 ```

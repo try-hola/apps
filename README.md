@@ -33,7 +33,7 @@ at `<app>.<HOLA_BASE_DOMAIN>` — **no host ports**, ingress is Traefik-only).
 | 🤖 Open WebUI | Self-hosted AI chat UI for any OpenAI-compatible API, with optional local models via Ollama |
 | 📄 Paperless-ngx | Document management — scan, index, and archive your documents |
 | 📅 Postiz | Open-source social media scheduling tool with AI features |
-| 🏃 Running Man | Provision and manage pools of self-hosted GitHub Actions runners |
+| 🏃 Running Man | Run GitHub Actions jobs in disposable linux/arm64 runners on your own paired Apple Silicon Mac, from a web dashboard |
 | 📑 Stirling-PDF | Web PDF toolkit: merge, split, convert, OCR, sign and redact PDFs |
 | 📟 Tuxee | A tiny Debian Linux with a browser UI for files and persistent terminals |
 | 🐧 Ubuntu Webtop | A full Ubuntu desktop environment in your browser |
