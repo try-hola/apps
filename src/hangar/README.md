@@ -11,7 +11,7 @@ Reachable at `https://hangar.<HOLA_BASE_DOMAIN>` once installed.
 
 ## Stack
 
-- **Single container** (`hangar`, upstream **0.5.1**) — Python 3.14 + FastAPI backend that also serves the
+- **Single container** (`hangar`, upstream **0.5.2**) — Python 3.14 + FastAPI backend that also serves the
   built React SPA, on port **8000**. State is SQLite in the `data` volume (`/data`).
 - **No host ports** — Hola routes ingress through Traefik to container port **8000**.
 - A tiny one-shot `hangar-init` chowns the bind-mounted `/data` to Hangar's non-root
@@ -75,8 +75,8 @@ data instead, you can set `HANGAR_SEED_DEMO_DATA=true`.
 
 ### Agent access (MCP)
 
-Hangar 0.5.1 can let coding agents read its findings over [MCP](https://modelcontextprotocol.io)
-(upstream [`docs/agent-mcp.md`](https://github.com/get2knowio/hangar/blob/v0.5.1/docs/agent-mcp.md)).
+Hangar 0.5.2 can let coding agents read its findings over [MCP](https://modelcontextprotocol.io)
+(upstream [`docs/agent-mcp.md`](https://github.com/get2knowio/hangar/blob/v0.5.2/docs/agent-mcp.md)).
 The channel is **off** unless you tick **Agent access (MCP)** at install, which sets
 `HANGAR_AGENT_ACCESS=true`. With it on:
 
@@ -100,7 +100,7 @@ an external Postgres instead, set the discrete `HANGAR_POSTGRES_*` environment v
 (`HANGAR_POSTGRES_HOST` switches Hangar to Postgres and takes precedence over the SQLite
 default).
 
-## Upgrading to 2.0.0 (Hangar 0.5.1)
+## Upgrading to 2.0.0 (Hangar 0.5.2)
 
 This is a **breaking** bundle major, and Hola asks you to confirm it and takes a backup first
 (`preUpgradeBackup: required`):
@@ -110,13 +110,13 @@ This is a **breaking** bundle major, and Hola asks you to confirm it and takes a
 - **`HANGAR_SESSION_SECRET` is new and required.** Hangar refuses to start in OIDC mode (since
   0.4.0) without an allowlist and a dedicated session secret; this package supplies both. Everyone is
   signed out once, because sessions are no longer signed with the encryption key.
-- **One-way database migration.** On first start Hangar 0.5.1 writes its own pre-migration
+- **One-way database migration.** On first start Hangar 0.5.2 writes its own pre-migration
   backup under `/data` and migrates the SQLite database in one transaction (Alembic). An older
   Hangar refuses to start on the migrated database, so going back means restoring the
   pre-upgrade snapshot, not just the old bundle. Upstream's
-  [upgrade notes](https://github.com/get2knowio/hangar/blob/v0.5.1/CHANGELOG.md) (read those of
-  0.4.0, 0.5.0 and 0.5.1: 1.4.x ships Hangar 0.3.11, and upstream rehearses 0.3.11 → 0.5.x directly) and
-  [upgrade and rollback guide](https://github.com/get2knowio/hangar/blob/v0.5.1/docs/operations/upgrade-rollback.md)
+  [upgrade notes](https://github.com/get2knowio/hangar/blob/v0.5.2/CHANGELOG.md) (read those of
+  0.4.0, 0.5.0, 0.5.1 and 0.5.2: 1.4.x ships Hangar 0.3.11, and upstream rehearses 0.3.11 → 0.5.x directly) and
+  [upgrade and rollback guide](https://github.com/get2knowio/hangar/blob/v0.5.2/docs/operations/upgrade-rollback.md)
   have the details.
 - **Scores change on upgrade, honestly.** Coming from 1.4.x (Hangar 0.3.11), both of these apply,
   each announced by one entry in the score history:
@@ -130,10 +130,15 @@ This is a **breaking** bundle major, and Hola asks you to confirm it and takes a
   (for example `dependency_graph`, `readme_badges`, and 0.5.1's new private vulnerability
   reporting check from catalog v3) appear as *Preview · not scored* and are scored nowhere until
   you accept them.
+- **Hangar 0.5.2** adds no migration over 0.5.1. Its connection switcher shows each connection's
+  health (a read-only connection is labelled in words, not shown yellow); accepting preview checks
+  states why any repository's score did not change, and offers a refresh when repositories are
+  awaiting their next sync; and *Add connection* can adopt a GitHub App that already exists on
+  GitHub (for example one left behind by an earlier install) instead of creating a second one.
 
 ### Pre-release
 
-`2.0.0-rc.4` (Hangar 0.5.1) is published on the `rc` channel from
+`2.0.0-rc.5` (Hangar 0.5.2) is published on the `rc` channel from
 [try-hola/apps#263](https://github.com/try-hola/apps/pull/263) while it is qualified; the stable
 channel stays on 1.4.x until it graduates. Install it deliberately on the `rc` channel, as
 [release channels](../../docs/release-channels.md) describes.
