@@ -73,6 +73,14 @@ other path, `/health` included, stays behind sign-in.
    host's certificate depends on how the Hola host's TLS is set up; a
    self-signed authority needs the worker's `--ca-cert`.
 
+## Upgrading from 1.0.0-rc.2 (Running Man 0.4.0)
+
+No setting, port or volume changes. The database migrates on start, and a paired
+Mac worker keeps working. The GitHub App created by 0.4.0 lacks the new
+**Variables: Read and write** permission, which only the cloud switch uses; add
+it in GitHub without re-creating the App. `APP_SECRET` now also encrypts the
+optional usage credentials, so keep it unchanged.
+
 ## Upgrading from 0.1.x
 
 Bundle 1.0.0 is a breaking upgrade (`upgrade.breaking`, pre-upgrade backup
@@ -80,7 +88,7 @@ required):
 
 - Pools are removed and their data is not migrated; the database migrates
   forward on start.
-- The GitHub App created by 0.1.x lacks permissions 0.4.0 needs: use
+- The GitHub App created by 0.1.x lacks permissions this release needs: use
   **Settings → Re-create GitHub App**.
 - Hola does not remove services a new release no longer declares, so the
   0.1.x `running-man-dind` container keeps running after the upgrade. Remove it
@@ -95,7 +103,7 @@ required):
 # → ghcr.io/try-hola/running-man:<version> as loose OCI file layers
 ```
 
-A pre-release version (`1.0.0-rc.2`) publishes from its pull request on the
+A pre-release version (`1.0.0-rc.3`) publishes from its pull request on the
 `rc` channel and never moves `:latest` ([release channels](../../docs/release-channels.md)).
 
 ## Deploy
