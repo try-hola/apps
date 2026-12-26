@@ -165,7 +165,7 @@
   "security": {
     "bundleVersion": "3.1.0",
     "bundleDigest": "sha256:8e53e4bec68fbe41c306523103fd3023889898f0ac75eab2a1d2c9e36405f237",
-    "attestedAt": "2026-12-24T02:58:30Z",
+    "attestedAt": "2026-12-24T11:52:46Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/backrest:3.1.0",
@@ -177,10 +177,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5f7826b5bac879c515656d4a11db5396bc2a7c85cc7b7b982cfce0a08af3afaf",
-        "updatedAt": "2026-12-24T01:36:47Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-24T02:57:34Z",
+      "scannedAt": "2026-12-24T11:50:48Z",
       "images": [
         {
           "service": "backrest",

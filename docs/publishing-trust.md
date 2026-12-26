@@ -56,6 +56,24 @@ job: identical bytes push nothing, and the attestations are made again.
 their registries); that an image has no vulnerabilities (a scan reports the advisories in one
 database snapshot at one time); bundles published before this pipeline, unless backfilled.
 
+### Oldest supported Hola: 0.11.0-rc.21
+
+The oldest Hola release the catalog supports is **0.11.0-rc.21** (tag `cli-v0.11.0-rc.21`,
+2026-12-24): the scan summaries this repository attests are written for it and later releases.
+It is the first release that verifies these attestations at all, and it accepts the summary
+with both amendments below (A1 and A2). Releases up to 0.11.0-rc.20 still install from the
+catalog exactly as before: they verify the bundle signature only and never read an SBOM or
+scan attestation, so what a summary carries cannot change what they install. Builds of Hola
+from between spec 023 and amendments A1/A2, which were never released, would refuse a summary
+carrying the amended fields; they are not supported.
+
+Supporting rc.21 and later therefore needs no `minHolaVersion` floor on any bundle: the floor
+describes what a bundle's own files need from the host, and turning the amendments on changes
+only the attested summary, never a bundle's bytes or digest. A version that is listed today
+stays listed in `versions[]` exactly as before. Raise this release (and say so here) in the
+same reviewed pull request that turns on a summary field an older supported release would
+refuse.
+
 ### Verify an attestation by hand
 
 ```bash
@@ -128,13 +146,14 @@ The attested scan summary lists each waiver that applied as `{ id, repository, e
 they are copied, `reason` is at most 500 characters on one line with no control characters, and
 `issue` is at most 200 characters with no spaces.
 
-The switch is **off**: `WAIVER_DETAILS: 'off'` in the "Attest the SBOMs and the scan summary"
-step of `build-and-publish.yml`, and `off` is also the default without the flag. A Hola server
-that predates amendment A1 treats a summary carrying `reason` or `issue` as malformed and, under
-the official `required` policy, refuses to install the bundle. Turn it on only once the oldest
-Hola release the catalog supports accepts A1: in a reviewed pull request, change that line to
-`'on'` together with the `bin/scan-summary.test.mjs` assertion that pins it off. Summaries
-attested while it was off stay valid; they just show no reason.
+The switch is **on** since 2026-12-24: `WAIVER_DETAILS: 'on'` in the "Attest the SBOMs and the
+scan summary" step of `build-and-publish.yml`, pinned by `bin/scan-summary.test.mjs` (`off` is
+still the default without the flag). Hola accepts A1 from 0.11.0-rc.21, the
+[oldest supported release](#oldest-supported-hola-0110-rc21); a Hola build that verifies scan
+summaries but predates A1 would treat a summary carrying `reason` or `issue` as malformed and,
+under the official `required` policy, refuse the bundle. Summaries attested while the switch
+was off stay valid; they just show no reason. Turning it off again is a reviewed change to the
+same two lines.
 
 ### Superseded-version data in the scan summary
 
@@ -163,13 +182,14 @@ digest of its id list. The build never fetches the feed. A snapshot older than 3
 by Hola as dated; nothing changes with age.
 
 `finalize --supersession-data on --kev-snapshot security/kev-snapshot.json
---previous-record qualification/<app>.json` emits both. The switch is **off**
-(`SUPERSESSION_DATA: 'off'` in the same workflow step), and off the summary is byte-identical to
-before. With it on, a missing or invalid snapshot fails the job. A Hola server that predates
-amendment A2 treats a summary carrying either field as malformed and, under the official
-`required` policy, refuses the bundle, so turn it on only once the oldest Hola release the
-catalog supports accepts A2 — in a reviewed pull request that also commits a reviewed snapshot
-and flips the `bin/scan-summary.test.mjs` assertion that pins it off.
+--previous-record qualification/<app>.json` emits both. The switch is **on** since 2026-12-24
+(`SUPERSESSION_DATA: 'on'` in the same workflow step, pinned by `bin/scan-summary.test.mjs`);
+off, the summary is byte-identical to before. With it on, a missing or invalid snapshot fails
+the job, and `bin/scan-summary.test.mjs` fails any pull request that leaves it on without a
+valid committed snapshot. Hola accepts A2 from 0.11.0-rc.21, the
+[oldest supported release](#oldest-supported-hola-0110-rc21); a Hola build that verifies scan
+summaries but predates A2 would treat a summary carrying either field as malformed and, under
+the official `required` policy, refuse the bundle.
 
 What this does not cover: a finding first listed as exploited after a version was published is
 only known to a later summary whose own ids, or the previously recorded version's, include it — a

@@ -1,6 +1,6 @@
 services:
   webtop:
-    image: lscr.io/linuxserver/webtop:ubuntu-kde-aca12e9a-ls187@sha256:0284659147534126fa9d727042fdfa14e5b2bf55162118548be03a5e46ccef9e
+    image: lscr.io/linuxserver/webtop:ubuntu-kde-86c6718f-ls201@sha256:c22db42421acdb5e676b08e9b9b70267ffa574fbb396c1759ef2fd60c611f442
     environment:
       PUID: ${PUID}
       PGID: ${PGID}

@@ -235,15 +235,18 @@ test('finalize --waiver-details takes on or off (default off), nothing else', ()
   assert.match(bad.stderr, /"on" or "off"/);
 });
 
-test('the publish workflow keeps waiver details off until Hola accepts them', () => {
+// On since 2026-12-24: Hola 0.11.0-rc.21, the oldest release the catalog supports, is
+// the first to verify scan attestations at all, and it accepts amendments A1 and A2
+// (docs/publishing-trust.md). Turning either off again is a reviewed change to this pin.
+test('the publish workflow copies waiver details into the summary (amendment A1)', () => {
   const wf = readFileSync(join(BIN, '..', '.github', 'workflows', 'build-and-publish.yml'), 'utf8');
-  assert.match(wf, /WAIVER_DETAILS: 'off'/);
+  assert.match(wf, /WAIVER_DETAILS: 'on'/);
   assert.match(wf, /--waiver-details "\$WAIVER_DETAILS"/);
 });
 
-test('the publish workflow keeps supersession data off until Hola accepts amendment A2', () => {
+test('the publish workflow adds supersession data to the summary (amendment A2)', () => {
   const wf = readFileSync(join(BIN, '..', '.github', 'workflows', 'build-and-publish.yml'), 'utf8');
-  assert.match(wf, /SUPERSESSION_DATA: 'off'/);
+  assert.match(wf, /SUPERSESSION_DATA: 'on'/);
   assert.match(wf, /--supersession-data "\$SUPERSESSION_DATA" --kev-snapshot security\/kev-snapshot\.json/);
 });
 

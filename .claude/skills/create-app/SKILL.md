@@ -158,10 +158,9 @@ Only meaningful when `isSecret: true`. `length` is in bytes (default 32).
   upstream's docs say "Fernet key" specifically; for everything else, prefer
   `hex` or `base64`.
 - **`base64-standard`** — standard base64 (`+`, `/`) with `=` padding, e.g.
-  the part after `base64:` in a Laravel `APP_KEY`. Not usable yet: no Hola
-  release mints it, so `bin/validate-manifest.mjs` refuses it until the
-  release that does is recorded (then it needs `minHolaVersion` at or above
-  that release).
+  the part after `base64:` in a Laravel `APP_KEY`. Needs `minHolaVersion`
+  at or above `0.11.0-rc.19`, the first Hola release that mints it;
+  `bin/validate-manifest.mjs` refuses a lower or missing floor.
 
 ### 4.5 Worked examples
 

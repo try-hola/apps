@@ -13,11 +13,7 @@ Report it privately through GitHub's
 [private vulnerability reporting](https://github.com/try-hola/apps/security/advisories/new)
 for this repository.
 
-> **Not available yet (checked 2026-12-15):** private vulnerability reporting is currently
-> **disabled** on this repository. Until the owner enables it, follow the Hola platform's
-> process in [try-hola/hola's SECURITY.md](https://github.com/try-hola/hola/blob/main/SECURITY.md):
-> open an issue titled **"Security contact request"** that contains **no details**, and a
-> maintainer will arrange a private channel.
+Private vulnerability reporting is enabled on this repository (checked 2026-12-24).
 
 Please include the affected app (`src/<app>`) or workflow, the impact, and the steps to
 reproduce.
@@ -33,5 +29,7 @@ reproduce.
 
 ## What to expect
 
-We aim to acknowledge a report within **5 business days**, the same commitment as the Hola
-platform.
+The maintainer, [@pofallon](https://github.com/pofallon), acknowledges every report within 7 days. Once a report is confirmed, we share a plan for the fix; we do not promise a fix date. We follow a 90-day coordinated-disclosure window.
+
+This is the same commitment as the
+[Hola platform](https://github.com/try-hola/hola/blob/main/SECURITY.md#what-to-expect).

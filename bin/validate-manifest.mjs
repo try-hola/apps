@@ -908,19 +908,20 @@ const MCP_MIN_HOLA_VERSION = '0.11.0-rc.19';
 // The first Hola release whose secret generator mints `generate.kind:
 // "base64-standard"` (standard base64 with `=` padding, try-hola/hola#707). An
 // older host does not know the kind, so it cannot fill the secret the bundle
-// needs: an ERROR, like the mcp floor. `null` means no Hola release mints it
-// yet, and every use is refused. Set it to that release's version in the change
-// that lets the first bundle use the kind.
-const BASE64_STANDARD_MIN_HOLA_VERSION = null;
+// needs: an ERROR, like the mcp floor. `0.11.0-rc.19` (tag cli-v0.11.0-rc.19)
+// is the first release whose `packages/shared` validator and generator know the
+// kind; rc.18 does not. Ordered by semver like the mcp floor, so rc.19, every
+// later release candidate and 0.11.0 pass, and rc.18 and older are refused.
+const BASE64_STANDARD_MIN_HOLA_VERSION = '0.11.0-rc.19';
 
 // The first Hola release that honours `auth.oidc.roleClaim.shape: "array"`
 // (try-hola/hola#704). An older host ignores `shape` and emits the claim as a
 // plain string, so an app that reads roles from a list claim would get no admin:
-// an ERROR, like the base64-standard floor. `null` means no Hola release honours
-// it yet, and every use is refused. Set it to that release's version in the
-// change that lets the first bundle use it. `shape: "string"` is what every host
-// already emits, so it needs no floor.
-const ROLE_CLAIM_ARRAY_MIN_HOLA_VERSION = null;
+// an ERROR, like the base64-standard floor. `0.11.0-rc.21` (tag
+// cli-v0.11.0-rc.21) is the first release carrying `OidcRoleClaimShape`; rc.20
+// does not. `shape: "string"` is what every host already emits, so it needs no
+// floor.
+const ROLE_CLAIM_ARRAY_MIN_HOLA_VERSION = '0.11.0-rc.21';
 
 /** Semver precedence (prerelease below its release), like compareVersions in hola. */
 function compareHolaVersions(a, b) {
@@ -1155,8 +1156,7 @@ function checkUpgradeValueFloor(app, manifest, issues) {
 
 /**
  * A `defaultEnv` entry generating `base64-standard` needs a readable floor at or
- * above `since`, the first Hola release that mints that kind; while `since` is
- * null no release does and the entry is refused outright.
+ * above `since`, the first Hola release that mints that kind.
  */
 function checkGenerateKinds(app, manifest, issues, since = BASE64_STANDARD_MIN_HOLA_VERSION) {
   if (!Array.isArray(manifest?.defaultEnv)) return;
@@ -1164,11 +1164,7 @@ function checkGenerateKinds(app, manifest, issues, since = BASE64_STANDARD_MIN_H
   for (const [i, entry] of manifest.defaultEnv.entries()) {
     if (entry?.generate?.kind !== 'base64-standard') continue;
     const at = `${app}/defaultEnv[${i}].generate.kind`;
-    if (since === null) {
-      issues.push(
-        `${at}: base64-standard is minted by no released Hola yet (try-hola/hola#707) — use hex, base64 or fernet until the release that ships it`,
-      );
-    } else if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor)) {
+    if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor)) {
       issues.push(
         `${at}: base64-standard needs minHolaVersion at least ${since}, the first Hola release that mints it; an older host could not fill this secret`,
       );
@@ -1180,15 +1176,15 @@ function checkGenerateKinds(app, manifest, issues, since = BASE64_STANDARD_MIN_H
   }
 }
 
+/**
+ * `auth.oidc.roleClaim.shape: "array"` needs a readable floor at or above
+ * `since`, the first Hola release that emits the claim as a list.
+ */
 function checkRoleClaimShape(app, manifest, issues, since = ROLE_CLAIM_ARRAY_MIN_HOLA_VERSION) {
   if (manifest?.auth?.oidc?.roleClaim?.shape !== 'array') return;
   const at = `${app}/auth.oidc.roleClaim.shape`;
   const floor = manifest.minHolaVersion;
-  if (since === null) {
-    issues.push(
-      `${at}: "array" is honoured by no released Hola yet (try-hola/hola#704) — an older host emits the claim as a string, so the app would see no admin role`,
-    );
-  } else if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor) || compareHolaVersions(floor, since) < 0) {
+  if (typeof floor !== 'string' || !HOLA_VERSION_RE.test(floor) || compareHolaVersions(floor, since) < 0) {
     issues.push(
       `${at}: "array" needs minHolaVersion at least ${since}, the first Hola release that honours it; an older host would emit the claim as a string`,
     );

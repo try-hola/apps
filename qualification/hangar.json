@@ -124,7 +124,7 @@
   "security": {
     "bundleVersion": "1.4.11",
     "bundleDigest": "sha256:ff898f470fdeb1e776d1941c45ae561042267e305d88249e0f75f24de5ffb6a3",
-    "attestedAt": "2026-12-23T15:31:22Z",
+    "attestedAt": "2026-12-24T11:50:09Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/hangar:1.4.11",
@@ -136,10 +136,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:30:29Z",
+      "scannedAt": "2026-12-24T11:49:11Z",
       "images": [
         {
           "service": "hangar",
@@ -150,9 +150,9 @@
           "counts": {
             "critical": 8,
             "high": 77,
-            "medium": 163,
+            "medium": 164,
             "low": 111,
-            "unknown": 23
+            "unknown": 22
           },
           "fixable": {
             "critical": 8,
@@ -239,9 +239,9 @@
           "counts": {
             "critical": 8,
             "high": 77,
-            "medium": 163,
+            "medium": 164,
             "low": 111,
-            "unknown": 23
+            "unknown": 22
           },
           "fixable": {
             "critical": 8,
@@ -328,9 +328,9 @@
           "counts": {
             "critical": 8,
             "high": 77,
-            "medium": 163,
+            "medium": 164,
             "low": 111,
-            "unknown": 23
+            "unknown": 22
           },
           "fixable": {
             "critical": 8,
@@ -417,9 +417,9 @@
           "counts": {
             "critical": 8,
             "high": 77,
-            "medium": 163,
+            "medium": 164,
             "low": 111,
-            "unknown": 23
+            "unknown": 22
           },
           "fixable": {
             "critical": 8,

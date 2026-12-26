@@ -169,7 +169,7 @@
   "security": {
     "bundleVersion": "3.0.6",
     "bundleDigest": "sha256:79cf63c245fe872567924a536e2d1383d73cf6f0717b445d1b115fbd9e794152",
-    "attestedAt": "2026-12-23T15:35:15Z",
+    "attestedAt": "2026-12-24T11:52:13Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/paperless-ngx:3.0.6",
@@ -181,10 +181,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:33:33Z",
+      "scannedAt": "2026-12-24T11:49:00Z",
       "images": [
         {
           "service": "broker",
@@ -428,14 +428,14 @@
           "sbomName": "ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9",
           "counts": {
             "critical": 8,
-            "high": 190,
-            "medium": 427,
-            "low": 257,
-            "unknown": 111
+            "high": 191,
+            "medium": 428,
+            "low": 258,
+            "unknown": 112
           },
           "fixable": {
             "critical": 5,
-            "high": 135
+            "high": 136
           },
           "fixableIds": {
             "critical": [
@@ -554,6 +554,7 @@
               "CVE-2026-49272",
               "CVE-2026-58049",
               "CVE-2026-6460",
+              "CVE-2026-6467",
               "CVE-2026-64830",
               "CVE-2026-64832",
               "CVE-2026-64833",
@@ -593,14 +594,14 @@
           "sbomName": "ghcr.io/paperless-ngx/paperless-ngx:3.5.1@sha256:8508853b8a0f8394074260957d0be186c8c64f346973b24a7583de4580f306b9",
           "counts": {
             "critical": 8,
-            "high": 190,
-            "medium": 427,
-            "low": 257,
-            "unknown": 111
+            "high": 191,
+            "medium": 428,
+            "low": 258,
+            "unknown": 112
           },
           "fixable": {
             "critical": 5,
-            "high": 135
+            "high": 136
           },
           "fixableIds": {
             "critical": [
@@ -719,6 +720,7 @@
               "CVE-2026-49272",
               "CVE-2026-58049",
               "CVE-2026-6460",
+              "CVE-2026-6467",
               "CVE-2026-64830",
               "CVE-2026-64832",
               "CVE-2026-64833",

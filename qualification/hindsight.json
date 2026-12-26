@@ -455,7 +455,7 @@
   "security": {
     "bundleVersion": "0.3.2",
     "bundleDigest": "sha256:937bc1e7f1ddb8f965889a2904a62d9eab187304f4aad7f5cead5664b9d1de4d",
-    "attestedAt": "2026-12-24T02:24:03Z",
+    "attestedAt": "2026-12-24T11:52:44Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/hindsight:0.3.2",
@@ -467,10 +467,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:2d91f4172bba9d8706b893f94bad1eee94732766e596c420b682639a0756089b",
-        "updatedAt": "2026-12-23T19:14:37Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-24T02:22:21Z",
+      "scannedAt": "2026-12-24T11:49:09Z",
       "images": [
         {
           "service": "hindsight",
@@ -543,9 +543,9 @@
           "counts": {
             "critical": 1,
             "high": 45,
-            "medium": 95,
+            "medium": 96,
             "low": 71,
-            "unknown": 20
+            "unknown": 19
           },
           "fixable": {
             "critical": 0,
@@ -591,9 +591,9 @@
           "counts": {
             "critical": 1,
             "high": 45,
-            "medium": 95,
+            "medium": 96,
             "low": 71,
-            "unknown": 20
+            "unknown": 19
           },
           "fixable": {
             "critical": 0,
@@ -639,9 +639,9 @@
           "counts": {
             "critical": 1,
             "high": 45,
-            "medium": 95,
+            "medium": 96,
             "low": 71,
-            "unknown": 20
+            "unknown": 19
           },
           "fixable": {
             "critical": 0,
@@ -687,9 +687,9 @@
           "counts": {
             "critical": 1,
             "high": 45,
-            "medium": 95,
+            "medium": 96,
             "low": 71,
-            "unknown": 20
+            "unknown": 19
           },
           "fixable": {
             "critical": 0,
@@ -735,9 +735,9 @@
           "counts": {
             "critical": 4,
             "high": 74,
-            "medium": 133,
+            "medium": 134,
             "low": 85,
-            "unknown": 21
+            "unknown": 20
           },
           "fixable": {
             "critical": 1,
@@ -796,9 +796,9 @@
           "counts": {
             "critical": 4,
             "high": 74,
-            "medium": 133,
+            "medium": 134,
             "low": 85,
-            "unknown": 21
+            "unknown": 20
           },
           "fixable": {
             "critical": 1,

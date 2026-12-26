@@ -169,7 +169,7 @@
   "security": {
     "bundleVersion": "0.1.2",
     "bundleDigest": "sha256:a3769de9bafe633f88f54201bb8b1306fc963b05a60946f000cc05143c1328f9",
-    "attestedAt": "2026-12-23T15:37:07Z",
+    "attestedAt": "2026-12-24T11:53:19Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/open-webui:0.1.2",
@@ -181,10 +181,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:e6a6b9c0fa3d2c5412ad316ef36674523eb2a9532c5112c96954cb9aed515051",
-        "updatedAt": "2026-12-23T13:12:32Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
+        "updatedAt": "2026-12-24T07:22:07Z"
       },
-      "scannedAt": "2026-12-23T15:33:59Z",
+      "scannedAt": "2026-12-24T11:50:26Z",
       "images": [
         {
           "service": "ollama",
@@ -195,7 +195,7 @@
           "counts": {
             "critical": 0,
             "high": 6,
-            "medium": 51,
+            "medium": 52,
             "low": 3,
             "unknown": 0
           },
@@ -225,7 +225,7 @@
           "counts": {
             "critical": 0,
             "high": 6,
-            "medium": 51,
+            "medium": 52,
             "low": 3,
             "unknown": 0
           },
@@ -254,10 +254,10 @@
           "sbomName": "ghcr.io/open-webui/open-webui:v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10",
           "counts": {
             "critical": 10,
-            "high": 168,
-            "medium": 748,
-            "low": 419,
-            "unknown": 476
+            "high": 185,
+            "medium": 761,
+            "low": 425,
+            "unknown": 443
           },
           "fixable": {
             "critical": 3,
@@ -356,10 +356,10 @@
           "sbomName": "ghcr.io/open-webui/open-webui:v0.14.0@sha256:91698f9fdb11b70a07db780f95a1d4dd06ffdfa36a0830424bb0ff4312e12c10",
           "counts": {
             "critical": 10,
-            "high": 168,
-            "medium": 748,
-            "low": 419,
-            "unknown": 476
+            "high": 185,
+            "medium": 761,
+            "low": 425,
+            "unknown": 443
           },
           "fixable": {
             "critical": 3,
