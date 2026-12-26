@@ -26,11 +26,14 @@ OIDC client and Hangar runs the OIDC Authorization-Code + PKCE flow against it d
 Authentik username is recorded as the operator in Hangar's audit log.
 
 **Only Hola admins can sign in.** Hangar holds a GitHub App private key and opens pull
-requests, so this package admits members of `hola-admins` only, as `code-server` does. Hola
-adds a `hangar_role` claim to the ID token (`admin` for members of `hola-admins`, `user` for
-everyone else) and Hangar admits `admin`, re-checking it on every request. Other Authentik
-users are turned away. If Hola cannot create the claim, nobody is admitted rather than
-everybody.
+requests, so this package admits members of `hola-admins` only, as `code-server` does.
+Hangar reads the standard `groups` claim, which Authentik's default *profile* scope mapping
+already includes in the ID token, and admits a user only if `hola-admins` is in it,
+re-checking on every request (`HANGAR_OIDC_GROUPS_CLAIM=groups`,
+`HANGAR_OIDC_ALLOWED_GROUPS=hola-admins`). Other Authentik users are turned away. Hola adds
+nothing Hangar-specific to Authentik: the package checks Hola's own admin group rather than
+defining a role of its own. A token without the claim, or without `hola-admins` in it, is
+refused, so a misconfigured provider admits nobody rather than everybody.
 
 > **Why not forward-auth?** Hangar's dashboard is a React SPA whose data layer is XHR
 > (`fetch`). Behind a forward-auth proxy, an unauthenticated XHR is answered with a
@@ -130,7 +133,7 @@ This is a **breaking** bundle major, and Hola asks you to confirm it and takes a
 
 ### Pre-release
 
-`2.0.0-rc.3` (Hangar 0.5.1) is published on the `rc` channel from
+`2.0.0-rc.4` (Hangar 0.5.1) is published on the `rc` channel from
 [try-hola/apps#263](https://github.com/try-hola/apps/pull/263) while it is qualified; the stable
 channel stays on 1.4.x until it graduates. Install it deliberately on the `rc` channel, as
 [release channels](../../docs/release-channels.md) describes.

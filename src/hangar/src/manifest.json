@@ -1,6 +1,6 @@
 {
   "name": "hangar",
-  "version": "2.0.0-rc.3",
+  "version": "2.0.0-rc.4",
   "title": "Hangar",
   "description": "Self-hosted fleet control plane — aggregate your git repos across providers, score each against a best-practice policy, and remediate hygiene drift via pull requests",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/hangar.svg",
@@ -62,12 +62,6 @@
         "clientId": "HANGAR_OIDC_CLIENT_ID",
         "clientSecret": "HANGAR_OIDC_CLIENT_SECRET",
         "redirectUri": "HANGAR_OIDC_REDIRECT_URL"
-      },
-      "roleClaim": {
-        "claim": "hangar_role",
-        "adminGroup": "hola-admins",
-        "adminValue": "admin",
-        "memberValue": "user"
       }
     }
   },
