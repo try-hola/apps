@@ -131,7 +131,7 @@
   "security": {
     "bundleVersion": "0.1.6",
     "bundleDigest": "sha256:b12492583871a5f04519ab26aaee7f8f35fc531c5a325a1b17429fd6e2af2348",
-    "attestedAt": "2026-12-27T11:30:17Z",
+    "attestedAt": "2026-12-27T13:41:25Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/running-man:0.1.6",
@@ -146,7 +146,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:84a7419e93d797bfb1dd951dcfa9609e3ada95716e90f57426b831139d3a499b",
         "updatedAt": "2026-12-27T07:16:26Z"
       },
-      "scannedAt": "2026-12-27T11:28:58Z",
+      "scannedAt": "2026-12-27T13:39:23Z",
       "images": [
         {
           "service": "running-man",
