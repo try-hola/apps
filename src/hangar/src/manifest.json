@@ -1,6 +1,6 @@
 {
   "name": "hangar",
-  "version": "2.0.0-rc.4",
+  "version": "2.0.0-rc.6",
   "title": "Hangar",
   "description": "Self-hosted fleet control plane — aggregate your git repos across providers, score each against a best-practice policy, and remediate hygiene drift via pull requests",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/hangar.svg",
@@ -41,7 +41,16 @@
       "isSecret": false,
       "type": "boolean",
       "label": "Agent access (MCP)",
-      "description": "Let coding agents read Hangar's findings over MCP at https://<this app>/mcp. Off by default. When on, an admin issues each agent a scoped, expiring token on Providers → Agent access, and the agent sends it as an Authorization: Bearer header; a browser session never opens these paths. Agents can read findings, fix plans and verifications, but cannot open pull requests."
+      "description": "The starting state of Hangar's agent channel (MCP at /mcp and Hola's MCP gateway). Off by default. Since Hangar 0.5.3 an admin can switch it on or off at any time on Providers → Agent access inside Hangar, and that choice wins over this value. When on, agents use a scoped, expiring token issued there, or come through Hola's MCP gateway; either way they can read findings and fix plans but cannot open pull requests."
+    },
+    {
+      "key": "HANGAR_AGENT_SERVICE_TOKEN",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "label": "MCP Gateway Token",
+      "description": "The read-only service token Hola's MCP gateway uses against Hangar's /mcp. It can read findings and fix plans, cannot open pull requests or request verifications, cannot reach any admin page, and is refused while agent access is off in Hangar. Generated for you; rotate it by changing this value and redeploying.",
+      "generate": { "kind": "hex", "length": 32 }
     }
   ],
   "defaults": {
@@ -68,7 +77,18 @@
   "upgrade": {
     "breaking": true,
     "preUpgradeBackup": "required",
-    "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases/tag/v0.5.2"
+    "upgradeNotesUrl": "https://github.com/get2knowio/hangar/releases/tag/v0.5.3"
   },
-  "accepts": ["backup@1", "auth@1"]
+  "accepts": ["backup@1", "auth@1", "mcp@1"],
+  "minHolaVersion": "0.11.0-rc.20",
+  "mcp": [
+    {
+      "id": "hangar",
+      "transport": "streamable-http",
+      "service": "hangar",
+      "port": 8000,
+      "path": "/mcp",
+      "auth": { "mode": "bearer", "secretEnv": "HANGAR_AGENT_SERVICE_TOKEN" }
+    }
+  ]
 }

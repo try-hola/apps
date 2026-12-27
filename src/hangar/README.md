@@ -11,7 +11,7 @@ Reachable at `https://hangar.<HOLA_BASE_DOMAIN>` once installed.
 
 ## Stack
 
-- **Single container** (`hangar`, upstream **0.5.2**) — Python 3.14 + FastAPI backend that also serves the
+- **Single container** (`hangar`, upstream **0.5.3**) — Python 3.14 + FastAPI backend that also serves the
   built React SPA, on port **8000**. State is SQLite in the `data` volume (`/data`).
 - **No host ports** — Hola routes ingress through Traefik to container port **8000**.
 - A tiny one-shot `hangar-init` chowns the bind-mounted `/data` to Hangar's non-root
@@ -75,23 +75,32 @@ data instead, you can set `HANGAR_SEED_DEMO_DATA=true`.
 
 ### Agent access (MCP)
 
-Hangar 0.5.2 can let coding agents read its findings over [MCP](https://modelcontextprotocol.io)
-(upstream [`docs/agent-mcp.md`](https://github.com/get2knowio/hangar/blob/v0.5.2/docs/agent-mcp.md)).
-The channel is **off** unless you tick **Agent access (MCP)** at install, which sets
-`HANGAR_AGENT_ACCESS=true`. With it on:
+Hangar 0.5.3 can let coding agents read its findings over [MCP](https://modelcontextprotocol.io)
+(upstream [`docs/agent-mcp.md`](https://github.com/get2knowio/hangar/blob/v0.5.3/docs/agent-mcp.md)).
+The channel starts **off** unless you tick **Agent access (MCP)** at install
+(`HANGAR_AGENT_ACCESS=true`). Since Hangar 0.5.3 an admin can switch it on or off at any time on
+**Providers → Agent access** inside Hangar, and that choice wins over the install value. With it on,
+agents reach Hangar two ways:
 
-- the endpoint is `https://hangar.<HOLA_BASE_DOMAIN>/mcp` (MCP streamable HTTP), plus the same
-  data as REST under `/api/v1/agent/`;
-- an admin issues each agent a scoped, expiring token (at most 90 days) on
-  **Providers → Agent access**; the agent sends it as `Authorization: Bearer <token>`, and a
-  browser session or cookie never opens these paths;
-- a token stops working when it is revoked or expires, or when the admin who issued it is no
-  longer in `hola-admins`.
+- **Through Hola's MCP gateway.** The manifest declares Hangar's endpoint (`mcp` block, id
+  `hangar`, `/mcp` on port 8000), so a host with Hola's MCP provider enabled lists it under
+  **Settings → MCP**. The gateway authenticates with a generated read-only service token
+  (`HANGAR_AGENT_SERVICE_TOKEN`): it can read findings and fix plans, cannot request
+  verifications, open pull requests or reach any admin page, and is refused while agent access is
+  off. Rotate it by changing the value and redeploying.
+- **Directly**, at `https://hangar.<HOLA_BASE_DOMAIN>/mcp` (MCP streamable HTTP) or the same data
+  as REST under `/api/v1/agent/`, with a scoped, expiring token (at most 90 days) that an admin
+  issues on **Providers → Agent access**, sent as `Authorization: Bearer <token>`. A browser
+  session or cookie never opens these paths, and a token stops working when it is revoked or
+  expires, or when the admin who issued it is no longer in `hola-admins`.
 
-Nothing else is needed on Hola: in OIDC mode there is no forward-auth proxy to route around.
-Agents can read findings, fix plans and verifications; this package does **not** enable agent
-fix pull requests (`HANGAR_AGENT_FIX_PR`). With the toggle off, `/mcp` and `/api/v1/agent/`
-are refused.
+The direct route stays reachable while agent access is on: this package adds no routing rules of
+its own, and limiting `/mcp` to the gateway is left to Hola. Failed agent sign-ins are throttled
+per client (30 a minute). Behind Hola's Traefik every direct client shares Traefik's address, so
+they share that budget unless `HANGAR_FORWARDED_ALLOW_IPS` names Traefik's address on the app
+network (see upstream [`docs/configuration.md`](https://github.com/get2knowio/hangar/blob/v0.5.3/docs/configuration.md));
+this package leaves it at Hangar's default. This package does **not** enable agent fix pull
+requests (`HANGAR_AGENT_FIX_PR`).
 
 ### Postgres (optional)
 
@@ -100,7 +109,7 @@ an external Postgres instead, set the discrete `HANGAR_POSTGRES_*` environment v
 (`HANGAR_POSTGRES_HOST` switches Hangar to Postgres and takes precedence over the SQLite
 default).
 
-## Upgrading to 2.0.0 (Hangar 0.5.2)
+## Upgrading to 2.0.0 (Hangar 0.5.3)
 
 This is a **breaking** bundle major, and Hola asks you to confirm it and takes a backup first
 (`preUpgradeBackup: required`):
@@ -110,13 +119,13 @@ This is a **breaking** bundle major, and Hola asks you to confirm it and takes a
 - **`HANGAR_SESSION_SECRET` is new and required.** Hangar refuses to start in OIDC mode (since
   0.4.0) without an allowlist and a dedicated session secret; this package supplies both. Everyone is
   signed out once, because sessions are no longer signed with the encryption key.
-- **One-way database migration.** On first start Hangar 0.5.2 writes its own pre-migration
+- **One-way database migration.** On first start Hangar 0.5.3 writes its own pre-migration
   backup under `/data` and migrates the SQLite database in one transaction (Alembic). An older
   Hangar refuses to start on the migrated database, so going back means restoring the
   pre-upgrade snapshot, not just the old bundle. Upstream's
-  [upgrade notes](https://github.com/get2knowio/hangar/blob/v0.5.2/CHANGELOG.md) (read those of
-  0.4.0, 0.5.0, 0.5.1 and 0.5.2: 1.4.x ships Hangar 0.3.11, and upstream rehearses 0.3.11 → 0.5.x directly) and
-  [upgrade and rollback guide](https://github.com/get2knowio/hangar/blob/v0.5.2/docs/operations/upgrade-rollback.md)
+  [upgrade notes](https://github.com/get2knowio/hangar/blob/v0.5.3/CHANGELOG.md) (read those of
+  0.4.0, 0.5.0, 0.5.1, 0.5.2 and 0.5.3: 1.4.x ships Hangar 0.3.11, and upstream rehearses 0.3.11 → 0.5.x directly) and
+  [upgrade and rollback guide](https://github.com/get2knowio/hangar/blob/v0.5.3/docs/operations/upgrade-rollback.md)
   have the details.
 - **Scores change on upgrade, honestly.** Coming from 1.4.x (Hangar 0.3.11), both of these apply,
   each announced by one entry in the score history:
@@ -135,10 +144,15 @@ This is a **breaking** bundle major, and Hola asks you to confirm it and takes a
   states why any repository's score did not change, and offers a refresh when repositories are
   awaiting their next sync; and *Add connection* can adopt a GitHub App that already exists on
   GitHub (for example one left behind by an earlier install) instead of creating a second one.
+- **Hangar 0.5.3** adds one migration (an `install_settings` table, taken under the same
+  pre-migration backup), so upgrading from an earlier 2.0.0 pre-release migrates again. It adds the
+  in-Hangar agent-access switch and the gateway's service token described in
+  [Agent access (MCP)](#agent-access-mcp), and this bundle needs Hola **0.11.0-rc.20** or later
+  (`minHolaVersion`), the first release that accepts an `mcp` declaration.
 
 ### Pre-release
 
-`2.0.0-rc.5` (Hangar 0.5.2) is published on the `rc` channel from
+`2.0.0-rc.6` (Hangar 0.5.3) is published on the `rc` channel from
 [try-hola/apps#263](https://github.com/try-hola/apps/pull/263) while it is qualified; the stable
 channel stays on 1.4.x until it graduates. Install it deliberately on the `rc` channel, as
 [release channels](../../docs/release-channels.md) describes.

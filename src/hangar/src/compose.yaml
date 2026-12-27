@@ -16,7 +16,7 @@
 # (preferred_username claim) is recorded as the operator identity in Hangar's audit log.
 services:
   hangar:
-    image: ghcr.io/get2knowio/hangar:0.5.2@sha256:8a7efda4a5da01b95280500bdce2dafc1591f12168c91e0dab2b147db7f0a4a7
+    image: ghcr.io/get2knowio/hangar:0.5.3@sha256:d73691929f500209f2a14289af43c299eee0cef656c9fda5250dd510d6394cbc
     environment:
       # Hangar is fail-closed: it refuses to start unless an access mode is chosen.
       # oidc = app-native login; Hangar validates the ID token and mints a signed session
@@ -67,6 +67,13 @@ services:
       # (manifest defaultEnv); default false keeps the channel closed if the value is absent.
       # Agent fix PRs (HANGAR_AGENT_FIX_PR) are deliberately NOT enabled.
       HANGAR_AGENT_ACCESS: "${HANGAR_AGENT_ACCESS:-false}"
+      # Since Hangar 0.5.3 that value is only the starting state: an admin can switch the
+      # channel on or off on Providers → Agent access, and the stored choice wins.
+      # Read-only service token for Hola's MCP gateway (manifest `mcp` block, bearer
+      # secretEnv). Hangar accepts it on /mcp only while agent access is on; it has
+      # findings:read only (no verify, no fix PRs) and never reaches an admin route.
+      # Gateway-only routing is Hola's job, not Hangar's: the package adds no route handling.
+      HANGAR_AGENT_SERVICE_TOKEN: "${HANGAR_AGENT_SERVICE_TOKEN}"
       # Persistence: SQLite on the mounted /data volume. The image already points
       # HANGAR_DATABASE_URL at /data/hangar.db; set the HANGAR_POSTGRES_* vars instead
       # if you'd rather run against an external Postgres.
@@ -91,7 +98,7 @@ services:
   # would restart this after it exits 0 so it never reaches service_completed_successfully
   # and the hangar service (which depends on that) is stuck Created forever.
   hangar-init:
-    image: ghcr.io/get2knowio/hangar:0.5.2@sha256:8a7efda4a5da01b95280500bdce2dafc1591f12168c91e0dab2b147db7f0a4a7
+    image: ghcr.io/get2knowio/hangar:0.5.3@sha256:d73691929f500209f2a14289af43c299eee0cef656c9fda5250dd510d6394cbc
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
