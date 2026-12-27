@@ -46,7 +46,7 @@ that as an entitlement error, and an API-key provider is the fallback.
 
 **Through Hola's MCP gateway (recommended).** The package declares three `mcp@1` endpoints, `bank1`
 to `bank3`, one per memory bank named in the *MCP memory bank 1/2/3* settings (bank 1 defaults to
-`default`; an empty slot is shown as invalid and is not routed). Agents reach them through Hola's
+`default`; an empty slot reads as "Not in use", is not offered for consent and is not routed). Agents reach them through Hola's
 single MCP address with Hola's sign-in; the gateway presents the app a separate **MCP Gateway Token**.
 
 - The MCP Gateway Token opens `/mcp` and **not** the REST API; the Agent API Key opens REST and **not**

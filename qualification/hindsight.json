@@ -35,7 +35,7 @@
       "id": "mcp-three-bank-slots",
       "severity": "informational",
       "issues": [],
-      "summary": "Three fixed bank slots (bank1 to bank3) are available; an empty slot is shown as invalid and is not routed."
+      "summary": "Three fixed bank slots (bank1 to bank3) are available; an empty slot reads as not in use (`unused`), is not offered for consent and is not routed."
     }
   ],
   "upgradeAudit": {
