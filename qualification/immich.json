@@ -186,7 +186,7 @@
   "security": {
     "bundleVersion": "2.1.6",
     "bundleDigest": "sha256:e3548e510ace28f33ea54a3f4cc08eb6eec1529ffc9e508e6196b770ad264265",
-    "attestedAt": "2026-12-26T19:16:05Z",
+    "attestedAt": "2026-12-27T22:25:17Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/immich:2.1.6",
@@ -198,10 +198,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:13:01Z",
+      "scannedAt": "2026-12-27T22:22:31Z",
       "images": [
         {
           "service": "immich-machine-learning",
@@ -212,8 +212,8 @@
           "counts": {
             "critical": 3,
             "high": 37,
-            "medium": 95,
-            "low": 69,
+            "medium": 94,
+            "low": 70,
             "unknown": 29
           },
           "fixable": {
@@ -258,8 +258,8 @@
           "counts": {
             "critical": 3,
             "high": 37,
-            "medium": 95,
-            "low": 69,
+            "medium": 94,
+            "low": 70,
             "unknown": 29
           },
           "fixable": {
@@ -374,8 +374,8 @@
           "counts": {
             "critical": 13,
             "high": 131,
-            "medium": 215,
-            "low": 110,
+            "medium": 214,
+            "low": 111,
             "unknown": 38
           },
           "fixable": {
@@ -502,8 +502,8 @@
           "counts": {
             "critical": 13,
             "high": 131,
-            "medium": 215,
-            "low": 110,
+            "medium": 214,
+            "low": 111,
             "unknown": 38
           },
           "fixable": {
@@ -688,8 +688,8 @@
           "counts": {
             "critical": 3,
             "high": 171,
-            "medium": 208,
-            "low": 147,
+            "medium": 202,
+            "low": 153,
             "unknown": 34
           },
           "fixable": {
@@ -845,8 +845,8 @@
           "counts": {
             "critical": 3,
             "high": 171,
-            "medium": 208,
-            "low": 140,
+            "medium": 202,
+            "low": 146,
             "unknown": 34
           },
           "fixable": {

@@ -147,7 +147,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:02220feb95792181bb7c2a2e102da0de9d2969a79e03ff7846044a4ae034af5c",
-    "attestedAt": "2026-12-26T19:16:18Z",
+    "attestedAt": "2026-12-27T22:26:01Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/stirling-pdf:0.1.1",
@@ -159,10 +159,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:14:39Z",
+      "scannedAt": "2026-12-27T22:24:40Z",
       "images": [
         {
           "service": "stirling-pdf",

@@ -160,7 +160,7 @@
   "security": {
     "bundleVersion": "2.0.7",
     "bundleDigest": "sha256:f2d0ce9c4f4e242dc67113e435232361976de080d07f7ac4ef090ab7b63b56c0",
-    "attestedAt": "2026-12-26T19:16:32Z",
+    "attestedAt": "2026-12-27T22:26:27Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/mealie:2.0.7",
@@ -172,10 +172,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:14:53Z",
+      "scannedAt": "2026-12-27T22:24:33Z",
       "images": [
         {
           "service": "mealie",
@@ -186,9 +186,9 @@
           "counts": {
             "critical": 6,
             "high": 118,
-            "medium": 350,
-            "low": 204,
-            "unknown": 106
+            "medium": 344,
+            "low": 210,
+            "unknown": 107
           },
           "fixable": {
             "critical": 2,
@@ -286,9 +286,9 @@
           "counts": {
             "critical": 6,
             "high": 118,
-            "medium": 350,
-            "low": 204,
-            "unknown": 106
+            "medium": 344,
+            "low": 210,
+            "unknown": 107
           },
           "fixable": {
             "critical": 2,

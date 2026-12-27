@@ -163,7 +163,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:dcdb8c4dcda118ca14043f08ff9f5ccf6e944d2a5ed4d0a926ba06dbcdf710c4",
-    "attestedAt": "2026-12-26T19:17:04Z",
+    "attestedAt": "2026-12-27T22:26:37Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/karakeep:0.1.0",
@@ -175,10 +175,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:14:41Z",
+      "scannedAt": "2026-12-27T22:24:13Z",
       "images": [
         {
           "service": "karakeep",
@@ -189,9 +189,9 @@
           "counts": {
             "critical": 10,
             "high": 153,
-            "medium": 380,
-            "low": 249,
-            "unknown": 114
+            "medium": 376,
+            "low": 253,
+            "unknown": 115
           },
           "fixable": {
             "critical": 0,
@@ -250,9 +250,9 @@
           "counts": {
             "critical": 10,
             "high": 152,
-            "medium": 378,
-            "low": 247,
-            "unknown": 109
+            "medium": 374,
+            "low": 251,
+            "unknown": 110
           },
           "fixable": {
             "critical": 0,
@@ -311,8 +311,8 @@
           "counts": {
             "critical": 1,
             "high": 53,
-            "medium": 185,
-            "low": 142,
+            "medium": 179,
+            "low": 148,
             "unknown": 52
           },
           "fixable": {
@@ -344,8 +344,8 @@
           "counts": {
             "critical": 2,
             "high": 233,
-            "medium": 182,
-            "low": 124,
+            "medium": 181,
+            "low": 125,
             "unknown": 57
           },
           "fixable": {

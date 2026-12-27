@@ -126,7 +126,7 @@
   "security": {
     "bundleVersion": "2.0.6",
     "bundleDigest": "sha256:fe3bd8ebda7a88167293d6167b421d513dc5001f64b247edbd16ed91278471bd",
-    "attestedAt": "2026-12-26T19:17:22Z",
+    "attestedAt": "2026-12-27T22:24:43Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/guacamole:2.0.6",
@@ -138,10 +138,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:14:52Z",
+      "scannedAt": "2026-12-27T22:22:29Z",
       "images": [
         {
           "service": "guacamole",
