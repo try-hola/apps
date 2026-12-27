@@ -147,7 +147,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:02220feb95792181bb7c2a2e102da0de9d2969a79e03ff7846044a4ae034af5c",
-    "attestedAt": "2026-12-24T11:51:44Z",
+    "attestedAt": "2026-12-26T19:16:18Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/stirling-pdf:0.1.1",
@@ -159,10 +159,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:50:29Z",
+      "scannedAt": "2026-12-26T19:14:39Z",
       "images": [
         {
           "service": "stirling-pdf",
@@ -173,7 +173,7 @@
           "counts": {
             "critical": 1,
             "high": 3,
-            "medium": 324,
+            "medium": 327,
             "low": 15,
             "unknown": 0
           },
@@ -201,7 +201,7 @@
           "counts": {
             "critical": 1,
             "high": 3,
-            "medium": 324,
+            "medium": 327,
             "low": 15,
             "unknown": 0
           },
@@ -225,9 +225,17 @@
         {
           "id": "CVE-2026-59414",
           "repository": "ghcr.io/stirling-tools/stirling-pdf",
-          "expires": "2027-01-22"
+          "expires": "2027-01-22",
+          "reason": "Spring Boot security 4.1.2 (fixed in 4.1.3): request matchers built with EndpointRequest and PathRequest may mishandle trailing slashes. Stirling-PDF's own code uses neither (checked in the 3.6.2 image), its built-in login is off in this bundle, and Hola's login gates every request. No fixed Stirling-PDF image exists yet (3.6.2 is the latest).",
+          "issue": "https://github.com/try-hola/apps/issues/309"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": []
+      }
     }
   }
 }

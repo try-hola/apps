@@ -186,7 +186,7 @@
   "security": {
     "bundleVersion": "2.1.6",
     "bundleDigest": "sha256:e3548e510ace28f33ea54a3f4cc08eb6eec1529ffc9e508e6196b770ad264265",
-    "attestedAt": "2026-12-24T11:52:03Z",
+    "attestedAt": "2026-12-26T19:16:05Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/immich:2.1.6",
@@ -198,10 +198,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:20Z",
+      "scannedAt": "2026-12-26T19:13:01Z",
       "images": [
         {
           "service": "immich-machine-learning",
@@ -212,9 +212,9 @@
           "counts": {
             "critical": 3,
             "high": 37,
-            "medium": 85,
-            "low": 70,
-            "unknown": 19
+            "medium": 95,
+            "low": 69,
+            "unknown": 29
           },
           "fixable": {
             "critical": 2,
@@ -258,9 +258,9 @@
           "counts": {
             "critical": 3,
             "high": 37,
-            "medium": 85,
-            "low": 70,
-            "unknown": 19
+            "medium": 95,
+            "low": 69,
+            "unknown": 29
           },
           "fixable": {
             "critical": 2,
@@ -374,9 +374,9 @@
           "counts": {
             "critical": 13,
             "high": 131,
-            "medium": 204,
-            "low": 111,
-            "unknown": 28
+            "medium": 215,
+            "low": 110,
+            "unknown": 38
           },
           "fixable": {
             "critical": 10,
@@ -502,9 +502,9 @@
           "counts": {
             "critical": 13,
             "high": 131,
-            "medium": 204,
-            "low": 111,
-            "unknown": 28
+            "medium": 215,
+            "low": 110,
+            "unknown": 38
           },
           "fixable": {
             "critical": 10,
@@ -688,9 +688,9 @@
           "counts": {
             "critical": 3,
             "high": 171,
-            "medium": 193,
-            "low": 153,
-            "unknown": 24
+            "medium": 208,
+            "low": 147,
+            "unknown": 34
           },
           "fixable": {
             "critical": 2,
@@ -845,9 +845,9 @@
           "counts": {
             "critical": 3,
             "high": 171,
-            "medium": 193,
-            "low": 146,
-            "unknown": 24
+            "medium": 208,
+            "low": 140,
+            "unknown": 34
           },
           "fixable": {
             "critical": 2,
@@ -998,74 +998,108 @@
         {
           "id": "CVE-2026-144304",
           "repository": "ghcr.io/immich-app/immich-machine-learning",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-63374",
           "repository": "ghcr.io/immich-app/immich-machine-learning",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2023-24538",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2023-24540",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2024-24790",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2025-68121",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-13221",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-31789",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-33845",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-42010",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-42496",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-8376",
           "repository": "ghcr.io/immich-app/postgres",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-42216",
           "repository": "ghcr.io/immich-app/immich-server",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         },
         {
           "id": "CVE-2026-42217",
           "repository": "ghcr.io/immich-app/immich-server",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/293"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": []
+      }
     }
   }
 }

@@ -123,7 +123,7 @@
   "security": {
     "bundleVersion": "1.4.6",
     "bundleDigest": "sha256:a161541c01b5b8bc965ee3cac76611b1ea27fb5a72743175088e5dbacdf71e34",
-    "attestedAt": "2026-12-24T11:50:25Z",
+    "attestedAt": "2026-12-26T19:14:10Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/n8n:1.4.6",
@@ -135,10 +135,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:11Z",
+      "scannedAt": "2026-12-26T19:12:57Z",
       "images": [
         {
           "service": "n8n",
@@ -453,14 +453,24 @@
         {
           "id": "CVE-2026-126837",
           "repository": "docker.io/n8nio/n8n",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/296"
         },
         {
           "id": "CVE-2026-137199",
           "repository": "docker.io/n8nio/n8n",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "cross-spawn 7.0.6 (fixed 7.1.0) in the image's Node modules. The advisory limits the flaw to Windows, where cmd.exe re-parses arguments passed to batch files; other platforms are not affected. This image is published and runs only as a Linux container (linux/amd64, linux/arm64), so the vulnerable path cannot run.",
+          "issue": "https://github.com/try-hola/apps/issues/296"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": []
+      }
     }
   }
 }

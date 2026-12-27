@@ -138,7 +138,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:dae5d4436e5bd25e670c537798f3f6d4031fa9a7638ad9f711cf1cca658ce5cf",
-    "attestedAt": "2026-12-24T11:50:28Z",
+    "attestedAt": "2026-12-26T19:14:03Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/code-server:0.1.1",
@@ -150,10 +150,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:04Z",
+      "scannedAt": "2026-12-26T19:13:04Z",
       "images": [
         {
           "service": "code-server",
@@ -163,10 +163,10 @@
           "sbomName": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
           "counts": {
             "critical": 3,
-            "high": 103,
-            "medium": 166,
-            "low": 127,
-            "unknown": 25
+            "high": 104,
+            "medium": 183,
+            "low": 122,
+            "unknown": 32
           },
           "fixable": {
             "critical": 2,
@@ -253,10 +253,10 @@
           "sbomName": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
           "counts": {
             "critical": 3,
-            "high": 103,
-            "medium": 166,
-            "low": 127,
-            "unknown": 25
+            "high": 104,
+            "medium": 183,
+            "low": 122,
+            "unknown": 32
           },
           "fixable": {
             "critical": 2,
@@ -343,10 +343,10 @@
           "sbomName": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
           "counts": {
             "critical": 3,
-            "high": 103,
-            "medium": 166,
-            "low": 127,
-            "unknown": 25
+            "high": 104,
+            "medium": 183,
+            "low": 122,
+            "unknown": 32
           },
           "fixable": {
             "critical": 2,
@@ -433,10 +433,10 @@
           "sbomName": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
           "counts": {
             "critical": 3,
-            "high": 103,
-            "medium": 166,
-            "low": 127,
-            "unknown": 25
+            "high": 104,
+            "medium": 183,
+            "low": 122,
+            "unknown": 32
           },
           "fixable": {
             "critical": 2,
@@ -582,14 +582,24 @@
         {
           "id": "CVE-2024-24790",
           "repository": "docker.io/codercom/code-server",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/286"
         },
         {
           "id": "CVE-2025-68121",
           "repository": "docker.io/codercom/code-server",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/286"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": []
+      }
     }
   }
 }

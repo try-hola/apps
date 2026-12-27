@@ -116,7 +116,7 @@
   "security": {
     "bundleVersion": "1.4.1",
     "bundleDigest": "sha256:63f35152c5712b96f10d5f677c358fadc62ffb3f226034f2af63964775bdd4e3",
-    "attestedAt": "2026-12-24T11:50:21Z",
+    "attestedAt": "2026-12-26T19:15:36Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/calibre-web:1.4.1",
@@ -128,10 +128,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:07Z",
+      "scannedAt": "2026-12-26T19:14:31Z",
       "images": [
         {
           "service": "calibre-web",
@@ -142,7 +142,7 @@
           "counts": {
             "critical": 2,
             "high": 46,
-            "medium": 469,
+            "medium": 472,
             "low": 23,
             "unknown": 0
           },
@@ -215,7 +215,7 @@
           "counts": {
             "critical": 2,
             "high": 46,
-            "medium": 469,
+            "medium": 472,
             "low": 23,
             "unknown": 0
           },
@@ -288,7 +288,7 @@
           "counts": {
             "critical": 2,
             "high": 46,
-            "medium": 469,
+            "medium": 472,
             "low": 23,
             "unknown": 0
           },
@@ -361,7 +361,7 @@
           "counts": {
             "critical": 2,
             "high": 46,
-            "medium": 469,
+            "medium": 472,
             "low": 23,
             "unknown": 0
           },
@@ -430,14 +430,26 @@
         {
           "id": "CVE-2026-115905",
           "repository": "lscr.io/linuxserver/calibre-web",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/285"
         },
         {
           "id": "CVE-2026-144304",
           "repository": "lscr.io/linuxserver/calibre-web",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/285"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": [
+          "CVE-2026-111497"
+        ]
+      }
     }
   }
 }

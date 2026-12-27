@@ -166,7 +166,7 @@
   "security": {
     "bundleVersion": "0.1.3",
     "bundleDigest": "sha256:548b53e1d43c63821f5a79572b72537d9adf36e8964d791879cc87cf7b5e1b0b",
-    "attestedAt": "2026-12-24T11:49:55Z",
+    "attestedAt": "2026-12-26T19:13:52Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/dozzle:0.1.3",
@@ -178,10 +178,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:12Z",
+      "scannedAt": "2026-12-26T19:12:55Z",
       "images": [
         {
           "service": "dozzle",
@@ -242,7 +242,13 @@
           "upstreamSignature": "not-declared"
         }
       ],
-      "waivers": []
+      "waivers": [],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": []
+      }
     }
   }
 }

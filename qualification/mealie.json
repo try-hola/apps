@@ -160,7 +160,7 @@
   "security": {
     "bundleVersion": "2.0.7",
     "bundleDigest": "sha256:f2d0ce9c4f4e242dc67113e435232361976de080d07f7ac4ef090ab7b63b56c0",
-    "attestedAt": "2026-12-24T11:50:32Z",
+    "attestedAt": "2026-12-26T19:16:32Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/mealie:2.0.7",
@@ -172,10 +172,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:a124b38ef7e3cfd97cca10bb2f30ae1f508873f6f1be1d1224caca6a3b994ebf",
-        "updatedAt": "2026-12-24T07:22:07Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
+        "updatedAt": "2026-12-26T13:10:01Z"
       },
-      "scannedAt": "2026-12-24T11:49:00Z",
+      "scannedAt": "2026-12-26T19:14:53Z",
       "images": [
         {
           "service": "mealie",
@@ -186,9 +186,9 @@
           "counts": {
             "critical": 6,
             "high": 118,
-            "medium": 335,
-            "low": 210,
-            "unknown": 94
+            "medium": 350,
+            "low": 204,
+            "unknown": 106
           },
           "fixable": {
             "critical": 2,
@@ -286,9 +286,9 @@
           "counts": {
             "critical": 6,
             "high": 118,
-            "medium": 335,
-            "low": 210,
-            "unknown": 94
+            "medium": 350,
+            "low": 204,
+            "unknown": 106
           },
           "fixable": {
             "critical": 2,
@@ -558,19 +558,33 @@
         {
           "id": "CVE-2026-135736",
           "repository": "ghcr.io/mealie-recipes/mealie",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/295"
         },
         {
           "id": "CVE-2026-144304",
           "repository": "ghcr.io/mealie-recipes/mealie",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/295"
         },
         {
           "id": "CVE-2025-68121",
           "repository": "docker.io/pgautoupgrade/pgautoupgrade",
-          "expires": "2027-01-21"
+          "expires": "2027-01-21",
+          "reason": "Present in the pinned image when the publish gate was introduced; an image bump is due within this window.",
+          "issue": "https://github.com/try-hola/apps/issues/290"
         }
-      ]
+      ],
+      "kev": {
+        "catalogVersion": "2026.12.23",
+        "dateReleased": "2026-12-23T17:48:01.4745Z",
+        "sha256": "a3f9e35384b410faf0a31248ec922163be10495022af76ba2086c2890a20ca4b",
+        "exploited": [
+          "CVE-2026-125350"
+        ]
+      }
     }
   }
 }
