@@ -1124,6 +1124,13 @@
           }
         },
         {
+          "version": "1.0.0-rc.8",
+          "channel": "rc",
+          "refs": {
+            "oci": "ghcr.io/try-hola/running-man:1.0.0-rc.8"
+          }
+        },
+        {
           "version": "1.0.0-rc.7",
           "channel": "rc",
           "refs": {
