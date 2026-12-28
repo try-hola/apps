@@ -12,7 +12,7 @@
 # job proposes the image bump; Renovate leaves this pin alone.
 services:
   craft-apps:
-    image: ghcr.io/try-hola/craft-apps-web:5b7e5739cc0a@sha256:bead88cab3dc8ad666431896339d457893b2980ff9e780fb3c6fb572fe4e3673
+    image: ghcr.io/try-hola/craft-apps-web:d77a138b50d3@sha256:8780d01402744c6156832f8354559b9e12b4080d04e3ee3812fb4f58e8756cfa
     expose:
       - "8080"
     # Nothing is written at run time except nginx's pid and temp files.
