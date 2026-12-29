@@ -1,6 +1,6 @@
 {
   "name": "running-man",
-  "version": "1.0.0-rc.8",
+  "version": "1.0.0-rc.9",
   "title": "Running Man",
   "description": "Run GitHub Actions jobs in disposable linux/arm64 runners on your own paired Apple Silicon Mac, from a web dashboard",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/running-man.svg",
@@ -68,7 +68,7 @@
   "upgrade": {
     "breaking": true,
     "preUpgradeBackup": "required",
-    "upgradeNotesUrl": "https://github.com/get2knowio/running-man/releases/tag/v0.8.1"
+    "upgradeNotesUrl": "https://github.com/get2knowio/running-man/releases/tag/v0.8.3"
   },
   "accepts": ["backup@1", "auth@1"]
 }
