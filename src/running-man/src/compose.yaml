@@ -1,11 +1,11 @@
-# Running Man 0.9.1 — the dashboard and server only. GitHub Actions jobs run on a
+# Running Man 0.9.2 — the dashboard and server only. GitHub Actions jobs run on a
 # paired Apple Silicon Mac (the Running Man worker), which polls this server over
 # HTTPS; nothing here starts a container. So there is one service: no
 # Docker-in-Docker sidecar, no Docker socket and no privileged grant (0.1.x needed
 # all three for its pools, which 0.4.0 removed).
 services:
   running-man:
-    image: ghcr.io/get2knowio/running-man:0.9.1@sha256:df7f80d14296c26c9a580892e3730987565a3471e003ccc8b13efdaa562c9bef
+    image: ghcr.io/get2knowio/running-man:0.9.2@sha256:bf9d15ff1ddb6212c41aa53c354da725ca97f328fd1d053edf552811ffbff44a
     environment:
       # Browser-visible URL: GitHub App callbacks, and the server URL embedded in
       # Mac pairing tokens (WORKER_URL defaults to it).
