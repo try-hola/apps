@@ -73,6 +73,12 @@ other path, `/health` included, stays behind sign-in.
    host's certificate depends on how the Hola host's TLS is set up; a
    self-signed authority needs the worker's `--ca-cert`.
 
+## Upgrading from 1.0.0-rc.10 (Running Man 0.9.0)
+
+No setting, port, volume or database change; 0.9.0 can open the same database.
+Spend, waiting jobs and savings now count every repository served, so the
+month's figure can rise.
+
 ## Upgrading from 1.0.0-rc.9 (Running Man 0.8.3)
 
 No setting, port or volume change, but a **database migration** (schema 9 to
@@ -145,7 +151,7 @@ required):
 # → ghcr.io/try-hola/running-man:<version> as loose OCI file layers
 ```
 
-A pre-release version (`1.0.0-rc.10`) publishes from its pull request on the
+A pre-release version (`1.0.0-rc.11`) publishes from its pull request on the
 `rc` channel and never moves `:latest` ([release channels](../../docs/release-channels.md)).
 
 ## Deploy
