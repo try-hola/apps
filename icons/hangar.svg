@@ -1,19 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000" role="img" aria-label="Hangar">
-  <rect width="1000" height="1000" rx="180" fill="#1f2a44"/>
-  <!-- Hangar shell: arched roof over straight walls -->
-  <path d="M150 830 V470 C150 277 306 150 500 150 C694 150 850 277 850 470 V830 Z"
-        fill="none" stroke="#5b8def" stroke-width="64" stroke-linejoin="round"/>
-  <!-- Door opening: a smaller concentric arch -->
-  <path d="M312 830 V486 C312 372 396 300 500 300 C604 300 688 372 688 486 V830 Z"
-        fill="#5b8def" opacity="0.18"/>
-  <!-- Plane inside, nose UP: nose cone + fuselage + swept-back wings (tips toward
-       the tail) + tail stabilizer at the rear -->
-  <g fill="#9fc0ff">
-    <path d="M500 432 L524 478 L476 478 Z"/>
-    <rect x="476" y="468" width="48" height="300" rx="24"/>
-    <path d="M500 545 L698 672 L698 700 L500 598 L302 700 L302 672 Z"/>
-    <path d="M500 690 L586 734 L586 750 L500 712 L414 750 L414 734 Z"/>
-  </g>
-  <!-- Ground line -->
-  <rect x="120" y="828" width="760" height="40" rx="20" fill="#5b8def"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Hangar">
+  <title>Hangar</title>
+  <rect width="512" height="512" rx="112" fill="#173039"/>
+  <path fill="#F7F6F1" d="M96 112H224V128Q192 128 192 146V366Q192 384 224 384V400H96V384Q128 384 128 366V146Q128 128 96 128ZM288 112H416V128Q384 128 384 146V366Q384 384 416 384V400H288V384Q320 384 320 366V146Q320 128 288 128ZM184 224H328V256H184Z"/>
+  <path fill="#B48A50" d="M224 288H288V304H224ZM224 320H288V336H224Z"/>
 </svg>
