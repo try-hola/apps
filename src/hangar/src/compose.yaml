@@ -16,7 +16,7 @@
 # (preferred_username claim) is recorded as the operator identity in Hangar's audit log.
 services:
   hangar:
-    image: ghcr.io/get2knowio/hangar:0.5.3@sha256:d73691929f500209f2a14289af43c299eee0cef656c9fda5250dd510d6394cbc
+    image: ghcr.io/get2knowio/hangar:0.5.4@sha256:3235d2e25fc6972c51ec8eb9e8a26b73ea684c30a9531f869f87fdcb71b2655c
     environment:
       # Hangar is fail-closed: it refuses to start unless an access mode is chosen.
       # oidc = app-native login; Hangar validates the ID token and mints a signed session
@@ -74,6 +74,12 @@ services:
       # findings:read only (no verify, no fix PRs) and never reaches an admin route.
       # Gateway-only routing is Hola's job, not Hangar's: the package adds no route handling.
       HANGAR_AGENT_SERVICE_TOKEN: "${HANGAR_AGENT_SERVICE_TOKEN}"
+      # Hangar 0.5.4: agent identity and access belong to the platform in front (Hola's MCP
+      # gateway). Hangar issues no agent tokens and accepts only the service token above on
+      # /mcp and /api/v1/agent/, so direct agent access needs the gateway's secret. Which
+      # connections the gateway may read, and whether it may request verifications, are set on
+      # Providers → Agent access inside Hangar.
+      HANGAR_AGENT_AUTH: "platform"
       # Persistence: SQLite on the mounted /data volume. The image already points
       # HANGAR_DATABASE_URL at /data/hangar.db; set the HANGAR_POSTGRES_* vars instead
       # if you'd rather run against an external Postgres.
@@ -98,7 +104,7 @@ services:
   # would restart this after it exits 0 so it never reaches service_completed_successfully
   # and the hangar service (which depends on that) is stuck Created forever.
   hangar-init:
-    image: ghcr.io/get2knowio/hangar:0.5.3@sha256:d73691929f500209f2a14289af43c299eee0cef656c9fda5250dd510d6394cbc
+    image: ghcr.io/get2knowio/hangar:0.5.4@sha256:3235d2e25fc6972c51ec8eb9e8a26b73ea684c30a9531f869f87fdcb71b2655c
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
