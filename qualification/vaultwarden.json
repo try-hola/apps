@@ -132,7 +132,7 @@
   "security": {
     "bundleVersion": "1.4.6",
     "bundleDigest": "sha256:9e5297445d1d5624322206e434a089725fe18a192825e72a211ed366a2726304",
-    "attestedAt": "2026-12-26T19:13:54Z",
+    "attestedAt": "2026-12-27T22:25:40Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/vaultwarden:1.4.6",
@@ -144,10 +144,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:12:54Z",
+      "scannedAt": "2026-12-27T22:24:17Z",
       "images": [
         {
           "service": "vaultwarden",
@@ -158,8 +158,8 @@
           "counts": {
             "critical": 2,
             "high": 91,
-            "medium": 150,
-            "low": 92,
+            "medium": 144,
+            "low": 98,
             "unknown": 31
           },
           "fixable": {
@@ -252,8 +252,8 @@
           "counts": {
             "critical": 2,
             "high": 91,
-            "medium": 150,
-            "low": 92,
+            "medium": 144,
+            "low": 98,
             "unknown": 31
           },
           "fixable": {

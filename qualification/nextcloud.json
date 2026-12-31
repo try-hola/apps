@@ -157,7 +157,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:ef5b109d6b5240f64d93678db8957e5b954864a0b868aaa4b5fb567d47894a33",
-    "attestedAt": "2026-12-26T19:15:58Z",
+    "attestedAt": "2026-12-27T22:24:21Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/nextcloud:0.1.1",
@@ -169,10 +169,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:13:02Z",
+      "scannedAt": "2026-12-27T22:22:33Z",
       "images": [
         {
           "service": "db",
@@ -183,9 +183,9 @@
           "counts": {
             "critical": 1,
             "high": 32,
-            "medium": 48,
-            "low": 6,
-            "unknown": 3
+            "medium": 45,
+            "low": 11,
+            "unknown": 1
           },
           "fixable": {
             "critical": 1,
@@ -241,9 +241,9 @@
           "counts": {
             "critical": 1,
             "high": 32,
-            "medium": 48,
-            "low": 6,
-            "unknown": 3
+            "medium": 45,
+            "low": 11,
+            "unknown": 1
           },
           "fixable": {
             "critical": 1,
@@ -298,9 +298,9 @@
           "sbomName": "nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0",
           "counts": {
             "critical": 7,
-            "high": 361,
-            "medium": 1789,
-            "low": 679,
+            "high": 395,
+            "medium": 1699,
+            "low": 742,
             "unknown": 114
           },
           "fixable": {
@@ -540,9 +540,9 @@
           "sbomName": "nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0",
           "counts": {
             "critical": 7,
-            "high": 361,
-            "medium": 1789,
-            "low": 679,
+            "high": 395,
+            "medium": 1699,
+            "low": 742,
             "unknown": 114
           },
           "fixable": {
@@ -782,9 +782,9 @@
           "sbomName": "nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0",
           "counts": {
             "critical": 7,
-            "high": 361,
-            "medium": 1789,
-            "low": 679,
+            "high": 395,
+            "medium": 1699,
+            "low": 742,
             "unknown": 114
           },
           "fixable": {
@@ -1024,9 +1024,9 @@
           "sbomName": "nextcloud:35.0.4-apache@sha256:f5c16074b7ddf0b82f2a66083470067198480dfdf20eb3026b832cb0b70922f0",
           "counts": {
             "critical": 7,
-            "high": 361,
-            "medium": 1789,
-            "low": 679,
+            "high": 395,
+            "medium": 1699,
+            "low": 742,
             "unknown": 114
           },
           "fixable": {

@@ -169,7 +169,7 @@
   "security": {
     "bundleVersion": "3.0.6",
     "bundleDigest": "sha256:79cf63c245fe872567924a536e2d1383d73cf6f0717b445d1b115fbd9e794152",
-    "attestedAt": "2026-12-26T19:16:55Z",
+    "attestedAt": "2026-12-27T22:24:55Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/paperless-ngx:3.0.6",
@@ -181,10 +181,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:14:25Z",
+      "scannedAt": "2026-12-27T22:22:32Z",
       "images": [
         {
           "service": "broker",
@@ -429,9 +429,9 @@
           "counts": {
             "critical": 8,
             "high": 191,
-            "medium": 446,
-            "low": 252,
-            "unknown": 122
+            "medium": 440,
+            "low": 258,
+            "unknown": 123
           },
           "fixable": {
             "critical": 5,
@@ -595,9 +595,9 @@
           "counts": {
             "critical": 8,
             "high": 191,
-            "medium": 446,
-            "low": 252,
-            "unknown": 122
+            "medium": 440,
+            "low": 258,
+            "unknown": 123
           },
           "fixable": {
             "critical": 5,

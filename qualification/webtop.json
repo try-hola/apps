@@ -115,7 +115,7 @@
   "security": {
     "bundleVersion": "1.1.7",
     "bundleDigest": "sha256:1f6ffc33ecb343af1b8243361b409a60b0c902e01362e694740cfccf3db6677d",
-    "attestedAt": "2026-12-26T19:14:35Z",
+    "attestedAt": "2026-12-27T22:25:58Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/webtop:1.1.7",
@@ -127,10 +127,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:13:01Z",
+      "scannedAt": "2026-12-27T22:24:10Z",
       "images": [
         {
           "service": "webtop",
@@ -140,9 +140,9 @@
           "sbomName": "lscr.io/linuxserver/webtop:ubuntu-kde-86c6718f-ls201@sha256:c22db42421acdb5e676b08e9b9b70267ffa574fbb396c1759ef2fd60c611f442",
           "counts": {
             "critical": 29,
-            "high": 495,
-            "medium": 1215,
-            "low": 1041,
+            "high": 532,
+            "medium": 1105,
+            "low": 1114,
             "unknown": 0
           },
           "fixable": {
@@ -170,9 +170,9 @@
           "sbomName": "lscr.io/linuxserver/webtop:ubuntu-kde-86c6718f-ls201@sha256:c22db42421acdb5e676b08e9b9b70267ffa574fbb396c1759ef2fd60c611f442",
           "counts": {
             "critical": 29,
-            "high": 495,
-            "medium": 1215,
-            "low": 1041,
+            "high": 532,
+            "medium": 1105,
+            "low": 1114,
             "unknown": 0
           },
           "fixable": {

@@ -35,7 +35,7 @@
       "id": "mcp-three-bank-slots",
       "severity": "informational",
       "issues": [],
-      "summary": "Three fixed bank slots (bank1 to bank3) are available; an empty slot is shown as invalid and is not routed."
+      "summary": "Three fixed bank slots (bank1 to bank3) are available; an empty slot reads as not in use (`unused`), is not offered for consent and is not routed."
     }
   ],
   "upgradeAudit": {
@@ -455,7 +455,7 @@
   "security": {
     "bundleVersion": "0.3.2",
     "bundleDigest": "sha256:937bc1e7f1ddb8f965889a2904a62d9eab187304f4aad7f5cead5664b9d1de4d",
-    "attestedAt": "2026-12-26T19:15:06Z",
+    "attestedAt": "2026-12-27T22:24:54Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/hindsight:0.3.2",
@@ -467,10 +467,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:5baed5975f7d31d88a07e5c61418f7c87bb3c875a41e56b94758ca96c4e5172e",
-        "updatedAt": "2026-12-26T13:10:01Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
+        "updatedAt": "2026-12-27T19:05:59Z"
       },
-      "scannedAt": "2026-12-26T19:12:56Z",
+      "scannedAt": "2026-12-27T22:22:33Z",
       "images": [
         {
           "service": "hindsight",
@@ -543,8 +543,8 @@
           "counts": {
             "critical": 1,
             "high": 45,
-            "medium": 107,
-            "low": 70,
+            "medium": 106,
+            "low": 71,
             "unknown": 29
           },
           "fixable": {
@@ -591,8 +591,8 @@
           "counts": {
             "critical": 1,
             "high": 45,
-            "medium": 107,
-            "low": 70,
+            "medium": 106,
+            "low": 71,
             "unknown": 29
           },
           "fixable": {
@@ -639,8 +639,8 @@
           "counts": {
             "critical": 1,
             "high": 45,
-            "medium": 107,
-            "low": 70,
+            "medium": 106,
+            "low": 71,
             "unknown": 29
           },
           "fixable": {
@@ -687,8 +687,8 @@
           "counts": {
             "critical": 1,
             "high": 45,
-            "medium": 107,
-            "low": 70,
+            "medium": 106,
+            "low": 71,
             "unknown": 29
           },
           "fixable": {
@@ -735,8 +735,8 @@
           "counts": {
             "critical": 4,
             "high": 74,
-            "medium": 145,
-            "low": 84,
+            "medium": 144,
+            "low": 85,
             "unknown": 30
           },
           "fixable": {
@@ -796,8 +796,8 @@
           "counts": {
             "critical": 4,
             "high": 74,
-            "medium": 145,
-            "low": 84,
+            "medium": 144,
+            "low": 85,
             "unknown": 30
           },
           "fixable": {
