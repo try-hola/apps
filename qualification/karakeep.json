@@ -163,7 +163,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:dcdb8c4dcda118ca14043f08ff9f5ccf6e944d2a5ed4d0a926ba06dbcdf710c4",
-    "attestedAt": "2026-12-27T22:26:37Z",
+    "attestedAt": "2026-12-31T23:01:11Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/karakeep:0.1.0",
@@ -175,10 +175,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:24:13Z",
+      "scannedAt": "2026-12-31T22:58:47Z",
       "images": [
         {
           "service": "karakeep",
@@ -188,14 +188,14 @@
           "sbomName": "ghcr.io/karakeep-app/karakeep:0.36.0@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2",
           "counts": {
             "critical": 10,
-            "high": 153,
-            "medium": 376,
-            "low": 253,
-            "unknown": 115
+            "high": 158,
+            "medium": 387,
+            "low": 259,
+            "unknown": 123
           },
           "fixable": {
             "critical": 0,
-            "high": 37
+            "high": 41
           },
           "fixableIds": {
             "critical": [],
@@ -235,6 +235,10 @@
               "CVE-2026-145164",
               "CVE-2026-145165",
               "CVE-2026-150246",
+              "CVE-2026-162250",
+              "CVE-2026-162251",
+              "CVE-2026-162252",
+              "CVE-2026-162253",
               "CVE-2026-53613",
               "CVE-2026-85091"
             ]
@@ -249,14 +253,14 @@
           "sbomName": "ghcr.io/karakeep-app/karakeep:0.36.0@sha256:b6edd18580d4db13093fcddc6cd1fafc9787524a265c4060352f34c91ca8c9d2",
           "counts": {
             "critical": 10,
-            "high": 152,
-            "medium": 374,
-            "low": 251,
-            "unknown": 110
+            "high": 157,
+            "medium": 385,
+            "low": 257,
+            "unknown": 118
           },
           "fixable": {
             "critical": 0,
-            "high": 37
+            "high": 41
           },
           "fixableIds": {
             "critical": [],
@@ -296,6 +300,10 @@
               "CVE-2026-145164",
               "CVE-2026-145165",
               "CVE-2026-150246",
+              "CVE-2026-162250",
+              "CVE-2026-162251",
+              "CVE-2026-162252",
+              "CVE-2026-162253",
               "CVE-2026-53613",
               "CVE-2026-85091"
             ]
@@ -310,10 +318,10 @@
           "sbomName": "ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r2@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d",
           "counts": {
             "critical": 1,
-            "high": 53,
-            "medium": 179,
-            "low": 148,
-            "unknown": 52
+            "high": 54,
+            "medium": 197,
+            "low": 149,
+            "unknown": 46
           },
           "fixable": {
             "critical": 0,
@@ -343,10 +351,10 @@
           "sbomName": "ghcr.io/karakeep-app/karakeep-chrome:158.0.8127.88-r2@sha256:c3c6c4c0ec25cc0a843bbf3bc92f51f6c4ba0bbf2bbcbef97854fc83cf88196d",
           "counts": {
             "critical": 2,
-            "high": 233,
-            "medium": 181,
-            "low": 125,
-            "unknown": 57
+            "high": 234,
+            "medium": 199,
+            "low": 126,
+            "unknown": 51
           },
           "fixable": {
             "critical": 1,

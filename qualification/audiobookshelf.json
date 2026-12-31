@@ -147,7 +147,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:8a907565c3f64fc3fe3eb44deb31745dc6011294269ab2ee00f13e1f913fea85",
-    "attestedAt": "2026-12-27T22:23:32Z",
+    "attestedAt": "2026-12-31T23:01:50Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/audiobookshelf:0.1.0",
@@ -159,10 +159,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:22:33Z",
+      "scannedAt": "2026-12-31T23:00:23Z",
       "images": [
         {
           "service": "audiobookshelf",
@@ -172,14 +172,14 @@
           "sbomName": "ghcr.io/advplyr/audiobookshelf:2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
           "counts": {
             "critical": 4,
-            "high": 77,
-            "medium": 60,
-            "low": 13,
+            "high": 81,
+            "medium": 68,
+            "low": 18,
             "unknown": 0
           },
           "fixable": {
             "critical": 4,
-            "high": 75
+            "high": 79
           },
           "fixableIds": {
             "critical": [
@@ -233,6 +233,10 @@
               "CVE-2026-144306",
               "CVE-2026-145164",
               "CVE-2026-145165",
+              "CVE-2026-162250",
+              "CVE-2026-162251",
+              "CVE-2026-162252",
+              "CVE-2026-162253",
               "CVE-2026-23745",
               "CVE-2026-23950",
               "CVE-2026-24842",
@@ -276,14 +280,14 @@
           "sbomName": "ghcr.io/advplyr/audiobookshelf:2.39.0@sha256:2a75a62a6f03133ec03a9464f925269fb97c9ccc2d044a469641d79297cf10ed",
           "counts": {
             "critical": 4,
-            "high": 77,
-            "medium": 60,
-            "low": 13,
+            "high": 81,
+            "medium": 68,
+            "low": 18,
             "unknown": 0
           },
           "fixable": {
             "critical": 4,
-            "high": 75
+            "high": 79
           },
           "fixableIds": {
             "critical": [
@@ -337,6 +341,10 @@
               "CVE-2026-144306",
               "CVE-2026-145164",
               "CVE-2026-145165",
+              "CVE-2026-162250",
+              "CVE-2026-162251",
+              "CVE-2026-162252",
+              "CVE-2026-162253",
               "CVE-2026-23745",
               "CVE-2026-23950",
               "CVE-2026-24842",

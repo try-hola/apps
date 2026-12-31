@@ -514,7 +514,7 @@
   "security": {
     "bundleVersion": "0.2.0",
     "bundleDigest": "sha256:80eaccbdf3e873d07d7d5f554c0f0e38fb1a6acfdc5512078373b9cf0236897d",
-    "attestedAt": "2026-12-27T22:24:57Z",
+    "attestedAt": "2026-12-31T23:01:32Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/omnigraph:0.2.0",
@@ -526,10 +526,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:24:03Z",
+      "scannedAt": "2026-12-31T23:00:27Z",
       "images": [
         {
           "service": "omnigraph",
@@ -540,9 +540,9 @@
           "counts": {
             "critical": 1,
             "high": 36,
-            "medium": 88,
-            "low": 93,
-            "unknown": 10
+            "medium": 91,
+            "low": 94,
+            "unknown": 12
           },
           "fixable": {
             "critical": 0,
@@ -570,9 +570,9 @@
           "counts": {
             "critical": 1,
             "high": 36,
-            "medium": 88,
-            "low": 93,
-            "unknown": 10
+            "medium": 91,
+            "low": 94,
+            "unknown": 12
           },
           "fixable": {
             "critical": 0,

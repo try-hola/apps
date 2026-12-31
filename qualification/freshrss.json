@@ -146,7 +146,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:96356c74ff99a875abb942987052daef4ce347abc522e451e0c9e57109f2e8b5",
-    "attestedAt": "2026-12-27T22:23:36Z",
+    "attestedAt": "2026-12-31T22:59:55Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/freshrss:0.1.0",
@@ -158,10 +158,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:22:28Z",
+      "scannedAt": "2026-12-31T22:58:47Z",
       "images": [
         {
           "service": "freshrss",
@@ -171,10 +171,10 @@
           "sbomName": "freshrss/freshrss:1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066",
           "counts": {
             "critical": 2,
-            "high": 50,
-            "medium": 131,
-            "low": 118,
-            "unknown": 31
+            "high": 51,
+            "medium": 149,
+            "low": 119,
+            "unknown": 25
           },
           "fixable": {
             "critical": 1,
@@ -215,10 +215,10 @@
           "sbomName": "freshrss/freshrss:1.31.0@sha256:31b0acfcb8e11600aa6ce697ff8d9d7ea620c85d766e5e764f487b433d20d066",
           "counts": {
             "critical": 2,
-            "high": 50,
-            "medium": 131,
-            "low": 118,
-            "unknown": 31
+            "high": 51,
+            "medium": 149,
+            "low": 119,
+            "unknown": 25
           },
           "fixable": {
             "critical": 1,

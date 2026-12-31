@@ -146,7 +146,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:98b8ee798c5b02116b9434067aa7a94cd543f0775af0020ffdcd091b84db3bc4",
-    "attestedAt": "2026-12-27T22:24:01Z",
+    "attestedAt": "2026-12-31T23:01:50Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/bookstack:0.1.1",
@@ -158,10 +158,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:22:32Z",
+      "scannedAt": "2026-12-31T22:59:49Z",
       "images": [
         {
           "service": "bookstack",

@@ -157,7 +157,7 @@
   "security": {
     "bundleVersion": "0.1.0",
     "bundleDigest": "sha256:0b821a35cf9f352a96922440e59283026f5a903ea1ecf020726418450d4e4a73",
-    "attestedAt": "2026-12-27T22:23:51Z",
+    "attestedAt": "2026-12-31T23:00:20Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/jellyfin:0.1.0",
@@ -169,10 +169,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:22:36Z",
+      "scannedAt": "2026-12-31T22:58:52Z",
       "images": [
         {
           "service": "jellyfin",
@@ -182,10 +182,10 @@
           "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
           "counts": {
             "critical": 1,
-            "high": 53,
-            "medium": 127,
-            "low": 111,
-            "unknown": 30
+            "high": 54,
+            "medium": 145,
+            "low": 112,
+            "unknown": 24
           },
           "fixable": {
             "critical": 0,
@@ -227,10 +227,10 @@
           "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
           "counts": {
             "critical": 1,
-            "high": 53,
-            "medium": 127,
-            "low": 111,
-            "unknown": 30
+            "high": 54,
+            "medium": 145,
+            "low": 112,
+            "unknown": 24
           },
           "fixable": {
             "critical": 0,
@@ -272,10 +272,10 @@
           "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
           "counts": {
             "critical": 1,
-            "high": 53,
-            "medium": 127,
-            "low": 111,
-            "unknown": 30
+            "high": 54,
+            "medium": 145,
+            "low": 112,
+            "unknown": 24
           },
           "fixable": {
             "critical": 0,
@@ -317,10 +317,10 @@
           "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
           "counts": {
             "critical": 1,
-            "high": 53,
-            "medium": 127,
-            "low": 111,
-            "unknown": 30
+            "high": 54,
+            "medium": 145,
+            "low": 112,
+            "unknown": 24
           },
           "fixable": {
             "critical": 0,
@@ -362,10 +362,10 @@
           "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
           "counts": {
             "critical": 1,
-            "high": 53,
-            "medium": 127,
-            "low": 111,
-            "unknown": 30
+            "high": 54,
+            "medium": 145,
+            "low": 112,
+            "unknown": 24
           },
           "fixable": {
             "critical": 0,
@@ -407,10 +407,10 @@
           "sbomName": "jellyfin/jellyfin:12.4@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
           "counts": {
             "critical": 1,
-            "high": 53,
-            "medium": 127,
-            "low": 111,
-            "unknown": 30
+            "high": 54,
+            "medium": 145,
+            "low": 112,
+            "unknown": 24
           },
           "fixable": {
             "critical": 0,

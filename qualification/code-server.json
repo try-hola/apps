@@ -138,7 +138,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:dae5d4436e5bd25e670c537798f3f6d4031fa9a7638ad9f711cf1cca658ce5cf",
-    "attestedAt": "2026-12-27T22:23:56Z",
+    "attestedAt": "2026-12-31T23:02:15Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/code-server:0.1.1",
@@ -150,10 +150,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:22:32Z",
+      "scannedAt": "2026-12-31T23:00:26Z",
       "images": [
         {
           "service": "code-server",
@@ -163,14 +163,14 @@
           "sbomName": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
           "counts": {
             "critical": 3,
-            "high": 104,
-            "medium": 178,
-            "low": 127,
-            "unknown": 32
+            "high": 112,
+            "medium": 206,
+            "low": 133,
+            "unknown": 78
           },
           "fixable": {
             "critical": 2,
-            "high": 63
+            "high": 69
           },
           "fixableIds": {
             "critical": [
@@ -214,6 +214,12 @@
               "CVE-2026-140252",
               "CVE-2026-150135",
               "CVE-2026-150246",
+              "CVE-2026-155025",
+              "CVE-2026-155918",
+              "CVE-2026-162250",
+              "CVE-2026-162251",
+              "CVE-2026-162252",
+              "CVE-2026-162253",
               "CVE-2026-25679",
               "CVE-2026-27145",
               "CVE-2026-32280",
@@ -253,14 +259,14 @@
           "sbomName": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
           "counts": {
             "critical": 3,
-            "high": 104,
-            "medium": 178,
-            "low": 127,
-            "unknown": 32
+            "high": 112,
+            "medium": 206,
+            "low": 133,
+            "unknown": 78
           },
           "fixable": {
             "critical": 2,
-            "high": 63
+            "high": 69
           },
           "fixableIds": {
             "critical": [
@@ -304,6 +310,12 @@
               "CVE-2026-140252",
               "CVE-2026-150135",
               "CVE-2026-150246",
+              "CVE-2026-155025",
+              "CVE-2026-155918",
+              "CVE-2026-162250",
+              "CVE-2026-162251",
+              "CVE-2026-162252",
+              "CVE-2026-162253",
               "CVE-2026-25679",
               "CVE-2026-27145",
               "CVE-2026-32280",
@@ -343,14 +355,14 @@
           "sbomName": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
           "counts": {
             "critical": 3,
-            "high": 104,
-            "medium": 178,
-            "low": 127,
-            "unknown": 32
+            "high": 112,
+            "medium": 206,
+            "low": 133,
+            "unknown": 78
           },
           "fixable": {
             "critical": 2,
-            "high": 63
+            "high": 69
           },
           "fixableIds": {
             "critical": [
@@ -394,6 +406,12 @@
               "CVE-2026-140252",
               "CVE-2026-150135",
               "CVE-2026-150246",
+              "CVE-2026-155025",
+              "CVE-2026-155918",
+              "CVE-2026-162250",
+              "CVE-2026-162251",
+              "CVE-2026-162252",
+              "CVE-2026-162253",
               "CVE-2026-25679",
               "CVE-2026-27145",
               "CVE-2026-32280",
@@ -433,14 +451,14 @@
           "sbomName": "codercom/code-server:4.150.0@sha256:7d9dc40e24bc3629179e3faf6902b3878b2947897e1c0ffa57e4f9b4fe201ceb",
           "counts": {
             "critical": 3,
-            "high": 104,
-            "medium": 178,
-            "low": 127,
-            "unknown": 32
+            "high": 112,
+            "medium": 206,
+            "low": 133,
+            "unknown": 78
           },
           "fixable": {
             "critical": 2,
-            "high": 63
+            "high": 69
           },
           "fixableIds": {
             "critical": [
@@ -484,6 +502,12 @@
               "CVE-2026-140252",
               "CVE-2026-150135",
               "CVE-2026-150246",
+              "CVE-2026-155025",
+              "CVE-2026-155918",
+              "CVE-2026-162250",
+              "CVE-2026-162251",
+              "CVE-2026-162252",
+              "CVE-2026-162253",
               "CVE-2026-25679",
               "CVE-2026-27145",
               "CVE-2026-32280",

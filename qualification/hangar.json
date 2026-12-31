@@ -122,7 +122,7 @@
   "security": {
     "bundleVersion": "1.4.11",
     "bundleDigest": "sha256:ff898f470fdeb1e776d1941c45ae561042267e305d88249e0f75f24de5ffb6a3",
-    "attestedAt": "2026-12-27T22:23:42Z",
+    "attestedAt": "2026-12-31T23:00:40Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/hangar:1.4.11",
@@ -134,10 +134,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:22:47Z",
+      "scannedAt": "2026-12-31T22:59:05Z",
       "images": [
         {
           "service": "hangar",
@@ -147,10 +147,10 @@
           "sbomName": "ghcr.io/get2knowio/hangar:0.3.11@sha256:fd57a43e07e796d204d5b181ac712f8260f8ebbe464522b5a62708dc512c9c77",
           "counts": {
             "critical": 8,
-            "high": 77,
-            "medium": 173,
-            "low": 111,
-            "unknown": 32
+            "high": 78,
+            "medium": 191,
+            "low": 112,
+            "unknown": 26
           },
           "fixable": {
             "critical": 8,
@@ -236,10 +236,10 @@
           "sbomName": "ghcr.io/get2knowio/hangar:0.3.11@sha256:fd57a43e07e796d204d5b181ac712f8260f8ebbe464522b5a62708dc512c9c77",
           "counts": {
             "critical": 8,
-            "high": 77,
-            "medium": 173,
-            "low": 111,
-            "unknown": 32
+            "high": 78,
+            "medium": 191,
+            "low": 112,
+            "unknown": 26
           },
           "fixable": {
             "critical": 8,
@@ -325,10 +325,10 @@
           "sbomName": "ghcr.io/get2knowio/hangar:0.3.11@sha256:fd57a43e07e796d204d5b181ac712f8260f8ebbe464522b5a62708dc512c9c77",
           "counts": {
             "critical": 8,
-            "high": 77,
-            "medium": 173,
-            "low": 111,
-            "unknown": 32
+            "high": 78,
+            "medium": 191,
+            "low": 112,
+            "unknown": 26
           },
           "fixable": {
             "critical": 8,
@@ -414,10 +414,10 @@
           "sbomName": "ghcr.io/get2knowio/hangar:0.3.11@sha256:fd57a43e07e796d204d5b181ac712f8260f8ebbe464522b5a62708dc512c9c77",
           "counts": {
             "critical": 8,
-            "high": 77,
-            "medium": 173,
-            "low": 111,
-            "unknown": 32
+            "high": 78,
+            "medium": 191,
+            "low": 112,
+            "unknown": 26
           },
           "fixable": {
             "critical": 8,

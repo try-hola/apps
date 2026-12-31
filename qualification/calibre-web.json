@@ -116,7 +116,7 @@
   "security": {
     "bundleVersion": "1.4.1",
     "bundleDigest": "sha256:63f35152c5712b96f10d5f677c358fadc62ffb3f226034f2af63964775bdd4e3",
-    "attestedAt": "2026-12-27T22:23:46Z",
+    "attestedAt": "2026-12-31T23:00:03Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/calibre-web:1.4.1",
@@ -128,10 +128,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:22:36Z",
+      "scannedAt": "2026-12-31T22:58:46Z",
       "images": [
         {
           "service": "calibre-web",
@@ -143,7 +143,7 @@
             "critical": 2,
             "high": 46,
             "medium": 472,
-            "low": 23,
+            "low": 24,
             "unknown": 0
           },
           "fixable": {
@@ -216,7 +216,7 @@
             "critical": 2,
             "high": 46,
             "medium": 472,
-            "low": 23,
+            "low": 24,
             "unknown": 0
           },
           "fixable": {
@@ -289,7 +289,7 @@
             "critical": 2,
             "high": 46,
             "medium": 472,
-            "low": 23,
+            "low": 24,
             "unknown": 0
           },
           "fixable": {
@@ -362,7 +362,7 @@
             "critical": 2,
             "high": 46,
             "medium": 472,
-            "low": 23,
+            "low": 24,
             "unknown": 0
           },
           "fixable": {

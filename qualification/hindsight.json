@@ -455,7 +455,7 @@
   "security": {
     "bundleVersion": "0.3.2",
     "bundleDigest": "sha256:937bc1e7f1ddb8f965889a2904a62d9eab187304f4aad7f5cead5664b9d1de4d",
-    "attestedAt": "2026-12-27T22:24:54Z",
+    "attestedAt": "2026-12-31T23:01:36Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/hindsight:0.3.2",
@@ -467,10 +467,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:22:33Z",
+      "scannedAt": "2026-12-31T22:58:49Z",
       "images": [
         {
           "service": "hindsight",
@@ -542,10 +542,10 @@
           "sbomName": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
           "counts": {
             "critical": 1,
-            "high": 45,
-            "medium": 106,
-            "low": 71,
-            "unknown": 29
+            "high": 46,
+            "medium": 124,
+            "low": 72,
+            "unknown": 23
           },
           "fixable": {
             "critical": 0,
@@ -590,10 +590,10 @@
           "sbomName": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
           "counts": {
             "critical": 1,
-            "high": 45,
-            "medium": 106,
-            "low": 71,
-            "unknown": 29
+            "high": 46,
+            "medium": 124,
+            "low": 72,
+            "unknown": 23
           },
           "fixable": {
             "critical": 0,
@@ -638,10 +638,10 @@
           "sbomName": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
           "counts": {
             "critical": 1,
-            "high": 45,
-            "medium": 106,
-            "low": 71,
-            "unknown": 29
+            "high": 46,
+            "medium": 124,
+            "low": 72,
+            "unknown": 23
           },
           "fixable": {
             "critical": 0,
@@ -686,10 +686,10 @@
           "sbomName": "ghcr.io/vectorize-io/hindsight-api:1.2.1@sha256:662109ece429871a81e036427fb93fbb09ba9dc4b01d320d356f114c0e1aedd8",
           "counts": {
             "critical": 1,
-            "high": 45,
-            "medium": 106,
-            "low": 71,
-            "unknown": 29
+            "high": 46,
+            "medium": 124,
+            "low": 72,
+            "unknown": 23
           },
           "fixable": {
             "critical": 0,
@@ -734,10 +734,10 @@
           "sbomName": "docker.io/pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782",
           "counts": {
             "critical": 4,
-            "high": 74,
-            "medium": 144,
-            "low": 85,
-            "unknown": 30
+            "high": 75,
+            "medium": 162,
+            "low": 86,
+            "unknown": 25
           },
           "fixable": {
             "critical": 1,
@@ -795,10 +795,10 @@
           "sbomName": "docker.io/pgvector/pgvector:0.8.7-pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782",
           "counts": {
             "critical": 4,
-            "high": 74,
-            "medium": 144,
-            "low": 85,
-            "unknown": 30
+            "high": 75,
+            "medium": 162,
+            "low": 86,
+            "unknown": 25
           },
           "fixable": {
             "critical": 1,

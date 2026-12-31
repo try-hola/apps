@@ -147,7 +147,7 @@
   "security": {
     "bundleVersion": "0.1.1",
     "bundleDigest": "sha256:02220feb95792181bb7c2a2e102da0de9d2969a79e03ff7846044a4ae034af5c",
-    "attestedAt": "2026-12-27T22:26:01Z",
+    "attestedAt": "2026-12-31T23:02:06Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/stirling-pdf:0.1.1",
@@ -159,10 +159,10 @@
         "version": "0.70.0"
       },
       "db": {
-        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:bb00c2eb710800621a3f23a54b7881627e8e3477913ff1c28a135a2babaa2422",
-        "updatedAt": "2026-12-27T19:05:59Z"
+        "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
+        "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-27T22:24:40Z",
+      "scannedAt": "2026-12-31T23:00:49Z",
       "images": [
         {
           "service": "stirling-pdf",
@@ -173,8 +173,8 @@
           "counts": {
             "critical": 1,
             "high": 3,
-            "medium": 327,
-            "low": 15,
+            "medium": 328,
+            "low": 16,
             "unknown": 0
           },
           "fixable": {
@@ -201,8 +201,8 @@
           "counts": {
             "critical": 1,
             "high": 3,
-            "medium": 327,
-            "low": 15,
+            "medium": 328,
+            "low": 16,
             "unknown": 0
           },
           "fixable": {
