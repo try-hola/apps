@@ -11,13 +11,15 @@
       "sqlite:hangar"
     ],
     "hazards": [
-      "H1"
+      "H1",
+      "H7"
     ],
     "metadata": "partial",
-    "notes": "SQLite at /data/hangar.db; pre-1.0 upstream, expect breaking minors (H1). The upgrade block recommends a backup and links release notes but does not mark any version breaking. The apps#45 audit item for this app is still open.",
+    "notes": "SQLite at /data/hangar.db; pre-1.0 upstream, expect breaking minors. 2.0.0 (Hangar 0.5.5) migrates the database one-way on start (Alembic, after Hangar's own pre-migration backup under /data); an older Hangar refuses a newer database (H1), so the upgrade block marks it breaking with a required pre-upgrade backup (H7) and links the 0.5.5 release notes. 2.0.0 also restricts sign-in to members of hola-admins, read from the groups claim Authentik's default profile mapping already sends (no Hangar-specific claim or Authentik entry), and adds a generated HANGAR_SESSION_SECRET, both of which Hangar requires in OIDC mode since 0.4.0. 2.0.0 also changes scores once on upgrade: Hangar 0.5.0 leaves checks that do not apply to a repository out of its score, and 0.5.1 counts secret scanning and dependency review only on public repositories unless overridden per repository (private repositories' scores can rise); each is announced by one score-history entry, and both apply when upgrading from 1.4.x (Hangar 0.3.11). Hangar 0.5.1 also adds the private vulnerability reporting check (catalog v3), which starts in preview and is scored nowhere until accepted. The 0.3.11 to 0.5.x promote was exercised on one Hola host with rc.3 (migration clean; no repositories, so score changes untested); 2.0.0-rc.8 (Hangar 0.5.5, platform mode: Hangar issues no agent tokens and accepts only the generated service token Hola's MCP gateway uses, declared in the manifest mcp block, and answers the agent paths only to its own networks (HANGAR_AGENT_PLATFORM_PEERS=local, no forwarding headers, Host must be the container's IP); rc.7 with Hangar 0.5.4 in platform mode ran on the same host: upgrade clean, /mcp refused a missing and a bogus bearer identically; minHolaVersion 0.11.0-rc.20; rc.6 with Hangar 0.5.3 ran on one Hola 0.11.0-rc.21 host: migration to a7d3e9b1c5f2 clean, first sync ok) is the pre-release published from apps#263 to finish qualifying it (rc.3 admitted nobody: it relied on a Hangar-specific claim Hola could not create, try-hola/hola#730). The apps#45 audit item for this app is still open.",
     "issues": [
       "https://github.com/try-hola/apps/issues/45",
-      "https://github.com/try-hola/hola/issues/284"
+      "https://github.com/try-hola/hola/issues/284",
+      "https://github.com/try-hola/apps/pull/263"
     ]
   },
   "backupCoverage": {

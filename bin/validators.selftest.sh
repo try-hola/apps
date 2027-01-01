@@ -269,9 +269,10 @@ uv_ok '.defaultEnv = [{key: "APP_P", value: "8080", isSecret: false, type: "port
 uv_ok '.defaultEnv = [{key: "APP_T", value: "UTC", isSecret: false, type: "timezone", upgradeValue: "Europe/Paris"}] | .minHolaVersion = "0.12.0"' || fail "a valid timezone upgradeValue rejected"
 
 # Held guard (try-hola/hola spec 002, slice 06): `mcp` stays held for every bundle and example except the
-# two pilot bundles, omnigraph and hindsight. A third bundle (or an example) that declares `mcp` or
-# `mcp@1` fails here until its own slice adds it to this allow-list.
-PILOT_MCP_BUNDLES="omnigraph hindsight"
+# bundles named here: the two pilot bundles, omnigraph and hindsight, and hangar (apps#263, Hangar 0.5.3's
+# read-only service token; see docs/mcp-pilot-rollout.md). Any other bundle (or an example) that declares
+# `mcp` or `mcp@1` fails here until its own change adds it to this allow-list.
+PILOT_MCP_BUNDLES="omnigraph hindsight hangar"
 declares_mcp() { jq -e 'has("mcp") or ((.accepts // []) | (if type == "string" then [.] else . end) | index("mcp@1"))' "$1" > /dev/null; }
 held_guard_offenders() { # held_guard_offenders <manifest>...  → prints each manifest outside the allow-list that declares mcp
   local m app
@@ -284,7 +285,7 @@ held_guard_offenders() { # held_guard_offenders <manifest>...  → prints each m
 }
 offenders="$(held_guard_offenders "$REPO_ROOT"/src/*/src/manifest.json "$REPO_ROOT"/examples/*/src/manifest.json)"
 [ -z "$offenders" ] || fail "declares mcp or mcp@1 outside the pilot allow-list ($PILOT_MCP_BUNDLES): $offenders"
-for pilot in omnigraph hindsight; do
+for pilot in omnigraph hindsight hangar; do
   declares_mcp "$REPO_ROOT/src/$pilot/src/manifest.json" || fail "pilot bundle $pilot does not declare mcp"
 done
 # A third bundle under src/ and an example that declare mcp are caught; a pilot name under examples/ is not exempt.
