@@ -9,10 +9,10 @@
 # SSO is native OIDC (manifest auth: native-oidc), NOT a forward-auth gate —
 # Immich's mobile apps + API authenticate directly, which a proxy gate would
 # break. Immich reads OAuth only from a config file, so on deploy Hola drops the
-# provisioned creds at ${HOLA_APP_DATA}/oidc.json and the immich-oidc-init sidecar
-# below renders them into ${HOLA_APP_DATA}/config/immich.json before immich-server
-# starts. Rendering the app's own config format is a bundle concern (ADR 0002),
-# same pattern as Homepage's registry renderer.
+# provisioned creds at ${HOLA_APP_DATA}/oidc/oidc.json and the immich-oidc-init
+# sidecar below renders them into ${HOLA_APP_DATA}/config/immich.json before
+# immich-server starts. Rendering the app's own config format is a bundle concern
+# (ADR 0002), same pattern as Homepage's registry renderer.
 services:
   immich-server:
     image: ghcr.io/immich-app/immich-server:v3.4.1@sha256:7c489add298fc2f92cda4c777de6462aa206877e04087b815f62c7664af0b53b
@@ -56,11 +56,19 @@ services:
         condition: service_completed_successfully
 
   # Hola SSO bolt-on (ADR 0002): when Hola provisions OIDC it writes the generic
-  # creds to ${HOLA_APP_DATA}/oidc.json. This one-shot renders them into Immich's
-  # own config format (config/immich.json) before immich-server boots. Stock image
-  # + inline script — no custom build; rendering an app's config is a bundle
-  # concern, not the server's. Idempotent and safe with no SSO: if oidc.json is
-  # absent it does nothing, leaving Immich on its built-in login.
+  # creds to ${HOLA_APP_DATA}/oidc/oidc.json (manifest auth.oidc.credentialsFile).
+  # This one-shot renders them into Immich's own config format (config/immich.json)
+  # before immich-server boots. Stock image + inline script — no custom build;
+  # rendering an app's config is a bundle concern, not the server's. Idempotent
+  # and safe with no SSO: if oidc.json is absent it does nothing, leaving Immich on
+  # its built-in login.
+  #
+  # It mounts two sibling directories, never the data root that holds every
+  # other mount's source: the credentials directory (read-only) and the same
+  # config directory immich-server mounts, the only place it writes. Hola
+  # refuses a bundle in which one bind source is inside another, because a
+  # service that can write the outer directory can change what the inner mount
+  # binds before Docker restarts a container on its own.
   immich-oidc-init:
     image: mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2
     # One-shot: render the OAuth config and exit. `restart: "no"` is REQUIRED — Hola
@@ -69,20 +77,20 @@ services:
     # `service_completed_successfully` and immich-server (which depends on that) is
     # stuck `Created` forever.
     restart: "no"
-    # The bind-mounted /data dir is created root-owned by the Docker daemon, but the
-    # yq image runs as a non-root user — so it can't mkdir /data/config or write the
-    # rendered config (Permission denied → exit 2). Run this one-shot as root; the
-    # immich-server it feeds also runs as root, so it can read the 0600 output.
+    # The bind-mounted /config dir is created root-owned by the Docker daemon, and
+    # Hola writes the credentials file 0600, but the yq image runs as a non-root
+    # user — so it could neither read the creds nor write the rendered config
+    # (Permission denied → exit 2). Run this one-shot as root; the immich-server it feeds also
+    # runs as root, so it can read the 0600 output.
     user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
         set -e
-        if [ ! -s /data/oidc.json ]; then
+        if [ ! -s /oidc/oidc.json ]; then
           echo "[hola] no oidc.json — SSO not provisioned; leaving Immich on local login"
           exit 0
         fi
-        mkdir -p /data/config
         yq -p=json -o=json '{
           "oauth": {
             "enabled": true,
@@ -96,11 +104,12 @@ services:
             "roleClaim": "immich_role",
             "storageLabelClaim": "preferred_username"
           }
-        }' /data/oidc.json > /data/config/immich.json
-        chmod 600 /data/config/immich.json
+        }' /oidc/oidc.json > /config/immich.json
+        chmod 600 /config/immich.json
         echo "[hola] rendered config/immich.json from oidc.json"
     volumes:
-      - ${HOLA_APP_DATA}:/data
+      - ${HOLA_APP_DATA}/oidc:/oidc:ro
+      - ${HOLA_APP_DATA}/config:/config
 
   immich-machine-learning:
     image: ghcr.io/immich-app/immich-machine-learning:v3.4.1@sha256:8adebf414256f6e4f837bfbb66fa94f14f4da7260e3a1d65cbba49e4e35d8764

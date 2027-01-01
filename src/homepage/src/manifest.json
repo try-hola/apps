@@ -1,6 +1,6 @@
 {
   "name": "homepage",
-  "version": "1.4.4",
+  "version": "1.4.5",
   "title": "Homepage",
   "description": "A highly customizable application dashboard / start page",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/homepage.svg",
@@ -9,6 +9,7 @@
     "port": 3000
   },
   "consumes": "app-registry",
+  "minHolaVersion": "0.11.0-rc.28",
   "defaultEnv": [],
   "defaults": {
     "ports": [
