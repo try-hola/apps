@@ -36,6 +36,10 @@ src/running-man/
 - **`IDENTITY_SECRET`** (generated, see below) proves a request came through
   Hola's sign-in.
 - `GITHUB_APP_PUBLIC` and `LOG_LEVEL` are optional (advanced).
+- `SCALE_SETS` (advanced, off) switches on
+  [runner scale sets](https://github.com/get2knowio/running-man/blob/main/docs/scale-sets.md),
+  which are experimental. **Remove** every scale set in the dashboard before
+  switching it off.
 
 ## Sign-in
 
@@ -72,6 +76,12 @@ other path, `/health` included, stays behind sign-in.
    guide, pointing the worker at this app's URL. Whether the Mac trusts the
    host's certificate depends on how the Hola host's TLS is set up; a
    self-signed authority needs the worker's `--ca-cert`.
+
+## Upgrading from 1.0.0-rc.16 (Running Man 0.13.0)
+
+One new optional setting, `SCALE_SETS`, which is off. No port, volume or
+database change (schema 12). The dashboard has a new look. Update each worker
+with **Update** on its host card.
 
 ## Upgrading from 1.0.0-rc.15 (Running Man 0.12.0)
 
@@ -187,7 +197,7 @@ required):
 # → ghcr.io/try-hola/running-man:<version> as loose OCI file layers
 ```
 
-A pre-release version (`1.0.0-rc.16`) publishes from its pull request on the
+A pre-release version (`1.0.0-rc.17`) publishes from its pull request on the
 `rc` channel and never moves `:latest` ([release channels](../../docs/release-channels.md)).
 
 ## Deploy

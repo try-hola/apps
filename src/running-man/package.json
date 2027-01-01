@@ -1,6 +1,6 @@
 {
   "name": "running-man",
-  "version": "1.0.0-rc.16",
+  "version": "1.0.0-rc.17",
   "description": "Running Man — GitHub Actions jobs on your own paired Mac, Hola app package",
   "license": "UNLICENSED",
   "oci": {

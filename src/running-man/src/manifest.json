@@ -1,6 +1,6 @@
 {
   "name": "running-man",
-  "version": "1.0.0-rc.16",
+  "version": "1.0.0-rc.17",
   "title": "Running Man",
   "description": "Run GitHub Actions jobs in disposable linux/arm64 runners on your own paired Apple Silicon Mac, from a web dashboard",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/running-man.svg",
@@ -47,6 +47,15 @@
       "advanced": true,
       "label": "Log level",
       "description": "Application log verbosity: debug, info, warn or error."
+    },
+    {
+      "key": "SCALE_SETS",
+      "value": "false",
+      "isSecret": false,
+      "type": "boolean",
+      "advanced": true,
+      "label": "Runner scale sets (experimental)",
+      "description": "Lets you create runner scale sets for organizations, beside the standing runners. Experimental. Remove every scale set in the dashboard before switching this off: one that is left stays at GitHub with nobody taking its jobs."
     }
   ],
   "defaults": {
@@ -68,7 +77,7 @@
   "upgrade": {
     "breaking": true,
     "preUpgradeBackup": "required",
-    "upgradeNotesUrl": "https://github.com/get2knowio/running-man/releases/tag/v0.13.0"
+    "upgradeNotesUrl": "https://github.com/get2knowio/running-man/releases/tag/v0.13.1"
   },
   "accepts": ["backup@1", "auth@1"]
 }
