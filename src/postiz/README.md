@@ -101,6 +101,11 @@ The install wizard collects:
   sessions. Generate one with `openssl rand -hex 32`.
 - **`DISABLE_REGISTRATION`** (default `false`) — set to `true` after you've
   created your account to stop further sign-ups.
+- **`POSTGRES_PASSWORD`** and **`POSTGRES_PWD`** (advanced, secret) — the
+  passwords of the bundled Postiz and Temporal databases. Hola generates both at
+  install, so no two installs share them. Postgres keeps the value it was first
+  started with, so leave them alone: changing one here breaks the app's connection
+  to its data.
 
 The public URLs (`MAIN_URL`, `FRONTEND_URL`, `NEXT_PUBLIC_BACKEND_URL`) are
 derived automatically from the app's Traefik host. Connecting social accounts
@@ -141,6 +146,37 @@ files are present, `temporal-databases.sql` wins.
 `temporal-schema` creates Temporal's databases on first boot, `temporal-namespace-init`
 registers the `default` namespace, and Postiz waits for both, so the **initial start
 can take a couple of minutes**. Once up, open the app and create your account.
+
+## Upgrading to 3.1
+
+Bundle 3.1 generates the database passwords per install. Earlier bundles set both
+database passwords to fixed values in `compose.yaml`, the same on every install;
+a new install now gets two generated ones (`POSTGRES_PASSWORD` for the Postiz
+database, `POSTGRES_PWD` for Temporal's).
+
+Nothing needs doing by hand. Postgres reads its password only when it first
+creates its data directory, so an existing install's databases still expect the
+values they were created with. The new settings keep the names of the variables
+the old `compose.yaml` fixed, and on an upgrade Hola keeps the value an install is
+already running with for a setting the new release declares
+([try-hola/hola#781](https://github.com/try-hola/hola/issues/781)) instead of
+generating one. An upgraded install therefore keeps the passwords its databases
+were created with, and Postiz and Temporal reconnect as before. The databases are
+reachable only on the app's own network, not from the host or through Traefik.
+
+If Postiz or Temporal cannot log in to its database after the upgrade (the stored
+value differs from the one the database was created with), set the database
+password to the stored one from inside the database container, where the local
+socket needs no password. For the Postiz database:
+
+```sh
+docker exec -it <postiz-postgres container> psql -U postiz-user -d postiz-db-local -c '\password postiz-user'
+```
+
+and enter the `POSTGRES_PASSWORD` value from the app's configuration in Hola when
+prompted. For Temporal's database, do the same in the `temporal-postgres`
+container with `-U temporal -d temporal -c '\password temporal'` and the
+`POSTGRES_PWD` value, then restart the app.
 
 ## Upgrading to 3.0
 

@@ -1,6 +1,6 @@
 {
   "name": "postiz",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "title": "Postiz",
   "description": "Open-source social media scheduling tool with AI features",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/postiz.svg",
@@ -28,6 +28,32 @@
       "description": "Leave 'false' when using Hola SSO — Postiz disables OIDC entirely when registration is off. Without SSO, set 'true' after creating your account to block further sign-ups.",
       "label": "Disable New Sign-ups",
       "type": "boolean"
+    },
+    {
+      "key": "POSTGRES_PASSWORD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "advanced": true,
+      "label": "Database password",
+      "description": "Password of the bundled Postiz PostgreSQL database, internal to the app. Generated at install and fixed from then on: Postgres keeps the value it was first started with, so changing it here breaks the connection.",
+      "generate": {
+        "kind": "hex",
+        "length": 32
+      }
+    },
+    {
+      "key": "POSTGRES_PWD",
+      "value": "",
+      "isSecret": true,
+      "required": true,
+      "advanced": true,
+      "label": "Temporal database password",
+      "description": "Password of the bundled Temporal PostgreSQL database, internal to the app. Generated at install and fixed from then on: Postgres keeps the value it was first started with, so changing it here breaks the connection.",
+      "generate": {
+        "kind": "hex",
+        "length": 32
+      }
     }
   ],
   "defaults": {
