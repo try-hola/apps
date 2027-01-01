@@ -184,14 +184,14 @@
     }
   ],
   "security": {
-    "bundleVersion": "2.1.6",
-    "bundleDigest": "sha256:e3548e510ace28f33ea54a3f4cc08eb6eec1529ffc9e508e6196b770ad264265",
-    "attestedAt": "2026-12-31T23:01:59Z",
+    "bundleVersion": "2.1.7",
+    "bundleDigest": "sha256:f541dd4ca30abc8a660b058f41b2625919e6d42fd53210e248d9d2889b946924",
+    "attestedAt": "2027-01-01T04:52:58Z",
     "summary": {
       "bundle": {
-        "ref": "ghcr.io/try-hola/immich:2.1.6",
-        "version": "2.1.6",
-        "digest": "sha256:e3548e510ace28f33ea54a3f4cc08eb6eec1529ffc9e508e6196b770ad264265"
+        "ref": "ghcr.io/try-hola/immich:2.1.7",
+        "version": "2.1.7",
+        "digest": "sha256:f541dd4ca30abc8a660b058f41b2625919e6d42fd53210e248d9d2889b946924"
       },
       "scanner": {
         "name": "trivy",
@@ -201,7 +201,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
         "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-31T22:58:50Z",
+      "scannedAt": "2027-01-01T04:50:47Z",
       "images": [
         {
           "service": "immich-machine-learning",
