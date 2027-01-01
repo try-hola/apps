@@ -605,7 +605,17 @@
         "platform": null,
         "limitations": [],
         "evidenceUrl": "https://github.com/try-hola/apps/blob/main/qualification/homepage.json"
-      }
+      },
+      "gatedVersions": [
+        {
+          "version": "1.4.5",
+          "channel": "stable",
+          "refs": {
+            "oci": "ghcr.io/try-hola/homepage:1.4.5"
+          },
+          "minHolaVersion": "0.11.0-rc.28"
+        }
+      ]
     },
     {
       "id": "immich",
