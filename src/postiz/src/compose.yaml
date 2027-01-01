@@ -17,8 +17,10 @@ services:
       BACKEND_INTERNAL_URL: "http://localhost:3000"
       # Unique per-install signing secret (collected by the install wizard).
       JWT_SECRET: "${JWT_SECRET}"
-      # Internal datastores (not exposed to the host).
-      DATABASE_URL: "postgresql://postiz-user:postiz-password@postiz-postgres:5432/postiz-db-local"
+      # Internal datastores (not exposed to the host). POSTGRES_PASSWORD is generated
+      # per install (see the database passwords note at postiz-postgres); hex, so it
+      # needs no escaping in the URL.
+      DATABASE_URL: "postgresql://postiz-user:${POSTGRES_PASSWORD}@postiz-postgres:5432/postiz-db-local"
       REDIS_URL: "redis://postiz-redis:6379"
       TEMPORAL_ADDRESS: "temporal:7233"
       IS_GENERAL: "true"
@@ -128,9 +130,21 @@ services:
     # before starting — so an existing install's data migrates across the Postgres
     # major automatically. A fresh install just initializes a new PG18 cluster.
     image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a
+    # Database passwords. Both are generated per install (manifest `defaultEnv`):
+    # POSTGRES_PASSWORD for this database, POSTGRES_PWD for temporal-postgres. The
+    # variable names are the ones earlier bundles set to fixed values in this file,
+    # and that is what keeps an upgrade working: Postgres reads POSTGRES_PASSWORD
+    # only when it first initialises its data directory, so an existing database
+    # still expects the old value. On an upgrade Hola keeps the value a running
+    # install already has for a key the new release declares (try-hola/hola#781),
+    # instead of generating one, so an existing install goes on using the password
+    # its databases were initialised with, and only a new install gets a generated
+    # one. Renaming either variable would lose that and lock the app out of its data,
+    # and so would a `minLength` or `pattern` on either manifest entry: Hola keeps a
+    # running value only when it is valid for the new release's declaration.
     environment:
       POSTGRES_USER: postiz-user
-      POSTGRES_PASSWORD: postiz-password
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
       POSTGRES_DB: postiz-db-local
       # REQUIRED. PG18's image moved the default PGDATA to /var/lib/postgresql/18/docker;
       # pin it back so the data persists on the volume below and pgautoupgrade finds an
@@ -189,7 +203,8 @@ services:
       SQL_HOST: temporal-postgres
       SQL_PORT: "5432"
       SQL_USER: temporal
-      SQL_PASSWORD: temporal
+      # Generated per install; see the database passwords note at postiz-postgres.
+      SQL_PASSWORD: "${POSTGRES_PWD}"
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
@@ -214,7 +229,8 @@ services:
       DB: postgres12
       DB_PORT: "5432"
       POSTGRES_USER: temporal
-      POSTGRES_PWD: temporal
+      # Generated per install; see the database passwords note at postiz-postgres.
+      POSTGRES_PWD: "${POSTGRES_PWD}"
       POSTGRES_SEEDS: temporal-postgres
       # The server refuses to start without a dynamic config file, and the image
       # ships none (auto-setup shipped an empty one). An empty file is what
@@ -273,7 +289,9 @@ services:
     image: pgautoupgrade/pgautoupgrade:18-alpine@sha256:722599f0fe6483f2a97e765066e23122a780b4ea221287edfaaf67268af6757a
     environment:
       POSTGRES_USER: temporal
-      POSTGRES_PASSWORD: temporal
+      # Generated per install as POSTGRES_PWD, the name the temporal service reads;
+      # see the database passwords note at postiz-postgres.
+      POSTGRES_PASSWORD: "${POSTGRES_PWD}"
       # REQUIRED — see postiz-postgres. Pin PGDATA back to the historical path.
       PGDATA: /var/lib/postgresql/data
     volumes:
