@@ -122,7 +122,7 @@
   "security": {
     "bundleVersion": "1.4.11",
     "bundleDigest": "sha256:ff898f470fdeb1e776d1941c45ae561042267e305d88249e0f75f24de5ffb6a3",
-    "attestedAt": "2026-12-31T23:00:40Z",
+    "attestedAt": "2027-01-01T02:26:55Z",
     "summary": {
       "bundle": {
         "ref": "ghcr.io/try-hola/hangar:1.4.11",
@@ -137,7 +137,7 @@
         "ref": "mirror.gcr.io/aquasec/trivy-db@sha256:7ff6b787402f54bbb527e2ef18fea8d1d5d1797e7beedabdcdd12c6ddbc3164e",
         "updatedAt": "2026-12-31T07:08:14Z"
       },
-      "scannedAt": "2026-12-31T22:59:05Z",
+      "scannedAt": "2027-01-01T02:25:33Z",
       "images": [
         {
           "service": "hangar",
