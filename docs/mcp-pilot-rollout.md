@@ -77,7 +77,7 @@ path, and it needs the owner's approval.
 
 ## Hangar
 
-Hangar `2.0.0-rc.7` (Hangar 0.5.4, [apps#263](https://github.com/try-hola/apps/pull/263)) is the third
+Hangar `2.0.0-rc.8` (Hangar 0.5.5, [apps#263](https://github.com/try-hola/apps/pull/263)) is the third
 bundle on the allow-list in `bin/validators.selftest.sh`. It declares one endpoint, `hangar`
 (`/mcp` on port 8000), authenticated with a generated bearer token, `HANGAR_AGENT_SERVICE_TOKEN`.
 Hangar treats that token as a read-only service credential: it reads findings and fix plans, cannot
@@ -86,6 +86,8 @@ is switched off inside Hangar. Its floor is `0.11.0-rc.20`, as for the two pilot
 
 Unlike the pilots, the bundle has **no direct-route setting**. It runs Hangar in platform mode
 (`HANGAR_AGENT_AUTH=platform`): Hangar issues no agent tokens and accepts only the gateway's service
-token, so the public `/mcp` route serves nobody without the gateway's secret. Refusing that route at
-Traefik is still left to Hola rather than built into each bundle. It ships on the `rc` channel from the pull
+token, and since Hangar 0.5.5 it answers `/mcp` only to its own networks
+(`HANGAR_AGENT_PLATFORM_PEERS=local`), without forwarding headers and addressed by its container IP,
+which is how the gateway calls it. A request through the public route gets what any unknown page gets.
+Refusing that route at Traefik is still left to Hola rather than built into each bundle. It ships on the `rc` channel from the pull
 request and is qualified on the owner's Hola host before it graduates.

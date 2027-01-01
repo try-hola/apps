@@ -16,7 +16,7 @@
 # (preferred_username claim) is recorded as the operator identity in Hangar's audit log.
 services:
   hangar:
-    image: ghcr.io/get2knowio/hangar:0.5.4@sha256:3235d2e25fc6972c51ec8eb9e8a26b73ea684c30a9531f869f87fdcb71b2655c
+    image: ghcr.io/get2knowio/hangar:0.5.5@sha256:64d7b7714e972389c6b8e438d4bffb0a9b747d8055a6491b8da21d75324fd186
     environment:
       # Hangar is fail-closed: it refuses to start unless an access mode is chosen.
       # oidc = app-native login; Hangar validates the ID token and mints a signed session
@@ -80,6 +80,15 @@ services:
       # connections the gateway may read, and whether it may request verifications, are set on
       # Providers → Agent access inside Hangar.
       HANGAR_AGENT_AUTH: "platform"
+      # Hangar 0.5.5: in platform mode /mcp and /api/v1/agent/ answer only the platform's
+      # network; anyone else gets what an unknown path gets. `local` means the networks this
+      # container is attached to, minus their gateways (the Docker host). Hola's MCP gateway
+      # joins this app's own network once its MCP endpoint is consented, strips forwarding
+      # headers and addresses Hangar by its container IP, which the default Host check
+      # (HANGAR_AGENT_PLATFORM_HOST_CHECK=self) requires. Traefik always adds X-Forwarded-For
+      # and sends the public hostname, so requests it relays are refused. No host port is
+      # published, so no forwarder on the host can reach it either.
+      HANGAR_AGENT_PLATFORM_PEERS: "local"
       # Persistence: SQLite on the mounted /data volume. The image already points
       # HANGAR_DATABASE_URL at /data/hangar.db; set the HANGAR_POSTGRES_* vars instead
       # if you'd rather run against an external Postgres.
@@ -104,7 +113,7 @@ services:
   # would restart this after it exits 0 so it never reaches service_completed_successfully
   # and the hangar service (which depends on that) is stuck Created forever.
   hangar-init:
-    image: ghcr.io/get2knowio/hangar:0.5.4@sha256:3235d2e25fc6972c51ec8eb9e8a26b73ea684c30a9531f869f87fdcb71b2655c
+    image: ghcr.io/get2knowio/hangar:0.5.5@sha256:64d7b7714e972389c6b8e438d4bffb0a9b747d8055a6491b8da21d75324fd186
     restart: "no"
     user: "0:0"
     entrypoint: ["/bin/sh", "-c"]
