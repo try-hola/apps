@@ -1,6 +1,6 @@
 {
   "name": "immich",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "title": "Immich",
   "description": "Self-hosted photo and video management solution",
   "icon": "https://raw.githubusercontent.com/try-hola/apps/main/icons/immich.svg",
@@ -42,7 +42,7 @@
         "IMMICH_CONFIG_FILE": "/config/immich.json"
       },
       "credentialsFile": {
-        "path": "oidc.json"
+        "path": "oidc/oidc.json"
       },
       "roleClaim": {
         "claim": "immich_role",

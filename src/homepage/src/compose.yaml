@@ -29,23 +29,30 @@ services:
   # services.yaml, so a tile appears for every installed app and updates as apps
   # come and go. Stock image + inline command — no custom build; rendering is a
   # bundle concern, not the server's.
+  #
+  # It mounts two sibling directories, never the data root that holds both: the
+  # feed's own directory (${HOLA_APP_DATA}/app-registry, which Hola writes;
+  # read-only here) and the same config directory Homepage mounts, which is the
+  # only place it writes. Hola refuses a bundle in which one bind source is
+  # inside another, because a service that can write the outer directory can
+  # change what the inner mount binds before Docker restarts a container on its
+  # own. minHolaVersion is the first Hola release that writes the feed there.
   homepage-registry:
     image: mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        mkdir -p /data/config
         echo "[hola] homepage registry renderer started"
         while true; do
-          if [ -f /data/registry.json ]; then
-            yq -o=yaml -p=json '[{"Apps": [.apps[] | {(.name): {"href": .url, "icon": (.app + ".png")}}]}]' /data/registry.json > /tmp/services.yaml 2>/dev/null
-            if [ -s /tmp/services.yaml ] && ! cmp -s /tmp/services.yaml /data/config/services.yaml; then
+          if [ -f /registry/registry.json ]; then
+            yq -o=yaml -p=json '[{"Apps": [.apps[] | {(.name): {"href": .url, "icon": (.app + ".png")}}]}]' /registry/registry.json > /tmp/services.yaml 2>/dev/null
+            if [ -s /tmp/services.yaml ] && ! cmp -s /tmp/services.yaml /config/services.yaml; then
               # Write in place, never `cp`: BusyBox cp unlinks and recreates the
               # target, which needs write access to the directory, not just the
               # file, and it reported "updated" when that failed. The write can
               # fail briefly at startup, before Homepage has chowned /app/config
               # (PUID above), and the next pass retries.
-              if cat /tmp/services.yaml > /data/config/services.yaml; then
+              if cat /tmp/services.yaml > /config/services.yaml; then
                 echo "[hola] services.yaml updated"
               else
                 echo "[hola] services.yaml not writable yet; retrying"
@@ -55,4 +62,5 @@ services:
           sleep 20
         done
     volumes:
-      - ${HOLA_APP_DATA}:/data
+      - ${HOLA_APP_DATA}/app-registry:/registry:ro
+      - ${HOLA_APP_DATA}/config:/config

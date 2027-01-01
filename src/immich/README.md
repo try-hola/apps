@@ -81,10 +81,12 @@ client automatically and wires it in** — no clicking through the admin UI:
 - Because Immich reads OAuth **only from a config file** (it has no OAuth env vars,
   and the admin UI is read-only while a config file is present), the wiring is a
   two-step, bundle-owned render: Hola drops the provisioned creds as a generic
-  `${HOLA_APP_DATA}/oidc.json` (`auth.oidc.credentialsFile`), and the
+  `${HOLA_APP_DATA}/oidc/oidc.json` (`auth.oidc.credentialsFile`), and the
   **`immich-oidc-init` sidecar** in this package renders them into
   `${HOLA_APP_DATA}/config/immich.json` **before `immich-server` starts**
-  (`depends_on: service_completed_successfully`). Hola also injects
+  (`depends_on: service_completed_successfully`). The sidecar mounts only
+  `${HOLA_APP_DATA}/oidc` (read-only) and `${HOLA_APP_DATA}/config`, never the
+  data root: Hola refuses a bundle in which one bind source is inside another. Hola also injects
   `IMMICH_CONFIG_FILE` (via `auth.oidc.staticEnv`) only when SSO is provisioned.
   The config sets `autoLaunch: true`, so opening Immich **redirects straight to
   Authentik** (no "Login with Authentik" click): since you already have an
@@ -110,6 +112,13 @@ client automatically and wires it in** — no clicking through the admin UI:
 > **Emergency / local login.** Password login stays enabled. Because
 > `autoLaunch` is on, reach the email/password form at
 > `https://immich.<HOLA_BASE_DOMAIN>/auth/login?autoLaunch=0`.
+
+### Upgrading from 2.1.6
+
+No action needed, and no files move. Hola writes the credentials file at every deploy, the
+upgrade included, before the stack starts, so the new `oidc/oidc.json` exists before the
+sidecar runs; the rendered `config/immich.json` stays where it was. The `oidc.json` an earlier
+version left at the data root is no longer read by any container.
 
 ### Without an SSO backend
 
