@@ -77,6 +77,11 @@ other path, `/health` included, stays behind sign-in.
    host's certificate depends on how the Hola host's TLS is set up; a
    self-signed authority needs the worker's `--ca-cert`.
 
+## Upgrading from 1.0.0-rc.19 (Running Man 0.14.1)
+
+No setting, port, volume or database change (schema 12). Upgrade this app
+first, then update each worker with **Update** on its host card.
+
 ## Upgrading from 1.0.0-rc.18 (Running Man 0.14.0)
 
 No setting, port, volume or database change (schema 12). Upgrade this app
@@ -210,7 +215,7 @@ required):
 # → ghcr.io/try-hola/running-man:<version> as loose OCI file layers
 ```
 
-A pre-release version (`1.0.0-rc.19`) publishes from its pull request on the
+A pre-release version (`1.0.0-rc.20`) publishes from its pull request on the
 `rc` channel and never moves `:latest` ([release channels](../../docs/release-channels.md)).
 
 ## Deploy
