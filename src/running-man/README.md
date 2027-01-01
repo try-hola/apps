@@ -77,6 +77,14 @@ other path, `/health` included, stays behind sign-in.
    host's certificate depends on how the Hola host's TLS is set up; a
    self-signed authority needs the worker's `--ca-cert`.
 
+## Upgrading from 1.0.0-rc.17 (Running Man 0.13.1)
+
+No setting, port, volume or database change (schema 12). Upgrade this app
+first, then update each worker with **Update** on its host card. The sandbox
+kind of runner is experimental and stays off until it is turned on on a host;
+see upstream's
+[engine runners](https://github.com/get2knowio/running-man/blob/main/docs/engine-runners.md).
+
 ## Upgrading from 1.0.0-rc.16 (Running Man 0.13.0)
 
 One new optional setting, `SCALE_SETS`, which is off. No port, volume or
@@ -197,7 +205,7 @@ required):
 # → ghcr.io/try-hola/running-man:<version> as loose OCI file layers
 ```
 
-A pre-release version (`1.0.0-rc.17`) publishes from its pull request on the
+A pre-release version (`1.0.0-rc.18`) publishes from its pull request on the
 `rc` channel and never moves `:latest` ([release channels](../../docs/release-channels.md)).
 
 ## Deploy
